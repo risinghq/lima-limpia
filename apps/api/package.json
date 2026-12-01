@@ -19,7 +19,7 @@
     "@lima-garbage/database": "workspace:*",
     "@lima-garbage/email": "workspace:*",
     "better-auth": "~1.7.27",
-    "hono": "^4.13.19",
+    "hono": "^4.13.21",
     "pg": "^8.23.1",
     "resend": "^6.39.0",
     "zod": "^4.6.7"
@@ -28,6 +28,6 @@
     "@types/bun": "1.4.5",
     "@types/pg": "^8.23.1",
     "typescript": "7.0.2",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.167.0"
   }
 }
