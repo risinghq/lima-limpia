@@ -19,7 +19,7 @@
     "@lima-garbage/database": "workspace:*",
     "@lima-garbage/email": "workspace:*",
     "better-auth": "~1.7.27",
-    "hono": "^4.13.19",
+    "hono": "^5.0.0",
     "pg": "^8.23.1",
     "resend": "^6.39.0",
     "zod": "^4.6.7"
