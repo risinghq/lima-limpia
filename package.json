@@ -7,13 +7,13 @@
     "apps/*"
   ],
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.11",
     "@types/bun": "^1.4.5",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0"
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0"
   },
   "resolutions": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0"
   },
   "trustedDependencies": [

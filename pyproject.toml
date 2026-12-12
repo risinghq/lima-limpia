@@ -1,5 +1,5 @@
 [project]
-name = "datasets"
+name = "lima-limpia-datasets"
 version = "0.2.0"
 description = "A collection of notebooks we wrote to analyze the datasets released for #dataton2025."
 
@@ -13,17 +13,17 @@ authors = [
 ]
 
 dependencies = [
-    "altair>=6.3.0",
+    "altair>=6.4.0",
     "beautifulsoup4>=4.15.0",
     "fiona>=1.10.1",
-    "geopandas>=1.2.0",
-    "marimo>=0.25.2",
+    "geopandas>=1.2.1",
+    "marimo>=0.26.1",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
-    "pandas>=3.1.1",
-    "playwright>=1.65.2",
-    "plotly[express]>=7.1.0",
-    "polars>=2.0.0",
+    "pandas>=3.1.2",
+    "playwright>=1.66.0",
+    "plotly[express]>=7.2.0",
+    "polars>=2.2.0",
     "pyarrow>=26.0.1", # pandas dependency (see: https://github.com/pandas-dev/pandas/issues/54466)
     "pyproj>=3.8.0",
     "requests>=2.34.2",
