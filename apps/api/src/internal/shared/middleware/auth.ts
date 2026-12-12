@@ -25,8 +25,7 @@ interface Caller {
 }
 
 type OrganizationRolesResolution =
-  | { ok: true; organizationId: string; roles: AppRole[] }
-  | { ok: false; message: string };
+  { ok: true; organizationId: string; roles: AppRole[] } | { ok: false; message: string };
 
 /**
  * The session behind the request, or null when there is none or it may no longer be used.
