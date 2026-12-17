@@ -61,16 +61,61 @@ public struct LimaApi: Sendable {
     }
   }
 
-  public func report(_ type: IssueType, description: String?, at point: LatLng) async throws {
+  /// `photoUrl` is the url `uploadPhoto` returned for this report's photo.
+  public func report(_ type: IssueType, description: String?, at point: LatLng, photoUrl: String? = nil) async throws {
     let body = Operations.ReportCitizenIssue.Input.Body.JsonPayload(
       _type: .init(rawValue: type.rawValue)!,
       description: description,
+      photoUrl: photoUrl,
       lat: point.lat,
       lng: point.lng
     )
     switch try await client.reportCitizenIssue(body: .json(body)) {
     case .created: return
     case .badRequest: throw ApiError(status: 400)
+    case .unauthorized: throw ApiError(status: 401)
+    case .forbidden: throw ApiError(status: 403)
+    case .undocumented(let status, _): throw ApiError(status: status)
+    }
+  }
+
+  /// Stores a JPEG of at most 1 MB and returns the url to put in the report. A 400 means the server
+  /// could not read the image; a 413 means it was too large.
+  public func uploadPhoto(_ jpeg: Data) async throws -> String {
+    switch try await client.uploadCitizenPhoto(body: .jpeg(HTTPBody(jpeg))) {
+    case .created(let created): try created.body.json.data.url
+    case .badRequest: throw ApiError(status: 400)
+    case .unauthorized: throw ApiError(status: 401)
+    case .forbidden: throw ApiError(status: 403)
+    case .contentTooLarge: throw ApiError(status: 413)
+    case .undocumented(let status, _): throw ApiError(status: status)
+    }
+  }
+
+  /// Saves the citizen's pickup point on the account; the server checks it for arrival alerts.
+  public func updateHomeLocation(_ point: LatLng) async throws {
+    switch try await client.updateCitizenLocation(body: .json(.init(lat: point.lat, lng: point.lng))) {
+    case .ok: return
+    case .badRequest: throw ApiError(status: 400)
+    case .unauthorized: throw ApiError(status: 401)
+    case .forbidden: throw ApiError(status: 403)
+    case .undocumented(let status, _): throw ApiError(status: status)
+    }
+  }
+
+  public func registerPushToken(_ token: String) async throws {
+    switch try await client.registerCitizenPushToken(body: .json(.init(token: token, deviceType: .ios))) {
+    case .ok: return
+    case .badRequest: throw ApiError(status: 400)
+    case .unauthorized: throw ApiError(status: 401)
+    case .forbidden: throw ApiError(status: 403)
+    case .undocumented(let status, _): throw ApiError(status: status)
+    }
+  }
+
+  public func removePushToken(_ token: String) async throws {
+    switch try await client.removeCitizenPushToken(path: .init(token: token)) {
+    case .ok: return
     case .unauthorized: throw ApiError(status: 401)
     case .forbidden: throw ApiError(status: 403)
     case .undocumented(let status, _): throw ApiError(status: status)

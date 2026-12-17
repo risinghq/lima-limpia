@@ -1,12 +1,21 @@
 import Foundation
 import LimaKit
 import Observation
+import UIKit
+
+/// A photo ready to upload, with the image the form shows for it.
+struct ReportPhoto {
+  let jpeg: Data
+  let preview: UIImage
+}
 
 /// The report form and the citizen's past reports.
 @MainActor
 @Observable
 final class ReportModel {
   var draft = ReportDraft()
+  private(set) var photo: ReportPhoto?
+  private(set) var preparingPhoto = false
   private(set) var locating = false
   private(set) var sending = false
   /// Nil until loaded for the current account.
@@ -71,18 +80,52 @@ final class ReportModel {
     }
   }
 
+  /// Shrinks the photo off the main actor. `loading` reads it from the picker, which can take a moment.
+  func attachPhoto(loading: @escaping @Sendable () async throws -> Data?) {
+    guard !preparingPhoto else { return }
+    preparingPhoto = true
+    error = nil
+    Task {
+      defer { preparingPhoto = false }
+      let jpeg = await Task.detached(priority: .userInitiated) {
+        (try? await loading()).flatMap(PhotoPrep.jpeg(from:))
+      }.value
+      guard let jpeg, let preview = UIImage(data: jpeg) else {
+        error = Self.unreadablePhoto
+        return
+      }
+      photo = ReportPhoto(jpeg: jpeg, preview: preview)
+    }
+  }
+
+  func removePhoto() {
+    photo = nil
+  }
+
   func send() {
-    guard !sending, draft.problem == nil, let point = draft.point else { return }
+    guard !sending, !preparingPhoto, draft.problem == nil, let point = draft.point else { return }
     sending = true
     error = nil
     let type = draft.type
     let description = draft.description.trimmed
+    let jpeg = photo?.jpeg
     Task {
       defer { sending = false }
+      var photoUrl: String?
+      if let jpeg {
+        do {
+          photoUrl = try await api.uploadPhoto(jpeg)
+        } catch {
+          // A 400 from the upload means the server could not read the JPEG.
+          fail(error, fallback: Self.unreadablePhoto)
+          return
+        }
+      }
       do {
-        try await api.report(type, description: description.isEmpty ? nil : description, at: point)
+        try await api.report(type, description: description.isEmpty ? nil : description, at: point, photoUrl: photoUrl)
         draft.type = .missedCollection
         draft.description = ""
+        photo = nil
         notice = "Reporte enviado. Gracias por avisar."
         await load()
       } catch {
@@ -90,6 +133,8 @@ final class ReportModel {
       }
     }
   }
+
+  private static let unreadablePhoto = "No pudimos leer la foto. Elige otra."
 
   private func fail(_ error: any Error, fallback: String) {
     let failure = Failure(error)

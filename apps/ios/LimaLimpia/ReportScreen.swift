@@ -1,4 +1,5 @@
 import LimaKit
+import PhotosUI
 import SwiftUI
 
 /// The report form and the citizen's past reports. Both need an account.
@@ -54,6 +55,7 @@ private struct ReportContent: View {
           .focused($editing)
           .padding(.vertical, 12)
       }
+      PhotoField()
 
       Text("¿Dónde?").font(.headline).padding(.top, 4)
       HStack(spacing: 8) {
@@ -82,7 +84,7 @@ private struct ReportContent: View {
         }
       }
       .buttonStyle(PrimaryButtonStyle())
-      .disabled(model.sending || model.locating || draft.problem != nil)
+      .disabled(model.sending || model.locating || model.preparingPhoto || draft.problem != nil)
       // The hint shows only once the citizen has started, so an empty form does not open on an error.
       if let problem = draft.problem, !model.locating, !draft.description.isEmpty || draft.place == .here {
         Text(problem)
@@ -112,6 +114,98 @@ private struct ReportContent: View {
       Hint(model.loadFailed ? "No pudimos cargar tus reportes." : "Cargando...")
     }
     Spacer(minLength: 16)
+  }
+}
+
+/// An optional photo of the problem, from the library or the camera.
+private struct PhotoField: View {
+  @Environment(ReportModel.self) private var model
+  @State private var selection: PhotosPickerItem?
+  @State private var cameraOpen = false
+
+  var body: some View {
+    Group {
+      if model.preparingPhoto {
+        HStack(spacing: 12) {
+          ProgressView()
+          Text("Preparando la foto...").font(.subheadline)
+        }
+        .frame(minHeight: 48)
+      } else if let photo = model.photo {
+        HStack(spacing: 12) {
+          Image(uiImage: photo.preview)
+            .resizable()
+            .scaledToFill()
+            .frame(width: 72, height: 72)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .accessibilityLabel("Foto del reporte")
+          Text("Foto lista").font(.subheadline)
+          Spacer()
+          Button("Quitar") { model.removePhoto() }
+            .frame(minHeight: 44)
+        }
+      } else {
+        HStack(spacing: 8) {
+          PhotosPicker(selection: $selection, matching: .images) {
+            Label("Elegir foto", systemImage: "photo")
+          }
+          .buttonStyle(OutlinedButtonStyle())
+          // The simulator and some iPads have no camera; the library still works there.
+          if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            Button { cameraOpen = true } label: {
+              Label("Tomar foto", systemImage: "camera")
+            }
+            .buttonStyle(OutlinedButtonStyle())
+          }
+        }
+      }
+    }
+    .onChange(of: selection) {
+      guard let item = selection else { return }
+      selection = nil
+      model.attachPhoto { try await item.loadTransferable(type: Data.self) }
+    }
+    .fullScreenCover(isPresented: $cameraOpen) {
+      CameraPicker { jpeg in
+        cameraOpen = false
+        if let jpeg { model.attachPhoto { jpeg } }
+      }
+      .ignoresSafeArea()
+    }
+  }
+}
+
+/// The system camera. It hands back a full-size JPEG, which PhotoPrep then shrinks.
+private struct CameraPicker: UIViewControllerRepresentable {
+  let onDone: (Data?) -> Void
+
+  func makeUIViewController(context: Context) -> UIImagePickerController {
+    let picker = UIImagePickerController()
+    picker.sourceType = .camera
+    picker.delegate = context.coordinator
+    return picker
+  }
+
+  func updateUIViewController(_: UIImagePickerController, context _: Context) {}
+
+  func makeCoordinator() -> Coordinator { Coordinator(onDone: onDone) }
+
+  @MainActor
+  final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+    let onDone: (Data?) -> Void
+
+    init(onDone: @escaping (Data?) -> Void) {
+      self.onDone = onDone
+    }
+
+    func imagePickerController(_: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+      let image = info[.originalImage] as? UIImage
+      onDone(image?.jpegData(compressionQuality: 0.9))
+    }
+
+    func imagePickerControllerDidCancel(_: UIImagePickerController) {
+      onDone(nil)
+    }
   }
 }
 
