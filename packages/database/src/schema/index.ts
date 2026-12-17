@@ -12,6 +12,7 @@ export * from './auth.ts';
 export * from './boundaries.ts';
 export * from './citizens.ts';
 export * from './communications.ts';
+export * from './findings.ts';
 export * from './issues.ts';
 export * from './locations.ts';
 export * from './routes.ts';

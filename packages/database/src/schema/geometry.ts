@@ -1,6 +1,6 @@
 import { customType } from 'drizzle-orm/pg-core';
 
-type GeometryKind = 'LineString' | 'MultiPolygon';
+type GeometryKind = 'LineString' | 'MultiLineString' | 'MultiPolygon';
 
 /**
  * A PostGIS geometry in WGS 84 (SRID 4326), stored longitude first. Queries build and read it
