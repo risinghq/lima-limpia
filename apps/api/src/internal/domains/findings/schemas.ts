@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-const PointSchema = z.object({ lat: z.number(), lng: z.number() });
+import { CoordinateSchema } from '@/internal/shared/utils/openapi';
 
 const Day = z.iso.date().openapi({ description: 'A Lima calendar day, YYYY-MM-DD' });
 
@@ -57,7 +57,7 @@ export const RouteRunsSchema = z
     ...Window,
     id: z.string(),
     name: z.string(),
-    path: z.array(PointSchema),
+    path: z.array(CoordinateSchema),
     runs: z
       .array(
         z.object({
@@ -65,7 +65,7 @@ export const RouteRunsSchema = z
           date: z.string(),
           coverage: z.number(),
           missed_path: z
-            .array(z.array(PointSchema))
+            .array(z.array(CoordinateSchema))
             .openapi({ description: 'Sections of the route the truck did not drive' }),
         }),
       )

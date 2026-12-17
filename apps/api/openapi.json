@@ -463,16 +463,7 @@
           "path": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "lat": {
-                  "type": "number"
-                },
-                "lng": {
-                  "type": "number"
-                }
-              },
-              "required": ["lat", "lng"]
+              "$ref": "#/components/schemas/Coordinate"
             }
           },
           "runs": {
@@ -494,16 +485,7 @@
                   "items": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "properties": {
-                        "lat": {
-                          "type": "number"
-                        },
-                        "lng": {
-                          "type": "number"
-                        }
-                      },
-                      "required": ["lat", "lng"]
+                      "$ref": "#/components/schemas/Coordinate"
                     }
                   },
                   "description": "Sections of the route the truck did not drive"
@@ -515,6 +497,18 @@
           }
         },
         "required": ["from", "to", "id", "name", "path", "runs"]
+      },
+      "Coordinate": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": ["lat", "lng"]
       },
       "AssignmentWithDetails": {
         "allOf": [
@@ -660,16 +654,7 @@
               "path": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "lat": {
-                      "type": "number"
-                    },
-                    "lng": {
-                      "type": "number"
-                    }
-                  },
-                  "required": ["lat", "lng"]
+                  "$ref": "#/components/schemas/Coordinate"
                 },
                 "description": "The line the truck drives, in order"
               },

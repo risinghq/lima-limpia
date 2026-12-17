@@ -1900,21 +1900,19 @@ export interface components {
       to: string;
       id: string;
       name: string;
-      path: {
-        lat: number;
-        lng: number;
-      }[];
+      path: components['schemas']['Coordinate'][];
       /** @description Completed runs, newest first */
       runs: {
         assignment_id: string;
         date: string;
         coverage: number;
         /** @description Sections of the route the truck did not drive */
-        missed_path: {
-          lat: number;
-          lng: number;
-        }[][];
+        missed_path: components['schemas']['Coordinate'][][];
       }[];
+    };
+    Coordinate: {
+      lat: number;
+      lng: number;
     };
     AssignmentWithDetails: components['schemas']['RouteAssignment'] & {
       route_name: string;
@@ -1954,10 +1952,7 @@ export interface components {
     };
     PublicRouteDetail: components['schemas']['PublicRoute'] & {
       /** @description The line the truck drives, in order */
-      path: {
-        lat: number;
-        lng: number;
-      }[];
+      path: components['schemas']['Coordinate'][];
       stops: {
         sequence_order: number;
         lat: number;

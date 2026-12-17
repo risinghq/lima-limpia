@@ -8,6 +8,10 @@ export function createOpenApiRouter<E extends Env>(): OpenAPIHono<E> {
   return new OpenAPIHono<E>({ defaultHook: rejectInvalid });
 }
 
+// Named so every client generator emits one type for it. Left inline, the Kotlin
+// generator names it after whichever schema it meets first.
+export const CoordinateSchema = z.object({ lat: z.number(), lng: z.number() }).openapi('Coordinate');
+
 export const ErrorSchema = z.object({ error: z.string() }).openapi('Error');
 
 export const ValidationErrorSchema = z
