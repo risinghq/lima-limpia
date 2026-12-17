@@ -9,6 +9,7 @@ export interface Truck {
 }
 
 export interface TruckWithDetails extends Truck {
+  organization_id: string;
   lat?: number;
   lng?: number;
   location_updated_at?: Date;

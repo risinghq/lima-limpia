@@ -14,15 +14,32 @@ export interface AllScope {
   readonly kind: 'all';
 }
 
+/**
+ * The districts a metropolitan municipality oversees. It reads their rows and never writes them,
+ * so it is not a {@link WriteScope}.
+ */
+export interface DistrictsScope {
+  readonly kind: 'districts';
+  readonly organizationIds: readonly string[];
+}
+
 /** A scope a row can be written under: a row always has one owner, or none. */
 export type WriteScope = OrganizationScope | UnassignedScope;
-export type Scope = WriteScope | AllScope;
+export type Scope = WriteScope | AllScope | DistrictsScope;
 
 export function organizationScope(organizationId: string): OrganizationScope {
   if (!organizationId) {
     throw new Error('An organization scope needs an organization id.');
   }
   return { kind: 'organization', organizationId };
+}
+
+/** An empty list would read nothing and hide the mistake that produced it, so it is refused. */
+export function districtsScope(organizationIds: readonly string[]): DistrictsScope {
+  if (organizationIds.length === 0 || organizationIds.some((id) => !id)) {
+    throw new Error('A districts scope needs at least one organization id.');
+  }
+  return { kind: 'districts', organizationIds: [...organizationIds] };
 }
 
 export const unassignedScope: UnassignedScope = { kind: 'unassigned' };

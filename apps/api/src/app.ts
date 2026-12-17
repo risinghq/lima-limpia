@@ -22,6 +22,7 @@ app.route('/api', handlers.health);
 app.route('/api/auth', handlers.auth);
 app.route('/api/admin', handlers.admin);
 app.route('/api/admin/scorecard', handlers.scorecard);
+app.route('/api/admin/metropolitan', handlers.metropolitan);
 app.route('/api/driver', handlers.driver);
 app.route('/api/citizen', handlers.citizen);
 app.route('/api/support', handlers.support);

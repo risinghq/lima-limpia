@@ -36,3 +36,7 @@ export type RouteScore = Schemas['RouteScore'];
 export type Hotspot = Schemas['Hotspot'];
 export type RouteRuns = Schemas['RouteRuns'];
 export type RouteRun = RouteRuns['runs'][number];
+
+export type District = Schemas['District'];
+export type DistrictScore = Schemas['DistrictScore'];
+export type MetropolitanScorecard = Schemas['MetropolitanScorecard'];

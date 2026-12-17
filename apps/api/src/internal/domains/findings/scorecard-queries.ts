@@ -46,7 +46,7 @@ export const ScorecardQueries = {
       JOIN assignment_stop_visit v ON v.route_assignment_id = runs.id
     ),
     scores AS (
-      SELECT r.id AS route_id, r.name,
+      SELECT r.id AS route_id, r.organization_id, r.name,
         (SELECT count(*) FROM planned p WHERE p.route_id = r.id)::int AS planned_runs,
         (SELECT count(*) FROM runs WHERE runs.route_id = r.id)::int AS completed_runs,
         (SELECT count(*) FROM runs WHERE runs.route_id = r.id AND runs.coverage >= $3)::int AS served_runs,

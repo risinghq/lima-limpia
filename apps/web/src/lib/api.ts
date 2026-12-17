@@ -1,8 +1,10 @@
 import 'server-only';
 import type {
   AuthUser,
+  District,
   IssueReportSummary,
   MemberRole,
+  MetropolitanScorecard,
   Route,
   RouteRuns,
   RouteWithDetails,
@@ -166,6 +168,16 @@ const admin = {
       {},
       { ignoreSetCookie: true },
     ),
+
+  getDistricts: () => request<District[]>('/api/admin/metropolitan', {}, { ignoreSetCookie: true }),
+  getMetropolitanScorecard: (window: DayWindow) =>
+    request<MetropolitanScorecard>(
+      `/api/admin/metropolitan/scorecard?${windowQuery(window)}`,
+      {},
+      { ignoreSetCookie: true },
+    ),
+  getMetropolitanTrucks: () =>
+    request<TruckWithDetails[]>('/api/admin/metropolitan/trucks', {}, { ignoreSetCookie: true }),
 };
 
 const auth = {

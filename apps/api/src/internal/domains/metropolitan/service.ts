@@ -1,0 +1,79 @@
+import { districtsScope, type OrganizationScope } from '@/internal/shared/tenancy/scope';
+import { NotFoundError } from '@/internal/shared/utils/errors';
+
+import type { DayWindow, RouteScore } from '../findings/models';
+import { type ScorecardService, totalsOf } from '../findings/service';
+import type { TruckWithDetails } from '../trucks/models';
+import type { TruckRepository } from '../trucks/repository';
+import type { District, DistrictScore, MetropolitanScorecard } from './models';
+import type { MetropolitanRepository } from './repository';
+
+interface Dependencies {
+  metropolitanRepo: MetropolitanRepository;
+  scorecardService: ScorecardService;
+  truckRepo: TruckRepository;
+}
+
+/** What a metropolitan municipality sees of the districts it oversees. It reads and never writes. */
+export class MetropolitanService {
+  private readonly metropolitanRepo: MetropolitanRepository;
+  private readonly scorecardService: ScorecardService;
+  private readonly truckRepo: TruckRepository;
+
+  constructor({ metropolitanRepo, scorecardService, truckRepo }: Dependencies) {
+    this.metropolitanRepo = metropolitanRepo;
+    this.scorecardService = scorecardService;
+    this.truckRepo = truckRepo;
+  }
+
+  /** Empty when the caller's municipality oversees no district. */
+  getDistricts(scope: OrganizationScope): Promise<District[]> {
+    return this.metropolitanRepo.findDistricts(scope.organizationId);
+  }
+
+  async getScorecard(
+    scope: OrganizationScope,
+    query: Partial<DayWindow>,
+    now = new Date(),
+  ): Promise<MetropolitanScorecard> {
+    const districts = await this.requireDistricts(scope);
+    const card = await this.scorecardService.getScorecard(districtsScope(districts.map((d) => d.id)), query, now);
+    return {
+      from: card.from,
+      to: card.to,
+      totals: card.totals,
+      districts: rankDistricts(districts, card.routes),
+      hotspots: card.hotspots,
+    };
+  }
+
+  async getTrucks(scope: OrganizationScope): Promise<TruckWithDetails[]> {
+    const districts = await this.requireDistricts(scope);
+    return this.truckRepo.findAllActive(districtsScope(districts.map((d) => d.id)));
+  }
+
+  private async requireDistricts(scope: OrganizationScope): Promise<District[]> {
+    const districts = await this.getDistricts(scope);
+    if (districts.length === 0) {
+      throw new NotFoundError('This municipality oversees no districts');
+    }
+    return districts;
+  }
+}
+
+/**
+ * One row per district, worst served first. A district with no run in the window has nothing to
+ * rank by and goes last.
+ */
+function rankDistricts(districts: District[], routes: RouteScore[]): DistrictScore[] {
+  const scores = districts.map((district) => {
+    const own = routes.filter((route) => route.organization_id === district.id);
+    return { ...district, routes: own.length, ...totalsOf(own) };
+  });
+  return scores.toSorted((a, b) => servedShare(a) - servedShare(b) || a.name.localeCompare(b.name, 'es'));
+}
+
+function servedShare(score: DistrictScore): number {
+  const runs = Math.max(score.planned_runs, score.completed_runs);
+  return runs > 0 ? score.served_runs / runs : Number.POSITIVE_INFINITY;
+}

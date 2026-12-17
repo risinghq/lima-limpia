@@ -84,6 +84,10 @@
           {
             "type": "object",
             "properties": {
+              "organization_id": {
+                "type": "string",
+                "description": "The municipality that runs the truck"
+              },
               "lat": {
                 "type": ["number", "null"]
               },
@@ -101,7 +105,8 @@
               "driver_name": {
                 "type": ["string", "null"]
               }
-            }
+            },
+            "required": ["organization_id"]
           }
         ]
       },
@@ -385,6 +390,10 @@
           "route_id": {
             "type": "string"
           },
+          "organization_id": {
+            "type": "string",
+            "description": "The municipality that runs the route"
+          },
           "name": {
             "type": "string"
           },
@@ -415,6 +424,7 @@
         },
         "required": [
           "route_id",
+          "organization_id",
           "name",
           "planned_runs",
           "completed_runs",
@@ -509,6 +519,125 @@
           }
         },
         "required": ["lat", "lng"]
+      },
+      "District": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "slug"]
+      },
+      "MetropolitanScorecard": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First day of the window, YYYY-MM-DD"
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day of the window, YYYY-MM-DD"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "planned_runs": {
+                "type": "integer",
+                "description": "Runs the schedule or an assignment called for"
+              },
+              "completed_runs": {
+                "type": "integer",
+                "description": "Runs completed and measured"
+              },
+              "served_runs": {
+                "type": "integer",
+                "description": "Completed runs that covered at least 90% of the route"
+              },
+              "mean_coverage": {
+                "type": ["number", "null"],
+                "description": "Mean share of the route covered, 0 to 1"
+              },
+              "missed_stops": {
+                "type": "integer",
+                "description": "Stops the truck never reached on a completed run"
+              }
+            },
+            "required": [
+              "planned_runs",
+              "completed_runs",
+              "served_runs",
+              "mean_coverage",
+              "missed_stops"
+            ]
+          },
+          "districts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DistrictScore"
+            },
+            "description": "Worst served first; districts with no run in the window last"
+          },
+          "hotspots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Hotspot"
+            },
+            "description": "Clusters of citizen reports across every district"
+          }
+        },
+        "required": ["from", "to", "totals", "districts", "hotspots"]
+      },
+      "DistrictScore": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/District"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "routes": {
+                "type": "integer",
+                "description": "Routes that had a planned or completed run in the window"
+              },
+              "planned_runs": {
+                "type": "integer",
+                "description": "Runs the schedule or an assignment called for"
+              },
+              "completed_runs": {
+                "type": "integer",
+                "description": "Runs completed and measured"
+              },
+              "served_runs": {
+                "type": "integer",
+                "description": "Completed runs that covered at least 90% of the route"
+              },
+              "mean_coverage": {
+                "type": ["number", "null"],
+                "description": "Mean share of the route covered, 0 to 1"
+              },
+              "missed_stops": {
+                "type": "integer",
+                "description": "Stops the truck never reached on a completed run"
+              }
+            },
+            "required": [
+              "routes",
+              "planned_runs",
+              "completed_runs",
+              "served_runs",
+              "mean_coverage",
+              "missed_stops"
+            ]
+          }
+        ]
       },
       "AssignmentWithDetails": {
         "allOf": [
@@ -2294,6 +2423,198 @@
           },
           "404": {
             "description": "No route has this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/metropolitan": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "The districts this municipality oversees, empty when it oversees none",
+        "responses": {
+          "200": {
+            "description": "The districts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/District"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/metropolitan/scorecard": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "How well each overseen district served its routes over a window of days",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "First day, included. Defaults to six days before `to`"
+            },
+            "required": false,
+            "description": "First day, included. Defaults to six days before `to`",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Last day, included. Defaults to today in Lima"
+            },
+            "required": false,
+            "description": "Last day, included. Defaults to today in Lima",
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The scorecard by district",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MetropolitanScorecard"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "This municipality oversees no districts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/metropolitan/trucks": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "Active trucks across every overseen district, with their last position",
+        "responses": {
+          "200": {
+            "description": "The trucks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TruckWithDetails"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "This municipality oversees no districts",
             "content": {
               "application/json": {
                 "schema": {
