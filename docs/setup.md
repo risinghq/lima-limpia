@@ -127,6 +127,23 @@ curl http://localhost:4000/api/health
 { "status": "ok", "timestamp": "2026-10-06T17:21:29.825Z" }
 ```
 
+## Drive a truck without a phone
+
+`simulate` signs in as a driver and drives today's assignment along its
+waypoints through the same endpoints the driver app calls. It starts a scheduled
+assignment first. Run it while the API is up:
+
+```sh
+bun --filter @lima-garbage/api simulate
+```
+
+By default it sends one fix every 10 seconds at 20 km/h, so the dashboard map
+moves as it would with a real truck. `--replay` sends the whole trip at once,
+dated so it ends now, which fills the location history for the dashboard and the
+reports. `--complete` completes the assignment at the end. `--speed-kmh`,
+`--interval`, `--email`, `--password` and `--base-url` override the defaults,
+which match the seeded driver on `http://localhost:4000/api`.
+
 ## Run the web dashboard
 
 The dashboard reads its own environment file. Copy the template and start it in

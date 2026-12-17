@@ -8,6 +8,7 @@
     "dev": "bun --hot --env-file=../../.env src/cmd/server.ts",
     "start": "bun src/cmd/server.ts",
     "openapi": "bun src/cmd/openapi.ts && oxfmt openapi.json",
+    "simulate": "bun src/cmd/simulate.ts",
     "test": "bun test-runner.ts",
     "format": "oxfmt .",
     "lint": "oxlint .",
