@@ -8,9 +8,5 @@ export interface PageWrapperProps {
 }
 
 export function PageWrapper({ children, className = '' }: PageWrapperProps) {
-  return (
-    <div className={`min-h-screen ${className}`} style={{ backgroundColor: marketingTheme.colors.background }}>
-      {children}
-    </div>
-  );
+  return <div className={`min-h-screen ${marketingTheme.colors.background} ${className}`}>{children}</div>;
 }

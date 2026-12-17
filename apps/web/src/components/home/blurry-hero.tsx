@@ -28,21 +28,21 @@ export function BlurryHero() {
           <span className="blur-word">terminan</span>
         </h1>
 
-        <p className="mb-12 text-[20px] leading-[1.5] text-gray-600 md:text-[24px]">
+        <p className="mb-12 text-[20px] leading-[1.5] text-pretty text-muted-foreground md:text-[24px]">
           El sistema de residuos de Lima mueve 3.8 millones de toneladas al año. Nadie sabe dónde están los camiones.
         </p>
 
         <div className="flex items-center justify-center gap-4">
           <Link
             href="/blog/what-we-were-cooking"
-            className="inline-block rounded-lg bg-gray-900 px-6 py-3 text-[15px] font-medium text-white transition-colors hover:bg-gray-800"
+            className="inline-block rounded-lg bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground transition-[background-color,scale] duration-150 ease-out-quad hover:bg-primary/90 active:scale-[0.97]"
           >
             Leer el artículo
           </Link>
           <button
             type="button"
             onClick={() => setShowVideo(true)}
-            className="inline-block rounded-lg border border-gray-300 bg-white px-6 py-3 text-[15px] font-medium text-gray-900 transition-colors hover:bg-gray-50"
+            className="inline-block rounded-lg bg-background px-6 py-3 text-[15px] font-medium text-foreground shadow-raised transition-[box-shadow,scale] duration-150 ease-out-quad hover:shadow-raised-hover active:scale-[0.97]"
           >
             Ver el video
           </button>

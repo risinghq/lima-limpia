@@ -32,7 +32,7 @@ export function Navigation({ navLinks, showAuth = true }: NavigationProps) {
             height={theme.nav.logo.iconSize}
             viewBox="0 0 24 24"
             fill="none"
-            className="text-gray-900"
+            className="text-primary"
             aria-hidden="true"
           >
             <rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" />

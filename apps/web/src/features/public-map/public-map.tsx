@@ -88,7 +88,7 @@ function LiveCount({ positions }: { positions: Load<PublicPosition[]> }) {
   }
   return (
     <span className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-      {positions.data.length > 0 && <span className="size-2 rounded-full bg-[#1B6B3A]" aria-hidden={true} />}
+      {positions.data.length > 0 && <span className="size-2 rounded-full bg-primary" aria-hidden={true} />}
       {truckCount(positions.data.length)}
     </span>
   );
@@ -257,7 +257,7 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
                 <span className="flex items-center gap-2 font-medium">
                   {route.name}
                   {live.has(route.id) && (
-                    <span className="rounded-full bg-[#1B6B3A]/10 px-2 text-xs text-[#1B6B3A]">en ruta</span>
+                    <span className="rounded-full bg-primary/10 px-2 text-xs text-primary">en ruta</span>
                   )}
                 </span>
                 <span className="text-sm text-muted-foreground">

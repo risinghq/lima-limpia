@@ -3,8 +3,8 @@ import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const TONE_STYLES = {
-  success: 'bg-green-100 text-green-600',
-  error: 'bg-red-100 text-red-600',
+  success: 'bg-success/10 text-success',
+  error: 'bg-destructive/10 text-destructive',
 } as const;
 
 const TONE_ICONS = {

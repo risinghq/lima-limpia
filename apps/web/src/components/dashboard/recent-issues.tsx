@@ -11,8 +11,8 @@ const sourceIcons: Record<Issue['source'], React.ElementType> = {
 };
 
 const sourceColors: Record<Issue['source'], string> = {
-  citizen: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
-  driver: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300',
+  citizen: 'bg-primary/10 text-primary',
+  driver: 'bg-warning/10 text-warning',
 };
 
 export function RecentIssues({ issues }: { issues: Issue[] }) {

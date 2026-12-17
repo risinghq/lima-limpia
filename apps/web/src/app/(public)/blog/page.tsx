@@ -20,8 +20,8 @@ export default function BlogIndexPage() {
         style={{ maxWidth: marketingTheme.layout.contentMaxWidth }}
       >
         <div className="mb-16 text-center">
-          <h1 className="text-4xl font-semibold tracking-tighter text-gray-900 md:text-5xl">Blog</h1>
-          <p className="mt-4 text-lg text-gray-600">
+          <h1 className="text-4xl font-semibold tracking-tighter text-foreground md:text-5xl">Blog</h1>
+          <p className="mt-4 text-lg text-muted-foreground">
             Análisis sobre la transparencia de datos en la gestión de residuos.
           </p>
         </div>
@@ -31,9 +31,9 @@ export default function BlogIndexPage() {
             <article key={post.slug}>
               <Link
                 href={`/blog/${post.slug}`}
-                className="group block rounded-xl border border-gray-200 bg-white p-6 transition-colors hover:border-gray-300"
+                className="group block rounded-xl bg-card p-6 shadow-raised transition-shadow duration-150 ease-out-quad hover:shadow-raised-hover"
               >
-                <div className="mb-2 flex items-center gap-x-3 text-sm text-gray-500">
+                <div className="mb-2 flex items-center gap-x-3 text-sm text-muted-foreground">
                   <time dateTime={post.metadata.date}>
                     {new Date(post.metadata.date).toLocaleDateString('es-ES', {
                       year: 'numeric',
@@ -44,19 +44,17 @@ export default function BlogIndexPage() {
                   <span>·</span>
                   <span>{post.metadata.category}</span>
                 </div>
-                <h2 className="text-2xl font-semibold text-gray-900 transition-colors group-hover:text-gray-700">
-                  {post.metadata.title}
-                </h2>
-                <p className="mt-3 leading-relaxed text-gray-600">
+                <h2 className="text-2xl font-semibold text-balance text-foreground">{post.metadata.title}</h2>
+                <p className="mt-3 leading-relaxed text-pretty text-muted-foreground">
                   {post.metadata.summary || generateExcerpt(post.content)}
                 </p>
-                <div className="mt-4 text-sm font-medium text-gray-900 group-hover:underline">Leer más →</div>
+                <div className="mt-4 text-sm font-medium text-primary group-hover:underline">Leer más →</div>
               </Link>
             </article>
           ))}
 
           {posts.length === 0 && (
-            <div className="py-12 text-center text-gray-500">No hay artículos publicados todavía.</div>
+            <div className="py-12 text-center text-muted-foreground">No hay artículos publicados todavía.</div>
           )}
         </div>
       </div>
