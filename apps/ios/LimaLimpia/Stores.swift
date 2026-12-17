@@ -13,8 +13,9 @@ final class SessionStore {
   private(set) var session: Session?
 
   init() {
-    session = load()
-    token.withLock { $0 = session?.token }
+    let saved = load()
+    session = saved
+    token.withLock { $0 = saved?.token }
   }
 
   /// The closure LimaApi calls before each request.
