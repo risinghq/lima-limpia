@@ -31,6 +31,11 @@ checks the notebooks in `datasets`.
 and web builds, and the API, database, and web tests. The tests bring their own
 database, as [Setup](docs/setup.md#run-the-tests) describes.
 
+CI runs a job only when its paths change. The Android job runs for
+`apps/android`, the iOS job on macOS for `apps/ios`, and both for the API
+contract in `apps/api/openapi.json` or for the CI workflow itself. The main
+check runs for every other path.
+
 ## Documentation
 
 Markdown is wrapped at 80 columns. Format it with the repository fix script:
