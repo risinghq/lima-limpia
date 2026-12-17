@@ -2,6 +2,7 @@ import { HTTP_STATUS } from '../config';
 import type { SuccessResponse } from '../types';
 import type { TestClient } from './client';
 import type { Database } from './database';
+import { locationBatch } from './location';
 
 const PASSWORD = 'tenancy-password-123';
 const ONE_HOUR_MS = 3_600_000;
@@ -131,7 +132,11 @@ export class Tenancy {
     });
 
     await this.expectOk(driver, `/driver/assignments/${assignmentId}/start`, {});
-    await this.expectOk(driver, '/driver/location', { lat: center.lat, lng: center.lng, speed: 20, heading: 90 });
+    await this.expectOk(
+      driver,
+      '/driver/location',
+      locationBatch({ lat: center.lat, lng: center.lng, speed: 20, heading: 90 }),
+    );
 
     return { organizationId, center, owner, supervisor, driver, truckId, routeId, assignmentId };
   }

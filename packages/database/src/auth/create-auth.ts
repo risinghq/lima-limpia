@@ -1,5 +1,5 @@
 import { betterAuth } from 'better-auth';
-import { admin, organization } from 'better-auth/plugins';
+import { admin, bearer, organization } from 'better-auth/plugins';
 import type { Pool } from 'pg';
 import {
   appAc,
@@ -48,6 +48,9 @@ export function createAppAuth(options: CreateAppAuthOptions) {
         defaultRole: 'citizen',
         impersonationSessionDuration: IMPERSONATION_SESSION_SECONDS,
       }),
+      // The Android apps send the signed `set-auth-token` value as a bearer token. The bare
+      // session id from the database is refused, so a leaked row cannot be replayed.
+      bearer({ requireSignature: true }),
     ],
   });
 }

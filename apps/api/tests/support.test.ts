@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { HTTP_STATUS } from './config';
 import { TestClient } from './helpers/client';
 import { Database } from './helpers/database';
+import { locationBatch } from './helpers/location';
 import { type Fixture, ids, type Person, Tenancy } from './helpers/tenancy';
 import type { ErrorResponse, SuccessResponse } from './types';
 
@@ -191,7 +192,11 @@ describe('a support user cannot write without impersonating', () => {
       { name: 'Somebody', email: 'somebody@tenancy.test', password: 'somebody-password-1', role: 'driver' },
       support.headers,
     );
-    const location = await client.post('/driver/location', { lat: 1, lng: 1, speed: 1, heading: 1 }, support.headers);
+    const location = await client.post(
+      '/driver/location',
+      locationBatch({ lat: 1, lng: 1, speed: 1, heading: 1 }),
+      support.headers,
+    );
 
     expect([truck.status, user.status, location.status]).toEqual([
       HTTP_STATUS.FORBIDDEN,

@@ -1,6 +1,6 @@
 import type { OrganizationScope, Scope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
-import type { Location, LocationUpdate } from './models';
+import type { Location, LocationFix } from './models';
 import { LocationQueries } from './queries';
 
 export interface NearbyTruck {
@@ -11,11 +11,11 @@ export interface NearbyTruck {
 
 export class LocationRepository extends TenantRepository {
   /**
-   * Records the driver's location against their active assignment, or returns false when they have
-   * none. The assignment is read and locked in the same transaction as the writes, so it cannot
-   * complete in between, and the current location and the history row both land or neither does.
+   * Records a batch of the driver's fixes against their active assignment, or returns false when
+   * they have none. The assignment is read and locked in the same transaction as the writes, so it
+   * cannot complete in between, and the history rows and the current position land together.
    */
-  recordDriverLocation(scope: OrganizationScope, driverId: string, location: LocationUpdate): Promise<boolean> {
+  recordDriverLocations(scope: OrganizationScope, driverId: string, fixes: LocationFix[]): Promise<boolean> {
     return this.transaction(scope, async (tx) => {
       const { rows } = await tx.read<{ id: string; truck_id: string }>(LocationQueries.lockActiveAssignmentByDriverId, [
         driverId,
@@ -24,9 +24,25 @@ export class LocationRepository extends TenantRepository {
       if (!assignment) {
         return false;
       }
-      const params = [assignment.truck_id, assignment.id, location.lat, location.lng, location.speed, location.heading];
-      await tx.write(LocationQueries.upsertTruckCurrentLocation, params);
-      await tx.write(LocationQueries.createTruckLocationHistory, params);
+      const latest = fixes.reduce((a, b) => (Date.parse(b.recorded_at) > Date.parse(a.recorded_at) ? b : a));
+      await tx.write(LocationQueries.upsertTruckCurrentLocation, [
+        assignment.truck_id,
+        assignment.id,
+        latest.lat,
+        latest.lng,
+        latest.speed ?? null,
+        latest.heading ?? null,
+        latest.recorded_at,
+      ]);
+      await tx.write(LocationQueries.createTruckLocationHistory, [
+        assignment.truck_id,
+        assignment.id,
+        fixes.map((fix) => fix.lat),
+        fixes.map((fix) => fix.lng),
+        fixes.map((fix) => fix.speed ?? null),
+        fixes.map((fix) => fix.heading ?? null),
+        fixes.map((fix) => fix.recorded_at),
+      ]);
       return true;
     });
   }

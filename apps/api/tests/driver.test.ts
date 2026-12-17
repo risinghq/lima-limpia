@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { BaseTest } from './base-test';
 import { HTTP_STATUS } from './config';
+import { locationBatch } from './helpers/location';
 import type { ErrorResponse } from './types';
 
 describe('Driver API', () => {
@@ -28,7 +29,7 @@ describe('Driver API', () => {
   test('should return 400 when updating location without assignment', async () => {
     const response = await baseTest.ctx.client.post<ErrorResponse>(
       '/driver/location',
-      { lat: -12.0464, lng: -77.0428 },
+      locationBatch({ lat: -12.0464, lng: -77.0428 }),
       baseTest.ctx.auth.getHeaders('driver'),
     );
 
@@ -50,13 +51,13 @@ describe('Driver API', () => {
   test('should name the invalid fields of a location update', async () => {
     const response = await baseTest.ctx.client.post<ErrorResponse & { fieldErrors: Record<string, string[]> }>(
       '/driver/location',
-      { lat: 120, lng: -77.0428 },
+      { points: [{ lat: 120, lng: -77.0428 }] },
       baseTest.ctx.auth.getHeaders('driver'),
     );
 
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
     expect(response.data.error).toBe('Validation failed');
-    expect(Object.keys(response.data.fieldErrors)).toEqual(['lat']);
+    expect(Object.keys(response.data.fieldErrors)).toEqual(['points']);
   });
 
   test('should forbid non-driver users', async () => {

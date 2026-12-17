@@ -31,6 +31,19 @@ curl -b jar http://localhost:4000/api/auth/organization/get-active-member-role
 { "role": "owner" }
 ```
 
+A native app keeps no cookie jar. Every response that sets the session cookie
+also carries a `set-auth-token` header. The app stores that value and sends it
+as `Authorization: Bearer <token>`. Only the signed value from that header
+works; the bare session id is refused.
+
+```sh
+curl -si -H 'content-type: application/json' \
+  -d '{"email":"driver@example.com","password":"password123"}' \
+  http://localhost:4000/api/auth/sign-in/email | grep -i set-auth-token
+
+curl -H "authorization: Bearer $TOKEN" http://localhost:4000/api/driver/route/current
+```
+
 Without an active municipality a staff route answers
 `{"error":"No active organization"}`. A citizen never sets one. See
 [Authentication](authentication.md) for roles and [Tenancy](tenancy.md) for what
@@ -73,8 +86,10 @@ A body, path parameter or query that fails its Zod schema answers `400` with
 `{ "error": "Validation failed", "formErrors": [...], "fieldErrors": { "lat": [...] } }`.
 
 `GET /api/openapi.json` serves an OpenAPI 3.1 document for the health, driver
-and citizen routes. The native apps generate their clients from it. Admin and
-support routes stay out of it because only the web dashboard calls them.
+and citizen routes, plus the Better Auth calls a native app makes: sign-in,
+sign-up, sign-out, organization list and set-active. The native apps generate
+their clients from it. Admin and support routes stay out of it because only the
+web dashboard calls them.
 
 ## Health
 
@@ -156,12 +171,18 @@ Every `/api/driver` route needs the `driver` member role.
 | `GET`  | `/api/driver/route/current`            | Return the driver's next scheduled or active assignment. |
 | `POST` | `/api/driver/assignments/:id/start`    | Start a scheduled assignment.                            |
 | `POST` | `/api/driver/assignments/:id/complete` | Complete an active assignment.                           |
-| `POST` | `/api/driver/location`                 | Save the current location for the active truck.          |
+| `POST` | `/api/driver/location`                 | Save a batch of locations for the active truck.          |
 | `POST` | `/api/driver/issues`                   | Report an issue for the active assignment.               |
 
-A location needs `lat` and `lng`. `speed` and `heading` are optional. An issue
-takes `type`, `lat`, `lng`, and optional `notes`. The types are
-`mechanical_failure`, `road_blocked`, `truck_full`, and `other`.
+A location body is `{ "points": [...] }` with 1 to 100 fixes. Each fix needs
+`lat`, `lng` and `recorded_at`, the ISO time the phone took it. `speed` and
+`heading` are optional. A phone without signal queues its fixes and sends them
+together when it reconnects. Every fix goes into the history at its own time.
+The truck's current position moves only to a fix newer than the one it holds, so
+a late batch cannot move a truck back. A `recorded_at` ahead of the server clock
+counts as the server's time. An issue takes `type`, `lat`, `lng`, and optional
+`notes`. The types are `mechanical_failure`, `road_blocked`, `truck_full`, and
+`other`.
 
 ## Citizen
 

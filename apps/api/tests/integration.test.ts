@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { BaseTest } from './base-test';
 import { HTTP_STATUS } from './config';
+import { locationBatch } from './helpers/location';
 import type { SuccessResponse } from './types';
 import { createTestRoute, createTestTruck } from './utils';
 
@@ -67,7 +68,7 @@ describe('E2E workflows', () => {
 
     const locationRes = await baseTest.ctx.client.post(
       '/driver/location',
-      { lat: -12.01, lng: -77.01, speed: 50 },
+      locationBatch({ lat: -12.01, lng: -77.01, speed: 50 }),
       baseTest.ctx.auth.getHeaders('driver'),
     );
     expect(locationRes.status).toBe(HTTP_STATUS.OK);
