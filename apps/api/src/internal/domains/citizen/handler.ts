@@ -4,8 +4,6 @@ import { createOpenApiRouter, jsonBody, jsonData, jsonError, validationFailed } 
 import type { AuthEnv } from '../auth/types';
 import { CitizenIssueReportSchema, CreateCitizenIssueSchema } from '../issues/schemas';
 import { UpdateLocationSchema } from '../locations/schemas';
-import { CitizenTruckSchema } from '../trucks/schemas';
-import { CitizenTruckStatusSchema } from './schemas';
 import type { CitizenService } from './service';
 
 const OkSchema = z.object({ success: z.literal(true) });
@@ -15,28 +13,6 @@ const denied = {
   401: jsonError('No session'),
   403: jsonError('The caller is not a citizen'),
 };
-
-const truckStatus = createRoute({
-  method: 'get',
-  path: '/truck/status',
-  tags: ['citizen'],
-  summary: "The nearest truck's status for the citizen's saved location",
-  responses: {
-    200: jsonData(CitizenTruckStatusSchema, 'The status, with an ETA when a truck is on the way'),
-    ...denied,
-  },
-});
-
-const trucks = createRoute({
-  method: 'get',
-  path: '/trucks',
-  tags: ['citizen'],
-  summary: 'Every active truck with its last known position',
-  responses: {
-    200: jsonData(z.array(CitizenTruckSchema), 'The trucks'),
-    ...denied,
-  },
-});
 
 const updateLocation = createRoute({
   method: 'put',
@@ -82,13 +58,6 @@ export function createCitizenHandler(
   const citizen = createOpenApiRouter<AuthEnv>();
 
   citizen.use('*', citizenOnlyMiddleware);
-
-  citizen.openapi(truckStatus, async (c) => {
-    const status = await citizenService.getTruckStatus(c.get('user').id);
-    return c.json({ data: status }, 200);
-  });
-
-  citizen.openapi(trucks, async (c) => c.json({ data: await citizenService.getTrucks() }, 200));
 
   citizen.openapi(updateLocation, async (c) => {
     const { lat, lng } = c.req.valid('json');

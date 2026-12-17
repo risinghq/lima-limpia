@@ -55,7 +55,7 @@ export function createContainer() {
   const supportService = new SupportService({ supportRepo, issueRepo, authService });
   const adminService = new AdminService({ truckRepo, routeRepo, assignmentRepo, issueRepo, userRepo, authService });
   const driverService = new DriverService({ assignmentRepo, routeRepo, issueRepo, locationRepo });
-  const citizenService = new CitizenService({ issueRepo, truckRepo, municipalityRepo, locationRepo, profileRepo });
+  const citizenService = new CitizenService({ issueRepo, municipalityRepo, profileRepo });
   const publicService = new PublicService({ publicRepo });
 
   const corsMiddleware = createCorsMiddleware(config);

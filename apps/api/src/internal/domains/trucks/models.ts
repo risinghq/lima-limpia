@@ -8,14 +8,11 @@ export interface Truck {
   created_at: Date;
 }
 
-export interface CitizenTruck extends Truck {
+export interface TruckWithDetails extends Truck {
   lat?: number;
   lng?: number;
   location_updated_at?: Date;
   assignment_status?: AssignmentStatus;
-}
-
-export interface TruckWithDetails extends CitizenTruck {
   driver_name?: string;
 }
 

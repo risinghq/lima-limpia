@@ -6,7 +6,6 @@
     "apps/api/tests/**/*.test.ts",
     "apps/web/next.config.ts",
     "apps/web/src/app/**/{page,layout,route,loading,error,not-found,template,default}.{ts,tsx}",
-    "apps/citizen/src/app/**/*.tsx",
     "packages/database/drizzle.config.ts",
     "packages/database/scripts/**/*.ts",
     "packages/email/templates/**/*.tsx"
@@ -16,12 +15,6 @@
   },
   "publicPackages": ["@lima-garbage/email"],
   "ignoreDependencies": [
-    // Expo config plugins are referenced by name in app.json.
-    "expo-font",
-    "expo-splash-screen",
-    // Expo links these packages natively.
-    "expo-dev-client",
-    "expo-system-ui",
     // Loaded by the email preview and render tools.
     "@react-email/ui",
     "react-dom"
@@ -34,7 +27,6 @@
     "zones": [
       { "name": "api", "patterns": ["apps/api/**"] },
       { "name": "web", "patterns": ["apps/web/**"] },
-      { "name": "citizen", "patterns": ["apps/citizen/**"] },
       { "name": "database", "patterns": ["packages/database/**"] },
       { "name": "email", "patterns": ["packages/email/**"] }
     ],
