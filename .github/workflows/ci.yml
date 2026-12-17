@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   # Each job runs only when its paths changed. macOS runners are scarce, so the
-  # ios job must not run for web or API work that leaves the contract alone.
+  # ios job runs only when apps/ios or the operations its client uses change.
   changes:
     runs-on: ubuntu-latest
 
@@ -52,13 +52,26 @@ jobs:
           fi
           cat changed.txt
 
-          # Both native apps generate their clients from the API contract.
-          shared='^(ALL|\.github/workflows/ci\.yml|mise\.toml|apps/api/openapi\.json)$'
+          # The iOS client is generated from a filtered set of operations, so
+          # a contract change outside that set leaves it untouched.
+          ios_contract=false
+          if grep -Eq '^(ALL|apps/api/openapi\.json)$' changed.txt; then
+            config=apps/ios/LimaKit/Sources/LimaAPI/openapi-generator-config.yaml
+            slice=.github/scripts/openapi-slice.mjs
+            if git show "$base:apps/api/openapi.json" > base-openapi.json 2>/dev/null &&
+              cmp -s <(node "$slice" base-openapi.json "$config") <(node "$slice" apps/api/openapi.json "$config"); then
+              echo "openapi.json changed outside the iOS operations"
+            else
+              ios_contract=true
+            fi
+          fi
+
+          shared='^(ALL|\.github/workflows/ci\.yml)$'
           match() { grep -Eq "$1" changed.txt && echo true || echo false; }
           {
             echo "check=$(grep -Evq '^apps/(android|ios)/' changed.txt && echo true || echo false)"
-            echo "android=$(match "$shared|^apps/android/")"
-            echo "ios=$(match "$shared|^apps/ios/")"
+            echo "android=$(match "$shared|^mise\.toml$|^apps/api/openapi\.json$|^apps/android/")"
+            if [ "$ios_contract" = true ]; then echo ios=true; else echo "ios=$(match "$shared|^\.github/scripts/openapi-slice\.mjs$|^apps/ios/")"; fi
           } | tee -a "$GITHUB_OUTPUT"
 
   check:
