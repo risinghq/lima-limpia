@@ -20,6 +20,7 @@ Create `.env` next to `compose.yaml`. Compose reads it on its own.
 | `EMAIL_FROM`          | no       | Sender address for email.                                                |
 | `EMAIL_FROM_NAME`     | no       | Sender name for email.                                                   |
 | `HOSTED_DATABASE_URL` | no       | A managed database in place of the local one. See below.                 |
+| `OSRM_URL`            | no       | The routing server for route proposals. See below.                       |
 
 Next.js writes `PUBLIC_URL` into the dashboard when the image is built. Rebuild
 the web image after changing it.
@@ -61,3 +62,31 @@ To use a managed Postgres with PostGIS instead of the `db` service, set
 `DATABASE_URL` points at localhost, which a container cannot reach. The API and
 the `migrate` and `setup` services use it in place of the local database. TLS
 follows the URL's `sslmode`, so a hosted database needs `sslmode=require` in it.
+
+## Route proposals
+
+Route proposals reorder a route's stops by driving time. They need an OSRM
+server built from a road extract. Without `OSRM_URL`, the dashboard says that
+routing is not configured, and everything else works.
+
+The `osrm` service runs under the `routing` profile and serves `./osrm`. Prepare
+the files once from the Peru extract on Geofabrik. The extract is about 200 MB.
+Preparing it takes a few minutes and about 4 GB of memory:
+
+```sh
+mkdir -p osrm
+curl -L -o osrm/region.osm.pbf https://download.geofabrik.de/south-america/peru-latest.osm.pbf
+docker compose run --rm osrm osrm-extract -p /opt/car.lua /data/region.osm.pbf
+docker compose run --rm osrm osrm-partition /data/region.osrm
+docker compose run --rm osrm osrm-customize /data/region.osrm
+```
+
+Then set `OSRM_URL=http://osrm:5000` in `.env` and start with the profile:
+
+```sh
+docker compose --profile routing up -d
+```
+
+Repeat the preparation to pick up newer roads. The car profile knows no truck
+limits, so a proposal can use a street a truck cannot. A planner approves each
+proposal before it changes a route.

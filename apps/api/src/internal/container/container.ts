@@ -21,6 +21,9 @@ import { MunicipalityRepository } from '@/internal/domains/municipalities/reposi
 import { createPublicHandler } from '@/internal/domains/public/handler';
 import { PublicRepository } from '@/internal/domains/public/repository';
 import { PublicService } from '@/internal/domains/public/service';
+import { createRouteProposalHandler } from '@/internal/domains/route-proposals/handler';
+import { RouteProposalRepository } from '@/internal/domains/route-proposals/repository';
+import { RouteProposalService } from '@/internal/domains/route-proposals/service';
 import { RouteRepository } from '@/internal/domains/routes/repository';
 import { createSupportHandler } from '@/internal/domains/support/handler';
 import { SupportRepository } from '@/internal/domains/support/repository';
@@ -39,6 +42,7 @@ import {
 } from '@/internal/shared/middleware/auth';
 import { createCorsMiddleware } from '@/internal/shared/middleware/cors';
 import { EmailService } from '@/internal/shared/services/email';
+import { OsrmClient } from '@/internal/shared/services/osrm';
 
 export function createContainer() {
   const config = loadConfig();
@@ -56,6 +60,7 @@ export function createContainer() {
   const municipalityRepo = new MunicipalityRepository(db);
   const publicRepo = new PublicRepository(db);
   const metropolitanRepo = new MetropolitanRepository(db);
+  const proposalRepo = new RouteProposalRepository(db);
 
   const emailService = new EmailService(config.email);
   const authService = new AuthService({ config, db, emailService });
@@ -66,6 +71,7 @@ export function createContainer() {
   const publicService = new PublicService({ publicRepo });
   const scorecardService = new ScorecardService({ findingsRepo });
   const metropolitanService = new MetropolitanService({ metropolitanRepo, scorecardService, truckRepo });
+  const proposalService = new RouteProposalService({ proposalRepo, osrm: new OsrmClient(config.routing) });
 
   const corsMiddleware = createCorsMiddleware(config);
   const authMiddleware = createAuthMiddleware(authService, supportRepo);
@@ -88,6 +94,7 @@ export function createContainer() {
   const publicHandler = createPublicHandler(publicService);
   const scorecardHandler = createScorecardHandler(scorecardService, permissionMiddleware);
   const metropolitanHandler = createMetropolitanHandler(metropolitanService, permissionMiddleware);
+  const routeProposalHandler = createRouteProposalHandler(proposalService, permissionMiddleware);
 
   return {
     getHandlers: () => ({
@@ -98,6 +105,7 @@ export function createContainer() {
       health: healthHandler,
       metropolitan: metropolitanHandler,
       public: publicHandler,
+      routeProposals: routeProposalHandler,
       scorecard: scorecardHandler,
       support: supportHandler,
     }),

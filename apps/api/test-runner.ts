@@ -8,6 +8,8 @@ import {
   testEnvironment,
 } from '@lima-garbage/database/testing';
 
+import { startFakeOsrm } from './tests/helpers/fake-osrm';
+
 const SERVER_READY_TIMEOUT_MS = 30_000;
 const SERVER_POLL_MS = 100;
 const TIMEOUT_MS = process.env.CI === 'true' ? 25_000 : 15_000;
@@ -45,6 +47,8 @@ const emailSender = Bun.serve({
   },
 });
 
+const osrm = startFakeOsrm();
+
 try {
   database = await startTestDatabase();
   const port = await freePort();
@@ -53,6 +57,7 @@ try {
     ...testEnvironment(database.url),
     ...apiEnvironment(port),
     RESEND_BASE_URL: emailSender.url.origin,
+    OSRM_URL: osrm.url.origin,
   };
 
   server = Bun.spawn(['bun', 'src/cmd/server.ts'], {
@@ -71,6 +76,7 @@ try {
 } finally {
   server?.kill();
   emailSender.stop(true);
+  osrm.stop(true);
   await database?.stop();
 }
 process.exit(code ?? 1);

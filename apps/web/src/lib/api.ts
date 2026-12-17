@@ -6,6 +6,8 @@ import type {
   MemberRole,
   MetropolitanScorecard,
   Route,
+  RouteProposal,
+  RouteProposalSummary,
   RouteRuns,
   RouteWithDetails,
   Scorecard,
@@ -176,6 +178,21 @@ const admin = {
       {},
       { ignoreSetCookie: true },
     ),
+  getRouteProposals: (routeId: string) =>
+    request<RouteProposalSummary[]>(
+      `/api/admin/route-proposals?${new URLSearchParams({ route_id: routeId }).toString()}`,
+      {},
+      { ignoreSetCookie: true },
+    ),
+  getRouteProposal: (id: string) =>
+    request<RouteProposal>(`/api/admin/route-proposals/${encodeURIComponent(id)}`, {}, { ignoreSetCookie: true }),
+  proposeRoute: (routeId: string) =>
+    post<RouteProposal>('/api/admin/route-proposals', { route_id: routeId }, { ignoreSetCookie: true }),
+  decideRouteProposal: (id: string, decision: 'approve' | 'reject') =>
+    post<RouteProposal>(`/api/admin/route-proposals/${encodeURIComponent(id)}/${decision}`, undefined, {
+      ignoreSetCookie: true,
+    }),
+
   getMetropolitanTrucks: () =>
     request<TruckWithDetails[]>('/api/admin/metropolitan/trucks', {}, { ignoreSetCookie: true }),
 };

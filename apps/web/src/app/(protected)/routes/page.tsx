@@ -1,5 +1,6 @@
 import type { RouteWithDetails } from '@lima-garbage/api-types';
 import { MapPinned } from 'lucide-react';
+import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { AddRouteDialog } from '@/components/routes/add-route-dialog';
@@ -30,7 +31,11 @@ export default async function RoutesPage() {
         <CardContent>
           <div className="space-y-4">
             {routes.map((route) => (
-              <div key={route.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-3">
+              <Link
+                key={route.id}
+                href={`/routes/${route.id}`}
+                className="flex items-center justify-between rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted"
+              >
                 <div>
                   <p className="font-medium">{route.name}</p>
                   <p className="text-xs text-muted-foreground">{route.description}</p>
@@ -38,7 +43,7 @@ export default async function RoutesPage() {
                 <Badge variant={route.status === 'active' ? 'default' : 'secondary'}>
                   {routeStatusLabels[route.status]}
                 </Badge>
-              </div>
+              </Link>
             ))}
             {routes.length === 0 && (
               <EmptyState
