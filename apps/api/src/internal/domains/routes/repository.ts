@@ -11,20 +11,6 @@ export class RouteRepository extends TenantRepository {
     return rows;
   }
 
-  /** The organization owning the active route nearest to the point, if any lies within the radius. */
-  async findNearestActiveOrganizationId(
-    scope: Scope,
-    point: { lat: number; lng: number },
-    radiusKm: number,
-  ): Promise<string | null> {
-    const row = await this.readOne<{ organization_id: string }>(scope, RouteQueries.findNearestActiveOrganization, [
-      point.lat,
-      point.lng,
-      radiusKm,
-    ]);
-    return row?.organization_id ?? null;
-  }
-
   async exists(scope: Scope, id: string): Promise<boolean> {
     const { count } = await this.read(scope, RouteQueries.exists, [id]);
     return count > 0;
@@ -32,7 +18,7 @@ export class RouteRepository extends TenantRepository {
 
   async create(scope: OrganizationScope, data: CreateRouteRequest, createdBy: string): Promise<Route> {
     return this.transaction(scope, async (tx) => {
-      const { name, description, start_lat, start_lng, estimated_duration_minutes, waypoints } = data;
+      const { name, description, start_lat, start_lng, estimated_duration_minutes, waypoints, schedules = [] } = data;
 
       const routeResult = await tx.write<Route>(RouteQueries.create, [
         name,
@@ -41,6 +27,9 @@ export class RouteRepository extends TenantRepository {
         start_lng,
         estimated_duration_minutes,
         createdBy,
+        waypoints.map((w) => w.sequence_order),
+        waypoints.map((w) => w.lat),
+        waypoints.map((w) => w.lng),
       ]);
       const [route] = routeResult.rows;
 
@@ -55,6 +44,14 @@ export class RouteRepository extends TenantRepository {
         waypoints.map((w) => w.lng),
         waypoints.map((w) => w.sequence_order * ETA_MINUTES_PER_SEQUENCE_STEP),
       ]);
+
+      if (schedules.length > 0) {
+        await tx.write(RouteQueries.createSchedules, [
+          route.id,
+          schedules.map((s) => s.day_of_week),
+          schedules.map((s) => s.start_time),
+        ]);
+      }
 
       return route;
     });

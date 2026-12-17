@@ -41,7 +41,7 @@ Run these from the repository root:
 
 ```sh
 bun --filter @lima-garbage/database db:generate
-bun --filter @lima-garbage/database db:push
+bun --filter @lima-garbage/database db:migrate
 bun --filter @lima-garbage/database db:studio
 ```
 
@@ -61,9 +61,17 @@ bun --filter @lima-garbage/database setup:support
 bun --filter @lima-garbage/database setup:support --revoke support@example.com
 ```
 
-The seed script fills the oldest municipality with sample users, trucks, a
-route, and assignments, so run `setup:municipality` first. Running it again
-reuses the records it created.
+Load a municipality's district from a GeoJSON file of polygons. Citizen reports
+are routed by it, and loading again replaces it:
+
+```sh
+bun --filter @lima-garbage/database setup:boundary miraflores ./miraflores.geojson
+```
+
+The seed script fills the oldest municipality with sample users, trucks, a route
+with its schedule, and assignments, so run `setup:municipality` first. It draws
+a district around the route only when the municipality has none. Running it
+again reuses the records it created.
 
 ```sh
 bun --filter @lima-garbage/database db:seed
@@ -103,6 +111,6 @@ Keep each migration SQL file with its matching entry in
 [`migrations/meta/_journal.json`](migrations/meta/_journal.json). The complete
 history must apply to a fresh database.
 
-`db:push` changes a database without recording a migration and is for local
-development. `db:migrate` applies the committed migration files. The test
-database applies the same files.
+`db:migrate` applies the committed migration files, and the test database
+applies the same files. `db:push` changes a database without recording a
+migration; use it only on a scratch database while you shape a schema change.

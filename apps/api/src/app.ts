@@ -25,6 +25,7 @@ app.route('/api/admin', handlers.admin);
 app.route('/api/driver', handlers.driver);
 app.route('/api/citizen', handlers.citizen);
 app.route('/api/support', handlers.support);
+app.route('/api/public', handlers.public);
 
 registerAuthDocs(app);
 app.doc31('/api/openapi.json', {

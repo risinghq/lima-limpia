@@ -70,11 +70,14 @@ Citizens are global. A citizen has no membership and keeps one account when they
 move. Citizen routes use the `allOrganizations` scope to show the active trucks
 and live locations of every municipality.
 
-A citizen report goes to the municipality of the nearest active route, measured
-from its start or any waypoint, within 5 km of the report's coordinates
-(`REPORT_ROUTING_RADIUS_KM` in
-[`citizen/service.ts`](../apps/api/src/internal/domains/citizen/service.ts)).
-With none in reach the report stays unassigned, and only its author lists it.
+A citizen report goes to the municipality whose district, a
+`municipality_boundary` row, contains the report's coordinates. Where districts
+overlap, the lowest organization id wins. Outside every district the report
+stays unassigned, and only its author lists it. The operator loads districts
+with `setup:boundary`; no HTTP route writes one.
+
+The `/api/public` routes have no session and read with `allOrganizations`. They
+return routes, schedules, and truck positions, never people.
 
 ## Applying migration 0007
 

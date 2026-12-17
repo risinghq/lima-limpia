@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { HTTP_STATUS } from './config';
 import { TestClient } from './helpers/client';
 import { Database } from './helpers/database';
-import { type Fixture, Tenancy } from './helpers/tenancy';
+import { DISTRICT_HALF_SIDE, type Fixture, Tenancy } from './helpers/tenancy';
 import type { SuccessResponse } from './types';
 
 interface CitizenTruck {
@@ -16,7 +16,7 @@ interface IssueRow {
 
 /**
  * Citizens belong to no municipality: they see every municipality's trucks, and a report they
- * file reaches the municipality whose active route passes nearest to it.
+ * file reaches the municipality whose district contains it.
  */
 const client = new TestClient();
 const db = new Database();
@@ -77,10 +77,11 @@ describe('citizen trucks', () => {
 
 describe('citizen issue reports', () => {
   const nearA = () => ({ lat: fx.a.center.lat + 0.002, lng: fx.a.center.lng });
-  const nearB = () => ({ lat: fx.b.center.lat - 0.002, lng: fx.b.center.lng });
+  // Inside B's district near its edge, about 3 km from B's route.
+  const nearB = () => ({ lat: fx.b.center.lat + DISTRICT_HALF_SIDE - 0.002, lng: fx.b.center.lng });
   const farFromBoth = { lat: -12.3, lng: -76.9 };
 
-  test('a report goes to the municipality with the nearest active route', async () => {
+  test('a report goes to the municipality whose district contains it', async () => {
     await tenancy.report(fx.citizen, '/citizen/issues', {
       type: 'missed_collection',
       description: 'reported near A',
@@ -101,7 +102,7 @@ describe('citizen issue reports', () => {
     expect(seenByB).not.toContain('reported near A');
   });
 
-  test('a report far from every route belongs to no municipality', async () => {
+  test('a report outside every district belongs to no municipality', async () => {
     await tenancy.report(fx.citizen, '/citizen/issues', {
       type: 'other',
       description: 'reported far away',

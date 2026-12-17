@@ -3,7 +3,7 @@ import { allOrganizations, organizationScope, unassignedScope, type WriteScope }
 import type { CitizenIssueReport, CreateCitizenIssueRequest } from '../issues/models';
 import type { IssueRepository } from '../issues/repository';
 import type { LocationRepository } from '../locations/repository';
-import type { RouteRepository } from '../routes/repository';
+import type { MunicipalityRepository } from '../municipalities/repository';
 import type { CitizenTruck } from '../trucks/models';
 import type { TruckRepository } from '../trucks/repository';
 import type { CitizenProfileRepository } from './repository';
@@ -11,7 +11,6 @@ import type { CitizenProfileRepository } from './repository';
 const ETA_MINUTES_PER_KM = 10;
 const NEARBY_DISTANCE_THRESHOLD_KM = 0.1;
 const MINIMUM_ETA_MINUTES = 1;
-const REPORT_ROUTING_RADIUS_KM = 5;
 
 export type CitizenTruckStatusResponse =
   | { status: 'ON_THE_WAY'; etaMinutes: number; truckId: string; truckName: string }
@@ -22,7 +21,7 @@ export type CitizenTruckStatusResponse =
 interface CitizenServiceDependencies {
   issueRepo: IssueRepository;
   truckRepo: TruckRepository;
-  routeRepo: RouteRepository;
+  municipalityRepo: MunicipalityRepository;
   locationRepo: LocationRepository;
   profileRepo: CitizenProfileRepository;
 }
@@ -34,15 +33,15 @@ interface CitizenServiceDependencies {
 export class CitizenService extends BaseService {
   private readonly issueRepo: IssueRepository;
   private readonly truckRepo: TruckRepository;
-  private readonly routeRepo: RouteRepository;
+  private readonly municipalityRepo: MunicipalityRepository;
   private readonly locationRepo: LocationRepository;
   private readonly profileRepo: CitizenProfileRepository;
 
-  constructor({ issueRepo, truckRepo, routeRepo, locationRepo, profileRepo }: CitizenServiceDependencies) {
+  constructor({ issueRepo, truckRepo, municipalityRepo, locationRepo, profileRepo }: CitizenServiceDependencies) {
     super();
     this.issueRepo = issueRepo;
     this.truckRepo = truckRepo;
-    this.routeRepo = routeRepo;
+    this.municipalityRepo = municipalityRepo;
     this.locationRepo = locationRepo;
     this.profileRepo = profileRepo;
   }
@@ -86,9 +85,9 @@ export class CitizenService extends BaseService {
   }
 
   /**
-   * A report goes to the municipality whose active route passes nearest to it, within
-   * {@link REPORT_ROUTING_RADIUS_KM}. Farther away no municipality serves the place, so the report
-   * is stored unassigned rather than sent to one that cannot act on it.
+   * A report goes to the municipality whose district contains it. Outside every loaded district no
+   * municipality serves the place, so the report is stored unassigned rather than sent to one that
+   * cannot act on it.
    */
   async reportIssue(userId: string, data: CreateCitizenIssueRequest): Promise<void> {
     const scope = await this.resolveReportScope(data);
@@ -100,11 +99,10 @@ export class CitizenService extends BaseService {
   }
 
   private async resolveReportScope(point: { lat: number; lng: number }): Promise<WriteScope> {
-    const organizationId = await this.routeRepo.findNearestActiveOrganizationId(
-      allOrganizations,
-      point,
-      REPORT_ROUTING_RADIUS_KM,
-    );
+    const organizationId = await this.municipalityRepo.findCoveringOrganizationId(allOrganizations, {
+      lat: point.lat,
+      lng: point.lng,
+    });
     return organizationId ? organizationScope(organizationId) : unassignedScope;
   }
 }

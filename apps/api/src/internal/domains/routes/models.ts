@@ -30,6 +30,12 @@ export interface Waypoint {
   sequence_order: number;
 }
 
+/** A weekly pass: 0 is Sunday, and the start time is Lima local time as HH:MM. */
+export interface RouteScheduleInput {
+  day_of_week: number;
+  start_time: string;
+}
+
 export interface CreateRouteRequest {
   name: string;
   description?: string;
@@ -37,4 +43,5 @@ export interface CreateRouteRequest {
   start_lng: number;
   estimated_duration_minutes: number;
   waypoints: Waypoint[];
+  schedules?: RouteScheduleInput[];
 }

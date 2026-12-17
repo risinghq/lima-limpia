@@ -12,6 +12,10 @@ import { DriverService } from '@/internal/domains/driver/service';
 import { createHealthHandler } from '@/internal/domains/health/handler';
 import { IssueRepository } from '@/internal/domains/issues/repository';
 import { LocationRepository } from '@/internal/domains/locations/repository';
+import { MunicipalityRepository } from '@/internal/domains/municipalities/repository';
+import { createPublicHandler } from '@/internal/domains/public/handler';
+import { PublicRepository } from '@/internal/domains/public/repository';
+import { PublicService } from '@/internal/domains/public/service';
 import { RouteRepository } from '@/internal/domains/routes/repository';
 import { createSupportHandler } from '@/internal/domains/support/handler';
 import { SupportRepository } from '@/internal/domains/support/repository';
@@ -43,13 +47,16 @@ export function createContainer() {
   const locationRepo = new LocationRepository(db);
   const profileRepo = new CitizenProfileRepository(db);
   const supportRepo = new SupportRepository(db);
+  const municipalityRepo = new MunicipalityRepository(db);
+  const publicRepo = new PublicRepository(db);
 
   const emailService = new EmailService(config.email);
   const authService = new AuthService({ config, db, emailService });
   const supportService = new SupportService({ supportRepo, issueRepo, authService });
   const adminService = new AdminService({ truckRepo, routeRepo, assignmentRepo, issueRepo, userRepo, authService });
   const driverService = new DriverService({ assignmentRepo, routeRepo, issueRepo, locationRepo });
-  const citizenService = new CitizenService({ issueRepo, truckRepo, routeRepo, locationRepo, profileRepo });
+  const citizenService = new CitizenService({ issueRepo, truckRepo, municipalityRepo, locationRepo, profileRepo });
+  const publicService = new PublicService({ publicRepo });
 
   const corsMiddleware = createCorsMiddleware(config);
   const authMiddleware = createAuthMiddleware(authService, supportRepo);
@@ -69,6 +76,7 @@ export function createContainer() {
     impersonatedSessionMiddleware,
   );
   const healthHandler = createHealthHandler();
+  const publicHandler = createPublicHandler(publicService);
 
   return {
     getHandlers: () => ({
@@ -77,6 +85,7 @@ export function createContainer() {
       citizen: citizenHandler,
       driver: driverHandler,
       health: healthHandler,
+      public: publicHandler,
       support: supportHandler,
     }),
     getCorsMiddleware: () => corsMiddleware,

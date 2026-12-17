@@ -144,8 +144,8 @@ beforeEach(async () => {
     ORGANIZATION_ID,
   ]);
   await db.query(
-    `INSERT INTO route (id, organization_id, name, start_lat, start_lng, estimated_duration_minutes, created_by)
-     VALUES ('driver-location-route', $2, 'Route', 0, 0, 60, $1)`,
+    `INSERT INTO route (id, organization_id, name, start_lat, start_lng, estimated_duration_minutes, created_by, path)
+     VALUES ('driver-location-route', $2, 'Route', 0, 0, 60, $1, 'SRID=4326;LINESTRING(0 0,0.01 0.01)')`,
     [DRIVER_ID, ORGANIZATION_ID],
   );
   await db.query(

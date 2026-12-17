@@ -51,10 +51,14 @@ shared/
 ```
 
 A domain has only the files it needs. `admin`, `auth`, `citizen`, `driver`,
-`health`, and `support` expose handlers, and [`app.ts`](apps/api/src/app.ts)
-mounts them under `/api`. `trucks`, `routes`, `assignments`, `issues`,
-`locations`, and `users` provide repositories and models that those handlers
-use.
+`health`, `public`, and `support` expose handlers, and
+[`app.ts`](apps/api/src/app.ts) mounts them under `/api`. `trucks`, `routes`,
+`assignments`, `issues`, `locations`, `municipalities`, and `users` provide
+repositories and models that those handlers use.
+
+`public` serves the map without a session. Its geometry runs in PostGIS: each
+route stores its `path` as a line, and arrival times come from where a point and
+a truck fall along that line.
 
 [`container.ts`](apps/api/src/internal/container/container.ts) creates the
 database, repositories, services, middleware, and handlers. Register each new
@@ -81,7 +85,7 @@ flowchart TD
     organization -->|yes| staff[Staff route<br/>member.role check]
     organization -->|no| citizen[Citizen route]
     staff --> scope[OrganizationScope of the active organization]
-    citizen --> global[allOrganizations for trucks<br/>unassigned or nearest municipality for reports]
+    citizen --> global[allOrganizations for trucks<br/>the containing district's municipality for reports]
     apiAuth --> supportRoute[Support route<br/>own session, user.role support]
     supportRoute --> supportScope[OrganizationScope named in the URL<br/>or the unassigned scope, reads only]
     scope --> rules[Business rules and database]
@@ -101,6 +105,6 @@ SQL file has a matching entry in
 [`migrations/meta/_journal.json`](packages/database/migrations/meta/_journal.json).
 The [database readme](packages/database/readme.md) covers the commands.
 
-The schema holds tables for authentication, organizations, routes, assignments,
-trucks, locations, issues, messages, push tokens, citizen profiles, and the
-support audit log.
+The schema holds tables for authentication, organizations, district boundaries,
+routes and their schedules, assignments, trucks, locations, issues, messages,
+push tokens, citizen profiles, and the support audit log.

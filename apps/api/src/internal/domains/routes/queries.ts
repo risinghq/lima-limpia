@@ -1,27 +1,13 @@
 import { tenantQuery } from '@/internal/shared/tenancy/tenant-query';
-import { distanceKmSql } from '../locations/distance';
+
+// Every route column except path, whose raw geometry no client reads.
+const ROUTE_COLUMNS = `r.id, r.organization_id, r.name, r.description, r.start_lat, r.start_lng,
+  r.estimated_duration_minutes, r.status, r.created_by, r.approved_by, r.approved_at, r.created_at, r.updated_at`;
 
 export const RouteQueries = {
-  // Ties on distance go to the lower organization id so a report always lands on the same municipality.
-  findNearestActiveOrganization: tenantQuery(`
-    SELECT candidate.organization_id
-    FROM (
-      SELECT r.organization_id, ${distanceKmSql('$1', '$2', 'r.start_lat', 'r.start_lng')} AS distance_km
-      FROM route r
-      WHERE r.status = 'active' AND {{scope:r}}
-      UNION ALL
-      SELECT rw.organization_id, ${distanceKmSql('$1', '$2', 'rw.lat', 'rw.lng')} AS distance_km
-      FROM route_waypoint rw
-      JOIN route r ON r.id = rw.route_id
-      WHERE r.status = 'active' AND {{scope:r}}
-    ) candidate
-    WHERE candidate.distance_km <= $3
-    ORDER BY candidate.distance_km ASC, candidate.organization_id ASC
-    LIMIT 1
-  `),
   findAllActiveWithDetails: tenantQuery(`
     SELECT
-      r.*,
+      ${ROUTE_COLUMNS},
       u.name as created_by_name,
       COUNT(rw.id) as waypoint_count
     FROM route r
@@ -32,10 +18,19 @@ export const RouteQueries = {
     ORDER BY r.created_at DESC
   `),
   exists: tenantQuery('SELECT r.id FROM route r WHERE r.id = $1 AND {{scope:r}}'),
+  // The path joins the start point to the waypoints by sequence order, which starts at 1.
   create: tenantQuery(`
-    INSERT INTO route (id, organization_id, name, description, start_lat, start_lng, estimated_duration_minutes, created_by)
-    VALUES (gen_random_uuid(), {{organization_id}}, $1, $2, $3, $4, $5, $6)
-    RETURNING *
+    WITH point AS (
+      SELECT 0 AS ord, $3::double precision AS lat, $4::double precision AS lng
+      UNION ALL
+      SELECT w.seq, w.lat, w.lng
+      FROM UNNEST($7::int[], $8::double precision[], $9::double precision[]) AS w(seq, lat, lng)
+    )
+    INSERT INTO route AS r (id, organization_id, name, description, start_lat, start_lng, estimated_duration_minutes, created_by, path)
+    SELECT gen_random_uuid(), {{organization_id}}, $1, $2, $3, $4, $5, $6,
+      ST_MakeLine(array_agg(ST_SetSRID(ST_MakePoint(point.lng, point.lat), 4326) ORDER BY point.ord))
+    FROM point
+    RETURNING ${ROUTE_COLUMNS}
   `),
   findWaypointsByRouteId: tenantQuery(`
     SELECT rw.* FROM route_waypoint rw
@@ -47,5 +42,10 @@ export const RouteQueries = {
     SELECT gen_random_uuid(), {{organization_id}}, $1, seq, lat, lng, offset_minutes
     FROM UNNEST($2::int[], $3::double precision[], $4::double precision[], $5::int[])
       AS w(seq, lat, lng, offset_minutes)
+  `),
+  createSchedules: tenantQuery(`
+    INSERT INTO route_schedule (route_id, organization_id, day_of_week, start_time)
+    SELECT $1, {{organization_id}}, day_of_week, start_time
+    FROM UNNEST($2::int[], $3::time[]) AS s(day_of_week, start_time)
   `),
 } as const;

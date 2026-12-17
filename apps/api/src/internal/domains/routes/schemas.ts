@@ -13,6 +13,18 @@ export const CreateRouteSchema = z.object({
   start_lng: z.number().min(-180).max(180),
   estimated_duration_minutes: z.number().int().positive().max(1440),
   waypoints: z.array(WaypointSchema).min(1).max(50),
+  schedules: z
+    .array(
+      z.object({
+        day_of_week: z.number().int().min(0).max(6),
+        start_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+      }),
+    )
+    .max(7)
+    .refine((schedules) => new Set(schedules.map((s) => s.day_of_week)).size === schedules.length, {
+      message: 'One schedule per day',
+    })
+    .optional(),
 });
 
 export const RouteWaypointSchema = z

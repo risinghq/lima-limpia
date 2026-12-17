@@ -30,7 +30,7 @@ placeholders, and the scripts and the API stop without them:
 Then create the schema, a municipality, and sample data, and start the API:
 
 ```sh
-bun --filter @lima-garbage/database db:push
+bun --filter @lima-garbage/database db:migrate
 bun --filter @lima-garbage/database setup:municipality
 bun --filter @lima-garbage/database db:seed
 bun --filter @lima-garbage/api dev
@@ -93,11 +93,13 @@ location. The full route list is in the [API reference](docs/api.md).
   and the database rejects rows that mix two.
 - Staff roles `owner`, `admin`, `supervisor`, and `driver`, with permissions per
   route.
-- Routes with ordered waypoints, and assignments that pair a route, a truck, and
-  a driver.
+- Routes with ordered waypoints and weekly schedules, and assignments that pair
+  a route, a truck, and a driver.
 - Live truck locations from the driver's active assignment.
+- A public, sign-in-free read of routes, live trucks, and arrival times at a
+  point, for the map.
 - Citizen reports of missed collections and illegal dumping, routed to the
-  nearest municipality within 5 km.
+  municipality whose district contains them.
 - A support role that reads every municipality and acts only by impersonating a
   user, with an audit trail.
 - Password-reset email rendered from React Email templates.

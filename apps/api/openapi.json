@@ -304,6 +304,283 @@
           "created_at"
         ]
       },
+      "PublicRoute": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "estimated_duration_minutes": {
+            "type": "integer"
+          },
+          "municipality_id": {
+            "type": "string"
+          },
+          "municipality_name": {
+            "type": "string"
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day_of_week": {
+                  "type": "integer",
+                  "description": "0 is Sunday"
+                },
+                "start_time": {
+                  "type": "string",
+                  "description": "Lima local time, HH:MM"
+                }
+              },
+              "required": ["day_of_week", "start_time"]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "estimated_duration_minutes",
+          "municipality_id",
+          "municipality_name",
+          "schedules"
+        ]
+      },
+      "PublicRouteDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PublicRoute"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lat": {
+                      "type": "number"
+                    },
+                    "lng": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["lat", "lng"]
+                },
+                "description": "The line the truck drives, in order"
+              },
+              "stops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sequence_order": {
+                      "type": "integer"
+                    },
+                    "lat": {
+                      "type": "number"
+                    },
+                    "lng": {
+                      "type": "number"
+                    },
+                    "street_name": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["sequence_order", "lat", "lng", "street_name"]
+                }
+              }
+            },
+            "required": ["path", "stops"]
+          }
+        ]
+      },
+      "PublicPosition": {
+        "type": "object",
+        "properties": {
+          "route_id": {
+            "type": "string"
+          },
+          "truck_id": {
+            "type": "string"
+          },
+          "truck_name": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "heading": {
+            "type": ["number", "null"]
+          },
+          "speed": {
+            "type": ["number", "null"]
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "progress": {
+            "type": "number",
+            "description": "Position along the route path, from 0 at the start to 1 at the end"
+          }
+        },
+        "required": [
+          "route_id",
+          "truck_id",
+          "truck_name",
+          "lat",
+          "lng",
+          "heading",
+          "speed",
+          "recorded_at",
+          "progress"
+        ]
+      },
+      "Arrival": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "route_id": {
+                "type": "string"
+              },
+              "route_name": {
+                "type": "string"
+              },
+              "municipality_name": {
+                "type": "string"
+              },
+              "distance_m": {
+                "type": "integer",
+                "description": "Distance from the point to the route path"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["approaching"]
+              },
+              "truck_id": {
+                "type": "string"
+              },
+              "truck_name": {
+                "type": "string"
+              },
+              "eta_minutes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "route_id",
+              "route_name",
+              "municipality_name",
+              "distance_m",
+              "status",
+              "truck_id",
+              "truck_name",
+              "eta_minutes"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "route_id": {
+                "type": "string"
+              },
+              "route_name": {
+                "type": "string"
+              },
+              "municipality_name": {
+                "type": "string"
+              },
+              "distance_m": {
+                "type": "integer",
+                "description": "Distance from the point to the route path"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["passed"]
+              }
+            },
+            "required": [
+              "route_id",
+              "route_name",
+              "municipality_name",
+              "distance_m",
+              "status"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "route_id": {
+                "type": "string"
+              },
+              "route_name": {
+                "type": "string"
+              },
+              "municipality_name": {
+                "type": "string"
+              },
+              "distance_m": {
+                "type": "integer",
+                "description": "Distance from the point to the route path"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["scheduled"]
+              },
+              "next_pass_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "route_id",
+              "route_name",
+              "municipality_name",
+              "distance_m",
+              "status",
+              "next_pass_at"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "route_id": {
+                "type": "string"
+              },
+              "route_name": {
+                "type": "string"
+              },
+              "municipality_name": {
+                "type": "string"
+              },
+              "distance_m": {
+                "type": "integer",
+                "description": "Distance from the point to the route path"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["unscheduled"]
+              }
+            },
+            "required": [
+              "route_id",
+              "route_name",
+              "municipality_name",
+              "distance_m",
+              "status"
+            ]
+          }
+        ]
+      },
       "AuthUser": {
         "type": "object",
         "properties": {
@@ -1130,6 +1407,167 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/routes": {
+      "get": {
+        "tags": ["public"],
+        "summary": "Every municipality's active routes with their weekly schedule",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The routes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicRoute"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/routes/{id}": {
+      "get": {
+        "tags": ["public"],
+        "summary": "One active route with its path and stops",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PublicRouteDetail"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active route has this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/positions": {
+      "get": {
+        "tags": ["public"],
+        "summary": "Trucks on an active route with a fix from the last ten minutes",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The positions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicPosition"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/arrivals": {
+      "get": {
+        "tags": ["public"],
+        "summary": "When a truck reaches a point, for each active route passing within 200 m",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": ["number", "null"],
+              "minimum": -90,
+              "maximum": 90
+            },
+            "required": false,
+            "name": "lat",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": ["number", "null"],
+              "minimum": -180,
+              "maximum": 180
+            },
+            "required": false,
+            "name": "lng",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The routes passing the point, nearest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Arrival"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
                 }
               }
             }
