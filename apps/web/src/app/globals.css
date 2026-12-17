@@ -222,6 +222,48 @@ article td {
   color: var(--muted-foreground);
 }
 
+/* The map selector outranks maplibre-gl.css, which loads after this file. */
+.maplibregl-map .maplibregl-popup-content {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--elevation-overlay);
+  font: inherit;
+}
+.maplibregl-map
+  [class*="maplibregl-popup-anchor-bottom"]
+  .maplibregl-popup-tip {
+  border-top-color: var(--popover);
+}
+.maplibregl-map [class*="maplibregl-popup-anchor-top"] .maplibregl-popup-tip {
+  border-bottom-color: var(--popover);
+}
+.maplibregl-map .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--popover);
+}
+.maplibregl-map .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--popover);
+}
+.maplibregl-map .maplibregl-ctrl-group,
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+.maplibregl-map .maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+/* maplibre-gl.css draws the control icons as dark SVG backgrounds. */
+@media (prefers-color-scheme: dark) {
+  .maplibregl-map .maplibregl-ctrl-icon,
+  .maplibregl-map .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+}
+
 .blur-word {
   filter: blur(20px);
   display: inline-block;

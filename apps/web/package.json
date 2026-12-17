@@ -25,7 +25,6 @@
     "cmdk": "^1.1.1",
     "framer-motion": "^15.0.2",
     "gsap": "^3.15.1",
-    "leaflet": "1.9.4",
     "lucide-react": "1.91.0",
     "maplibre-gl": "^6.22.0",
     "next": "16.5.1",
@@ -35,7 +34,6 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.93.0",
-    "react-leaflet": "5.0.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "3.7.3",
     "zod": "^4.6.7"
@@ -43,7 +41,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bun": "1.4.5",
-    "@types/leaflet": "1.9.23",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

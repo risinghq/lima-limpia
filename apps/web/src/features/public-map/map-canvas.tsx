@@ -1,31 +1,25 @@
 'use client';
 
-import type { GeoJSONSource, LngLatBoundsLike } from 'maplibre-gl';
-import * as maplibregl from 'maplibre-gl';
-
-import 'maplibre-gl/dist/maplibre-gl.css';
+import type { FeatureCollection, GeoJsonProperties } from 'geojson';
 import { useEffect, useRef } from 'react';
 
 import type { LatLng, PublicPosition, PublicRouteDetail } from '@/lib/api-contract/public';
+import {
+  basemapStyle,
+  CITY_ZOOM,
+  EMPTY,
+  followColorScheme,
+  LIMA_CENTER,
+  maplibregl,
+  PICKUP,
+  PRIMARY,
+  PRIMARY_IDLE,
+  setData,
+  STREET_ZOOM,
+} from '@/lib/maplibre';
 
-// The Android app uses the same free, keyless style. OpenStreetMap's own tile servers forbid
-// heavy public traffic.
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
-const LIMA_CENTER: [number, number] = [-77.0428, -12.0464];
-const CITY_ZOOM = 11;
-const STREET_ZOOM = 15;
 // The bottom clears the attribution, which MapLibre shows open until the first drag.
 const FIT_PADDING = { top: 48, right: 48, bottom: 80, left: 48 };
-// MapLibre paint cannot read CSS variables: these are the sRGB values of the
-// light-theme --primary, a lighter step of it, and --warning in globals.css.
-const PRIMARY = '#007277';
-const PRIMARY_IDLE = '#6ba4a7';
-const PICKUP = '#a06604';
-const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
-
-// MapLibre finds its worker next to its own module, but the bundler moves that module into a
-// chunk. This URL makes the bundler emit the worker file and gives MapLibre its address.
-maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
 
 interface MapCanvasProps {
   positions: PublicPosition[];
@@ -35,7 +29,7 @@ interface MapCanvasProps {
   onSelectRoute: (routeId: string) => void;
 }
 
-function pointFeatures(points: LatLng[], properties: (index: number) => GeoJSON.GeoJsonProperties = () => ({})) {
+function pointFeatures(points: LatLng[], properties: (index: number) => GeoJsonProperties = () => ({})) {
   return {
     type: 'FeatureCollection',
     features: points.map(({ lat, lng }, index) => ({
@@ -43,17 +37,17 @@ function pointFeatures(points: LatLng[], properties: (index: number) => GeoJSON.
       geometry: { type: 'Point', coordinates: [lng, lat] },
       properties: properties(index),
     })),
-  } satisfies GeoJSON.FeatureCollection;
+  } satisfies FeatureCollection;
 }
 
-function truckFeatures(positions: PublicPosition[], routeId: string | null): GeoJSON.FeatureCollection {
+function truckFeatures(positions: PublicPosition[], routeId: string | null): FeatureCollection {
   return pointFeatures(positions, (index) => ({
     routeId: positions[index].route_id,
     selected: positions[index].route_id === routeId,
   }));
 }
 
-function lineFeatures(route: PublicRouteDetail | null): GeoJSON.FeatureCollection {
+function lineFeatures(route: PublicRouteDetail | null): FeatureCollection {
   if (!route || route.path.length < 2) {
     return EMPTY;
   }
@@ -69,7 +63,7 @@ function lineFeatures(route: PublicRouteDetail | null): GeoJSON.FeatureCollectio
   };
 }
 
-function routeBounds(route: PublicRouteDetail): LngLatBoundsLike | null {
+function routeBounds(route: PublicRouteDetail): maplibregl.LngLatBoundsLike | null {
   const points = route.path.length > 0 ? route.path : route.stops;
   if (points.length === 0) {
     return null;
@@ -116,10 +110,6 @@ function addLayers(map: maplibregl.Map): void {
   });
 }
 
-function setData(map: maplibregl.Map, source: string, data: GeoJSON.FeatureCollection): void {
-  (map.getSource(source) as GeoJSONSource | undefined)?.setData(data);
-}
-
 export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: MapCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -137,13 +127,13 @@ export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: Ma
     const start = latest.current.point;
     const map = new maplibregl.Map({
       container: container.current,
-      style: STYLE_URL,
+      style: basemapStyle(),
       center: start ? [start.lng, start.lat] : LIMA_CENTER,
       zoom: start ? STREET_ZOOM : CITY_ZOOM,
       attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    map.on('load', () => {
+    map.on('style.load', () => {
       addLayers(map);
       const current = latest.current;
       setData(map, 'trucks', truckFeatures(current.positions, current.route?.id ?? null));
@@ -164,8 +154,10 @@ export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: Ma
     map.on('mouseleave', 'trucks', () => {
       map.getCanvas().style.cursor = '';
     });
+    const stopFollowing = followColorScheme(map);
     mapRef.current = map;
     return () => {
+      stopFollowing();
       map.remove();
       mapRef.current = null;
       marker.current = null;
