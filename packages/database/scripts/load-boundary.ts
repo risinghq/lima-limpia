@@ -1,12 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import process from 'node:process';
+import { parseArgs } from 'node:util';
 
 import { intro, log, outro } from '@clack/prompts';
 import { Pool } from 'pg';
 import color from 'picocolors';
 
 import { mustEnv } from './env.js';
+import { districtOf, ineiDistrictsFile } from './inei-districts.ts';
 
 const DATABASE_URL = mustEnv('DATABASE_URL');
 
@@ -56,17 +58,36 @@ export async function loadBoundary(slug: string, document: unknown, source: stri
   );
 }
 
-async function main() {
-  const [slug, file] = process.argv.slice(2);
+/** `<slug> <file>` loads every polygon in the file; `--district <ubigeo>` loads one INEI district from it. */
+function parseCommand(argv: string[]) {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    options: { district: { type: 'string' } },
+    allowPositionals: true,
+  });
+  const [slug, file = values.district ? ineiDistrictsFile : undefined] = positionals;
   if (!(slug && file)) {
-    log.error('Uso: bun run setup:boundary <identificador> <archivo.geojson>');
+    return null;
+  }
+  return { slug, file, ubigeo: values.district };
+}
+
+async function main() {
+  const command = parseCommand(process.argv.slice(2));
+  if (!command) {
+    log.error(
+      'Uso: bun run setup:boundary <identificador> <archivo.geojson>\n     bun run setup:boundary <identificador> --district <ubigeo> [archivo.geojson]',
+    );
     process.exit(1);
   }
+  const { slug, file, ubigeo } = command;
 
   intro(color.inverse(' @packages/database: límite del distrito '));
   try {
-    await loadBoundary(slug, JSON.parse(await readFile(file, 'utf8')), basename(file));
-    outro(color.green(`Distrito de "${slug}" cargado desde ${basename(file)}.`));
+    const document: unknown = JSON.parse(await readFile(file, 'utf8'));
+    const source = ubigeo ? `${basename(file)}#${ubigeo}` : basename(file);
+    await loadBoundary(slug, ubigeo ? districtOf(document, ubigeo) : document, source);
+    outro(color.green(`Distrito de "${slug}" cargado desde ${source}.`));
   } catch (error: unknown) {
     log.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

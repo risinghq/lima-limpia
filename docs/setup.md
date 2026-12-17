@@ -62,16 +62,26 @@ password. The owner can sign in to the dashboard at once.
 ## Load the district
 
 A citizen report goes to the municipality whose district contains it, so each
-municipality needs its district boundary. Load it from a GeoJSON file of
-polygons, such as the district limits published by INEI:
+municipality needs its district boundary. The repository holds INEI's district
+limits in `datasets/src/public/geojson/distrital.geojson`. Load one district by
+its ubigeo, here Miraflores:
+
+```sh
+bun --filter @lima-garbage/database setup:boundary miraflores --district 150122
+```
+
+To load every polygon in a GeoJSON file of your own, pass the file instead:
 
 ```sh
 bun --filter @lima-garbage/database setup:boundary miraflores ./miraflores.geojson
 ```
 
-The first argument is the municipality's slug. Loading again replaces the
-district, and the file name is recorded as its source. Without a district, the
-municipality receives no citizen reports.
+The first argument is the municipality's slug. `--district` also takes a file
+after the slug, read the same way. Loading again replaces the district, and the
+file name, with the ubigeo when given, is recorded as its source. Without a
+district, the municipality receives no citizen reports.
+
+The seed loads Cercado de Lima (150101) when the municipality has no district.
 
 ## Create a support account
 

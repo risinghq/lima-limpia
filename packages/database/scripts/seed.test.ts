@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import { auth, db, ensureUser, getOrganizationId } from './seed.ts';
+import { auth, db, ensureBoundary, ensureUser, getOrganizationId } from './seed.ts';
 
 let organizationId: string;
 
@@ -20,6 +20,49 @@ afterAll(async () => {
 test('fails with a clear message when no organization exists yet', async () => {
   await db.query('TRUNCATE TABLE organization, "user" CASCADE');
   await expect(getOrganizationId()).rejects.toThrow('setup:municipality');
+});
+
+describe('seeding the district', () => {
+  const covers = async (longitude: number, latitude: number) => {
+    const { rows } = await db.query<{ covers: boolean }>(
+      'SELECT ST_Covers(area, ST_SetSRID(ST_MakePoint($2, $3), 4326)) AS covers FROM municipality_boundary WHERE organization_id = $1',
+      [organizationId, longitude, latitude],
+    );
+    return rows[0]?.covers;
+  };
+
+  test('loads Cercado de Lima from the INEI limits', async () => {
+    const client = await db.connect();
+    try {
+      await ensureBoundary(client, organizationId);
+    } finally {
+      client.release();
+    }
+
+    expect(await covers(-77.0428, -12.0464)).toBe(true);
+    expect(await covers(-77.0302, -12.1219)).toBe(false);
+    const { rows } = await db.query('SELECT source FROM municipality_boundary WHERE organization_id = $1', [
+      organizationId,
+    ]);
+    expect(rows).toEqual([{ source: 'distrital.geojson#150101' }]);
+  });
+
+  test('keeps a district the municipality already loaded', async () => {
+    await db.query(
+      `INSERT INTO municipality_boundary (organization_id, area, source)
+       VALUES ($1, ST_Multi(ST_Buffer(ST_SetSRID(ST_MakePoint(-77.0302, -12.1219), 4326)::geography, 500)::geometry), 'own.geojson')`,
+      [organizationId],
+    );
+    const client = await db.connect();
+    try {
+      await ensureBoundary(client, organizationId);
+    } finally {
+      client.release();
+    }
+
+    expect(await covers(-77.0302, -12.1219)).toBe(true);
+    expect(await covers(-77.0428, -12.0464)).toBe(false);
+  });
 });
 
 describe('creating a user', () => {
