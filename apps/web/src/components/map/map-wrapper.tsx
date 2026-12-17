@@ -11,9 +11,9 @@ interface MapWrapperProps {
 const LiveMap = dynamic(() => import('@/components/map/live-map').then((m) => m.LiveMap), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center bg-secondary">
-      <p>Cargando mapa...</p>
-    </div>
+    <output className="flex h-full items-center justify-center bg-secondary text-sm text-muted-foreground">
+      Cargando mapa…
+    </output>
   ),
 });
 
