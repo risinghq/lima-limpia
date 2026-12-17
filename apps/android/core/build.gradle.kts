@@ -65,10 +65,6 @@ androidComponents {
   }
 }
 
-kotlin {
-  jvmToolchain(17)
-}
-
 tasks.named("preBuild") {
   dependsOn(generateApiModels)
 }
