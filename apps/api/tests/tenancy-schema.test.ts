@@ -90,6 +90,16 @@ describe('route children', () => {
 
     expect(await code(statement)).toBe(FOREIGN_KEY_VIOLATION);
   });
+
+  test('a route proposal cannot sit under a route of another organization', async () => {
+    const statement = `INSERT INTO route_proposal
+      (id, route_id, waypoint_ids, arrival_offsets_minutes, current_path, proposed_path,
+       current_distance_m, current_duration_s, proposed_distance_m, proposed_duration_s, created_by, organization_id)
+      VALUES ('proposal', 'route-b', '{}', '{}', 'SRID=4326;LINESTRING(0 0,0.01 0.01)', 'SRID=4326;LINESTRING(0 0,0.01 0.01)',
+       0, 0, 0, 0, 'user-a', 'org-a')`;
+
+    expect(await code(statement)).toBe(FOREIGN_KEY_VIOLATION);
+  });
 });
 
 describe('truck locations', () => {

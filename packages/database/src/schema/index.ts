@@ -16,6 +16,7 @@ export * from './findings.ts';
 export * from './issues.ts';
 export * from './locations.ts';
 export * from './metropolitan.ts';
+export * from './route-proposals.ts';
 export * from './routes.ts';
 export * from './support.ts';
 export * from './trucks.ts';

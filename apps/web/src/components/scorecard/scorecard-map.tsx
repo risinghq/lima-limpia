@@ -14,6 +14,7 @@ import {
   MISSED,
   PICKUP,
   PRIMARY,
+  PRIMARY_IDLE,
   setData,
   showSpanishLabels,
   STREET_ZOOM,
@@ -26,6 +27,8 @@ interface Coordinate {
 
 export interface ScorecardMapProps {
   path?: Coordinate[];
+  /** An earlier path for the same stops, drawn faint and dashed under the route. */
+  previous?: Coordinate[];
   missed?: Coordinate[][];
   hotspots?: Hotspot[];
   /** Last known truck positions. */
@@ -67,9 +70,16 @@ function points(spots: (Coordinate & { reports?: number })[]): FeatureCollection
 }
 
 function addLayers(map: maplibregl.Map): void {
-  for (const source of ['path', 'missed', 'hotspots', 'trucks']) {
+  for (const source of ['previous', 'path', 'missed', 'hotspots', 'trucks']) {
     map.addSource(source, { type: 'geojson', data: EMPTY });
   }
+  map.addLayer({
+    id: 'previous',
+    type: 'line',
+    source: 'previous',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': PRIMARY_IDLE, 'line-width': 3, 'line-dasharray': [2, 2] },
+  });
   map.addLayer({
     id: 'path',
     type: 'line',
@@ -111,6 +121,7 @@ function addLayers(map: maplibregl.Map): void {
 }
 
 function draw(map: maplibregl.Map, data: Required<ScorecardMapProps>): void {
+  setData(map, 'previous', lines([data.previous]));
   setData(map, 'path', lines([data.path]));
   setData(map, 'missed', lines(data.missed));
   setData(map, 'hotspots', points(data.hotspots));
@@ -130,6 +141,7 @@ function fit(map: maplibregl.Map, coordinates: Coordinate[]): void {
 
 export function ScorecardMap({
   path = NO_PATH,
+  previous = NO_PATH,
   missed = NO_SECTIONS,
   hotspots = NO_HOTSPOTS,
   trucks = NO_TRUCKS,
@@ -137,9 +149,9 @@ export function ScorecardMap({
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   // The map is created once, so its style handler reads the latest data through this ref.
-  const latest = useRef({ path, missed, hotspots, trucks });
+  const latest = useRef({ path, previous, missed, hotspots, trucks });
   useEffect(() => {
-    latest.current = { path, missed, hotspots, trucks };
+    latest.current = { path, previous, missed, hotspots, trucks };
   });
 
   useEffect(() => {
@@ -173,9 +185,9 @@ export function ScorecardMap({
   useEffect(() => {
     const map = mapRef.current;
     if (map?.isStyleLoaded()) {
-      draw(map, { path, missed, hotspots, trucks });
+      draw(map, { path, previous, missed, hotspots, trucks });
     }
-  }, [path, missed, hotspots, trucks]);
+  }, [path, previous, missed, hotspots, trucks]);
 
   return <div ref={container} className="h-full w-full" />;
 }

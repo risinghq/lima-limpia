@@ -1,9 +1,5 @@
+import { points } from '@/internal/shared/database/points';
 import { tenantQuery } from '@/internal/shared/tenancy/tenant-query';
-
-/** A line or point set as {lat, lng} points in order, from the geometry expression `geom`. */
-const points = (geom: string) =>
-  `(SELECT json_agg(json_build_object('lat', ST_Y(dp.geom), 'lng', ST_X(dp.geom)) ORDER BY dp.path)
-    FROM ST_DumpPoints(${geom}) dp)`;
 
 /**
  * Lima has no daylight saving and `created_at` is stored in UTC, so a Lima day starts at 05:00 UTC.

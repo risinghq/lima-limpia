@@ -47,6 +47,7 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY in .env}
       EMAIL_FROM: ${EMAIL_FROM:-onboarding@resend.dev}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Lima Limpia}
+      OSRM_URL: ${OSRM_URL:-}
     ports:
       - ${API_PORT:-4000}:4000
     healthcheck:
@@ -86,6 +87,15 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    restart: unless-stopped
+
+  # Road routing for route proposals. It serves the files docs/self-hosting.md prepares in ./osrm.
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v26.11.0-debian
+    profiles: [routing]
+    command: ["osrm-routed", "--algorithm", "mld", "/data/region.osrm"]
+    volumes:
+      - ./osrm:/data
     restart: unless-stopped
 
   # One-off commands against the same database: docker compose run --rm setup bun run setup:municipality

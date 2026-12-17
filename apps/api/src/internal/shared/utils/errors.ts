@@ -33,3 +33,20 @@ export class ConflictError extends AppError {
     super(message, HttpStatus.CONFLICT);
   }
 }
+
+/** A service this deployment depends on is not configured. */
+export class UnavailableError extends AppError {
+  constructor(message = 'Service unavailable') {
+    super(message, HttpStatus.SERVICE_UNAVAILABLE);
+  }
+}
+
+/** A service this deployment depends on answered with an error or not at all. */
+export class UpstreamError extends AppError {
+  constructor(message = 'Upstream service failed', options?: ErrorOptions) {
+    super(message, HttpStatus.BAD_GATEWAY);
+    if (options?.cause !== undefined) {
+      this.cause = options.cause;
+    }
+  }
+}

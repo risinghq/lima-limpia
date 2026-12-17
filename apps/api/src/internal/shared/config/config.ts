@@ -43,11 +43,17 @@ export interface ServerConfig {
   corsOrigins: string[];
 }
 
+export interface RoutingConfig {
+  // An OSRM server built from a road extract. Without one, route proposals answer 503.
+  osrmUrl: string | undefined;
+}
+
 export interface Config {
   database: DatabaseConfig;
   auth: AuthConfig;
   email: EmailConfig;
   server: ServerConfig;
+  routing: RoutingConfig;
   nodeEnv: string;
 }
 
@@ -73,6 +79,9 @@ export function loadConfig(): Config {
     server: {
       port: Number.parseInt(process.env.PORT || '4000', 10),
       corsOrigins: parseCommaSeparatedEnv('CORS_ORIGINS', 'http://localhost:3000,http://localhost:4000'),
+    },
+    routing: {
+      osrmUrl: process.env.OSRM_URL || undefined,
     },
     nodeEnv: process.env.NODE_ENV || 'development',
   };
