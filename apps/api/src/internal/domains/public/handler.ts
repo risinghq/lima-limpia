@@ -2,6 +2,7 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 
 import { createOpenApiRouter, jsonData, jsonError, validationFailed } from '@/internal/shared/utils/openapi';
 
+import type { CitizenService } from '../citizen/service';
 import {
   ArrivalSchema,
   ArrivalsQuerySchema,
@@ -62,8 +63,39 @@ const arrivals = createRoute({
   },
 });
 
-export function createPublicHandler(publicService: PublicService): OpenAPIHono {
+const photo = createRoute({
+  method: 'get',
+  path: '/photos/{id}',
+  operationId: 'getPhoto',
+  tags: ['public'],
+  summary: 'A photo attached to a citizen report',
+  security: [],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    200: {
+      content: { 'image/jpeg': { schema: z.string().openapi({ type: 'string', format: 'binary' }) } },
+      description: 'The JPEG bytes',
+    },
+    400: validationFailed,
+    404: jsonError('No photo has this id'),
+  },
+});
+
+export function createPublicHandler(
+  publicService: PublicService,
+  photos: Pick<CitizenService, 'getPhoto'>,
+): OpenAPIHono {
   const router = createOpenApiRouter();
+
+  // A photo never changes after upload, so any cache may keep it for good.
+  router.openapi(photo, async (c) => {
+    const { contentType, content } = await photos.getPhoto(c.req.valid('param').id);
+    return c.body(new Uint8Array(content), 200, {
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    });
+  });
 
   router.openapi(routes, async (c) => c.json({ data: await publicService.getRoutes() }, 200));
 

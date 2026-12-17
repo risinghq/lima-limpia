@@ -9,6 +9,7 @@ import {
 } from '@lima-garbage/database/testing';
 
 import { startFakeOsrm } from './tests/helpers/fake-osrm';
+import { startFakePush } from './tests/helpers/fake-push';
 
 const SERVER_READY_TIMEOUT_MS = 30_000;
 const SERVER_POLL_MS = 100;
@@ -48,6 +49,7 @@ const emailSender = Bun.serve({
 });
 
 const osrm = startFakeOsrm();
+const push = await startFakePush();
 
 try {
   database = await startTestDatabase();
@@ -58,6 +60,7 @@ try {
     ...apiEnvironment(port),
     RESEND_BASE_URL: emailSender.url.origin,
     OSRM_URL: osrm.url.origin,
+    ...push.env,
   };
 
   server = Bun.spawn(['bun', 'src/cmd/server.ts'], {
@@ -77,6 +80,7 @@ try {
   server?.kill();
   emailSender.stop(true);
   osrm.stop(true);
+  push.server.stop(true);
   await database?.stop();
 }
 process.exit(code ?? 1);

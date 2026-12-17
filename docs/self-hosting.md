@@ -21,6 +21,7 @@ Create `.env` next to `compose.yaml`. Compose reads it on its own.
 | `EMAIL_FROM_NAME`     | no       | Sender name for email.                                                   |
 | `HOSTED_DATABASE_URL` | no       | A managed database in place of the local one. See below.                 |
 | `OSRM_URL`            | no       | The routing server for route proposals. See below.                       |
+| `FCM_SERVICE_ACCOUNT` | no       | Firebase credentials for push alerts to citizens. See below.             |
 
 Next.js writes `PUBLIC_URL` into the dashboard when the image is built. Rebuild
 the web image after changing it.
@@ -91,3 +92,22 @@ docker compose --profile routing up -d
 Repeat the preparation to pick up newer roads. The car profile knows no truck
 limits, so a proposal can use a street a truck cannot. A planner approves each
 proposal before it changes a route.
+
+## Push alerts
+
+A citizen who saved a home location and allowed notifications gets one alert per
+run when the truck is about 10 minutes from their home. The API sends it through
+Firebase Cloud Messaging, which reaches Android directly and iOS through the
+APNs key in the Firebase project. Without `FCM_SERVICE_ACCOUNT`, no alert is
+sent and everything else works.
+
+1. Create a Firebase project and add the Android and iOS apps to it.
+2. Upload an APNs authentication key under Project settings, Cloud Messaging.
+3. Create a service account key under Project settings, Service accounts.
+4. Put the key's JSON on one line in `.env` as `FCM_SERVICE_ACCOUNT`.
+
+The phone apps need the same project's `google-services.json` and
+`GoogleService-Info.plist` at build time.
+
+Photos that citizens attach to reports are stored in the database, so a
+deployment needs no object store.

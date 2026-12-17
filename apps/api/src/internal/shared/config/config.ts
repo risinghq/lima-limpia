@@ -48,13 +48,49 @@ export interface RoutingConfig {
   osrmUrl: string | undefined;
 }
 
+/** A Firebase service account key. FCM delivers to Android and, through the APNs key uploaded
+ * to the same Firebase project, to iOS. */
+export interface FcmServiceAccount {
+  projectId: string;
+  clientEmail: string;
+  privateKey: string;
+  tokenUri: string;
+}
+
+export interface PushConfig {
+  // Without a service account, tokens are still stored and no alert is sent.
+  serviceAccount: FcmServiceAccount | undefined;
+  fcmUrl: string;
+}
+
 export interface Config {
   database: DatabaseConfig;
   auth: AuthConfig;
   email: EmailConfig;
   server: ServerConfig;
   routing: RoutingConfig;
+  push: PushConfig;
   nodeEnv: string;
+}
+
+function parseServiceAccount(raw: string | undefined): FcmServiceAccount | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  const key = JSON.parse(raw) as Record<string, unknown>;
+  const field = (name: string): string => {
+    const value = key[name];
+    if (typeof value !== 'string' || !value) {
+      throw new Error(`FCM_SERVICE_ACCOUNT is missing ${name}`);
+    }
+    return value;
+  };
+  return {
+    projectId: field('project_id'),
+    clientEmail: field('client_email'),
+    privateKey: field('private_key'),
+    tokenUri: field('token_uri'),
+  };
 }
 
 export function loadConfig(): Config {
@@ -82,6 +118,10 @@ export function loadConfig(): Config {
     },
     routing: {
       osrmUrl: process.env.OSRM_URL || undefined,
+    },
+    push: {
+      serviceAccount: parseServiceAccount(process.env.FCM_SERVICE_ACCOUNT),
+      fcmUrl: process.env.FCM_URL || 'https://fcm.googleapis.com',
     },
     nodeEnv: process.env.NODE_ENV || 'development',
   };
