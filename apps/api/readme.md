@@ -28,18 +28,9 @@ suite clears every table when it starts.
 
 ## Deploy
 
-The checked-in [`wrangler.toml`](wrangler.toml) builds a Cloudflare Worker:
-
-```sh
-bun --filter @lima-garbage/api build:worker
-bun --filter @lima-garbage/api deploy
-```
-
-Set the secrets with Wrangler first:
-
-```sh
-cd apps/api
-bun x wrangler secret put DATABASE_URL
-bun x wrangler secret put BETTER_AUTH_SECRET
-bun x wrangler secret put RESEND_API_KEY
-```
+The Vercel project `waste-api` deploys the API from its Git integration:
+`master` goes to production at `https://lima-api.vercel.app`, and every other
+branch gets a preview. [`vercel.json`](vercel.json) skips a build when nothing
+under `apps/api`, `packages/database`, `packages/email` or `bun.lock` changed.
+Set `DATABASE_URL`, `BETTER_AUTH_SECRET` and `RESEND_API_KEY` in the Vercel
+project's environment variables.

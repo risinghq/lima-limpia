@@ -28,9 +28,9 @@ bun --filter @lima-garbage/web build
 bun --filter @lima-garbage/web start
 ```
 
-The Cloudflare Pages build uses [`build-pages.sh`](build-pages.sh). It deletes
-the root `package.json` and `bun.lock` before installing the Pages adapter, so
-run it only in a throwaway checkout.
+The Vercel project `waste` deploys the dashboard from its Git integration:
+`master` goes to production at `https://lima-web.vercel.app`, and every other
+branch gets a preview.
 
 ## Access control
 

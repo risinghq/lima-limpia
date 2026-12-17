@@ -5,8 +5,6 @@
   "main": "dist/server.js",
   "scripts": {
     "build": "bun build src/cmd/server.ts --target=node --outdir=dist --minify --external hono --external better-auth --external resend --external zod --external pg",
-    "build:worker": "bun build src/cmd/server.ts --target=bun --outdir=dist --minify --external hono --external better-auth --external resend --external zod --external pg",
-    "deploy": "wrangler deploy",
     "dev": "bun --hot --env-file=../../.env src/cmd/server.ts",
     "start": "bun src/cmd/server.ts",
     "test": "bun test-runner.ts",
@@ -27,7 +25,6 @@
   "devDependencies": {
     "@types/bun": "1.4.5",
     "@types/pg": "^8.23.1",
-    "typescript": "7.0.2",
-    "wrangler": "^4.173.1"
+    "typescript": "7.0.2"
   }
 }
