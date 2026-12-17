@@ -1000,6 +1000,7 @@
     },
     "/api/citizen/profile/location": {
       "put": {
+        "operationId": "updateCitizenLocation",
         "tags": ["citizen"],
         "summary": "Save the citizen's home location",
         "requestBody": {
@@ -1084,6 +1085,7 @@
     },
     "/api/citizen/issues": {
       "post": {
+        "operationId": "reportCitizenIssue",
         "tags": ["citizen"],
         "summary": "Report a problem at a point",
         "requestBody": {
@@ -1177,6 +1179,7 @@
         }
       },
       "get": {
+        "operationId": "listCitizenIssues",
         "tags": ["citizen"],
         "summary": "The citizen's own reports",
         "responses": {
@@ -1224,6 +1227,7 @@
     },
     "/api/public/routes": {
       "get": {
+        "operationId": "listPublicRoutes",
         "tags": ["public"],
         "summary": "Every municipality's active routes with their weekly schedule",
         "security": [],
@@ -1252,6 +1256,7 @@
     },
     "/api/public/routes/{id}": {
       "get": {
+        "operationId": "getPublicRoute",
         "tags": ["public"],
         "summary": "One active route with its path and stops",
         "security": [],
@@ -1297,6 +1302,7 @@
     },
     "/api/public/positions": {
       "get": {
+        "operationId": "listPublicPositions",
         "tags": ["public"],
         "summary": "Trucks on an active route with a fix from the last ten minutes",
         "security": [],
@@ -1325,6 +1331,7 @@
     },
     "/api/public/arrivals": {
       "get": {
+        "operationId": "listArrivals",
         "tags": ["public"],
         "summary": "When a truck reaches a point, for each active route passing within 200 m",
         "security": [],

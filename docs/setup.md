@@ -137,6 +137,11 @@ Owners, admins, and supervisors can sign in. See
 The driver and citizen apps are native Android builds that talk to the API on
 port 4000. See [`apps/android`](../apps/android/readme.md).
 
+## Run the iOS app
+
+The citizen app for iPhone builds on macOS with Xcode and XcodeGen. Its
+`LimaKit` tests also run on Linux. See [`apps/ios`](../apps/ios/readme.md).
+
 ## Run the tests
 
 `mise run test`, and therefore `mise run check`, needs no PostgreSQL, no `.env`

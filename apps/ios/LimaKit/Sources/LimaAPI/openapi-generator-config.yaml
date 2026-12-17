@@ -1,0 +1,16 @@
+generate:
+  - types
+  - client
+accessModifier: public
+namingStrategy: idiomatic
+filter:
+  operations:
+    - listPublicRoutes
+    - getPublicRoute
+    - listPublicPositions
+    - listArrivals
+    - signInEmail
+    - signUpEmail
+    - signOut
+    - reportCitizenIssue
+    - listCitizenIssues

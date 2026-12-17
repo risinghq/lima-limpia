@@ -107,6 +107,7 @@ locations. The full route list is in the [API reference](docs/api.md).
 | [`apps/api`](apps/api)                   | Hono API: authentication, business rules, database writes.      |
 | [`apps/web`](apps/web)                   | Next.js dashboard for municipal staff and the public map.       |
 | [`apps/android`](apps/android)           | Native Android apps: the driver's route and the residents' map. |
+| [`apps/ios`](apps/ios)                   | Native iPhone app for residents, in SwiftUI.                    |
 | [`packages/database`](packages/database) | Drizzle schema, migrations, setup and seed scripts.             |
 | [`packages/email`](packages/email)       | React Email templates.                                          |
 | [`datasets`](datasets)                   | Marimo notebooks on public waste and population data.           |

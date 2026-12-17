@@ -1,0 +1,36 @@
+name: LimaLimpia
+options:
+  bundleIdPrefix: sh.rising.limalimpia
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  LimaKit:
+    path: LimaKit
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 7.1.0
+targets:
+  LimaLimpia:
+    type: application
+    platform: iOS
+    sources: [LimaLimpia]
+    dependencies:
+      - package: LimaKit
+        product: LimaKit
+      - package: MapLibre
+        product: MapLibre
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: sh.rising.limalimpia.citizen
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Lima Limpia
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription:
+          Usamos tu ubicación para marcar tu punto de recojo y para ubicar tus
+          reportes.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+    scheme: {}

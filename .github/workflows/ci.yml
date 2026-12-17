@@ -49,3 +49,28 @@ jobs:
           install_args: java
 
       - run: mise run check
+
+  ios:
+    runs-on: macos-latest
+
+    defaults:
+      run:
+        working-directory: apps/ios
+
+    env:
+      # Xcode supplies Swift on macOS; mise installs only XcodeGen.
+      MISE_TASK_RUN_AUTO_INSTALL: "false"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          working_directory: apps/ios
+          install_args: xcodegen
+
+      - run: swift test
+        working-directory: apps/ios/LimaKit
+      - run: mise run build

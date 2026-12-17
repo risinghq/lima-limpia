@@ -17,6 +17,7 @@ const denied = {
 const updateLocation = createRoute({
   method: 'put',
   path: '/profile/location',
+  operationId: 'updateCitizenLocation',
   tags: ['citizen'],
   summary: "Save the citizen's home location",
   request: { body: jsonBody(UpdateLocationSchema) },
@@ -30,6 +31,7 @@ const updateLocation = createRoute({
 const reportIssue = createRoute({
   method: 'post',
   path: '/issues',
+  operationId: 'reportCitizenIssue',
   tags: ['citizen'],
   summary: 'Report a problem at a point',
   request: { body: jsonBody(CreateCitizenIssueSchema) },
@@ -43,6 +45,7 @@ const reportIssue = createRoute({
 const listIssues = createRoute({
   method: 'get',
   path: '/issues',
+  operationId: 'listCitizenIssues',
   tags: ['citizen'],
   summary: "The citizen's own reports",
   responses: {
