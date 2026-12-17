@@ -1,9 +1,0 @@
-name = "lima-api"
-main = "dist/server.js"
-
-compatibility_date = "2026-09-20"
-
-workers_dev = true
-
-[build]
-command = "bun run build:worker"

@@ -19,7 +19,6 @@
   "trustedDependencies": [
     "@lima-garbage/citizens",
     "esbuild",
-    "sharp",
-    "workerd"
+    "sharp"
   ]
 }
