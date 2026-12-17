@@ -56,8 +56,8 @@ completes the assignment, so the last stretch of the route reaches the map.
 
 ## Citizen app
 
-The citizen app needs no account. It opens on a map of Lima with every truck on
-a route, drawn from `/api/public/positions` every 10 seconds while the screen is
+The map needs no account. The app opens on a map of Lima with every truck on a
+route, drawn from `/api/public/positions` every 10 seconds while the screen is
 visible. The map is MapLibre with OpenFreeMap's Positron tiles, which need no
 key.
 
@@ -71,3 +71,17 @@ A route, opened from the list, an arrival or a truck on the map, shows three
 tabs. "Llegadas" holds its arrival at the resident's point and its trucks.
 "Calles" lists its streets in the order the truck covers them and marks the ones
 behind the furthest truck. "Horarios" shows its week.
+
+Reporting a problem needs an account. "Reportar" takes a kind, an optional note,
+an optional photo from the gallery or the camera, and the resident's point or
+current location. The app shrinks the photo to 1280 px on the long side and
+re-encodes it as a JPEG under 1 MB, which also drops its EXIF block, so the
+upload carries no GPS position.
+
+"Perfil" holds the switch "Avísame cuando el camión esté a 10 min". Turning it
+on saves the resident's point to the account and registers the phone for push.
+The switch shows only in a build that has a Firebase configuration: put the
+deployment's `google-services.json` in `citizen/`. The file is gitignored, and
+the build reads its app ID, API key, project ID and sender ID into
+`BuildConfig`. [Push alerts](../../docs/self-hosting.md#push-alerts) covers the
+Firebase project.

@@ -2,6 +2,7 @@ package sh.rising.limalimpia.core
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -92,6 +93,42 @@ class LimaApiTest {
     assertEquals("Bearer signed.token", request.headers[HttpHeaders.Authorization])
     assertTrue(body, body.contains("\"type\":\"missed_collection\""))
     assertFalse(body, body.contains("description"))
+  }
+
+  @Test
+  fun `a photo goes up as raw JPEG and its url rides on the report`() = runTest {
+    store.saveSignIn("signed.token", "Ana", "ana@example.com")
+    val url = "http://api.test/api/public/photos/0b5a8d0e-1f7e-4a53-9a43-8f1c0c7f3a11"
+    val api = api { request ->
+      when (request.url.encodedPath) {
+        "/api/citizen/photos" ->
+          Triple(HttpStatusCode.Created, """{"data":{"id":"0b5a8d0e-1f7e-4a53-9a43-8f1c0c7f3a11","url":"$url"}}""", emptyMap())
+        else -> Triple(HttpStatusCode.Created, """{"data":{"message":"ok"}}""", emptyMap())
+      }
+    }
+    val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())
+
+    val photoUrl = api.uploadPhoto(jpeg)
+    api.reportIssue(IssueType.ILLEGAL_DUMPING, null, -12.12, -77.03, photoUrl)
+
+    val upload = requests.first()
+    assertEquals("image/jpeg", upload.body.contentType.toString())
+    assertTrue(upload.body.toByteArray().contentEquals(jpeg))
+    val report = (requests.last().body as TextContent).text
+    assertTrue(report, report.contains("\"photo_url\":\"$url\""))
+  }
+
+  @Test
+  fun `a push token is registered as android and removed by its encoded value`() = runTest {
+    store.saveSignIn("signed.token", "Ana", "ana@example.com")
+    val api = api { Triple(HttpStatusCode.OK, """{"data":{"success":true}}""", emptyMap()) }
+
+    api.registerPushToken("abc:def/ghi")
+    api.removePushToken("abc:def/ghi")
+
+    val body = (requests.first().body as TextContent).text
+    assertTrue(body, body.contains("\"device_type\":\"android\""))
+    assertEquals("/api/citizen/push-token/abc:def%2Fghi", requests.last().url.encodedPath)
   }
 
   @Test

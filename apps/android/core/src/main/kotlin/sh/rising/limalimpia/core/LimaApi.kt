@@ -8,15 +8,18 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import java.io.IOException
@@ -38,11 +41,14 @@ import sh.rising.limalimpia.core.model.Organization
 import sh.rising.limalimpia.core.model.PublicPosition
 import sh.rising.limalimpia.core.model.PublicRoute
 import sh.rising.limalimpia.core.model.PublicRouteDetail
+import sh.rising.limalimpia.core.model.RegisterCitizenPushTokenRequest
 import sh.rising.limalimpia.core.model.ReportCitizenIssueRequest
 import sh.rising.limalimpia.core.model.SetActiveOrganizationRequest
 import sh.rising.limalimpia.core.model.SignInEmail200Response
 import sh.rising.limalimpia.core.model.SignInEmailRequest
 import sh.rising.limalimpia.core.model.SignUpEmailRequest
+import sh.rising.limalimpia.core.model.UpdateCitizenLocationRequest
+import sh.rising.limalimpia.core.model.UploadCitizenPhoto201Response
 
 /** A response outside 2xx. [message] is the server's own text when it sent one. */
 class ApiException(val status: Int, message: String) : Exception(message) {
@@ -167,13 +173,49 @@ class LimaApi(
       },
     ).body<ArrivalsResponse>().data
 
-  /** Files a citizen report at the point. */
-  suspend fun reportIssue(type: IssueType, description: String?, lat: Double, lng: Double) {
+  /** Files a citizen report at the point. [photoUrl] comes from [uploadPhoto]. */
+  suspend fun reportIssue(type: IssueType, description: String?, lat: Double, lng: Double, photoUrl: String? = null) {
     ensureSuccess(
       client.post("api/citizen/issues") {
         authorize()
-        setBody(ReportCitizenIssueRequest(type, lat, lng, description))
+        setBody(ReportCitizenIssueRequest(type, lat, lng, description, photoUrl))
       },
+    )
+  }
+
+  /** Stores a JPEG of at most 1 MB and returns the url a report links to. */
+  suspend fun uploadPhoto(jpeg: ByteArray): String =
+    ensureSuccess(
+      client.post("api/citizen/photos") {
+        authorize()
+        contentType(ContentType.Image.JPEG)
+        setBody(jpeg)
+      },
+    ).body<UploadCitizenPhoto201Response>().`data`.url
+
+  /** Saves the citizen's home, the point the arrival alert watches. */
+  suspend fun updateHomeLocation(lat: Double, lng: Double) {
+    ensureSuccess(
+      client.put("api/citizen/profile/location") {
+        authorize()
+        setBody(UpdateCitizenLocationRequest(lat, lng))
+      },
+    )
+  }
+
+  /** Sends push alerts to this Android device. */
+  suspend fun registerPushToken(token: String) {
+    ensureSuccess(
+      client.put("api/citizen/push-token") {
+        authorize()
+        setBody(RegisterCitizenPushTokenRequest(token, RegisterCitizenPushTokenRequest.DeviceType.ANDROID))
+      },
+    )
+  }
+
+  suspend fun removePushToken(token: String) {
+    ensureSuccess(
+      client.delete("api/citizen/push-token/${token.encodeURLPathPart()}") { authorize() },
     )
   }
 

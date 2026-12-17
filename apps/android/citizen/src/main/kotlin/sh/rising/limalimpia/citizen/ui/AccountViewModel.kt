@@ -28,6 +28,7 @@ data class AuthStatus(val busy: Boolean = false, val error: String? = null)
 /** Sign-in, sign-up and sign-out. The report and profile tabs share one instance. */
 class AccountViewModel(app: Application) : AndroidViewModel(app) {
   private val api = app.citizenApp.api
+  private val alerts = app.citizenApp.arrivalAlerts
 
   val account = app.citizenApp.session.session
     .map { if (it == null) Account.SignedOut else Account.SignedIn(it) }
@@ -45,7 +46,7 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
   }
 
   fun signOut() {
-    viewModelScope.launch { api.signOut() }
+    viewModelScope.launch { alerts.signOut() }
   }
 
   fun clearError() {
