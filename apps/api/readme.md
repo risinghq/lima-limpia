@@ -36,8 +36,8 @@ and runs the functions in São Paulo (`gru1`), next to the database.
 
 The database is a Neon project in São Paulo, attached through the Vercel
 Marketplace. The integration sets `DATABASE_URL`, which goes through Neon's
-pooler, and `DATABASE_URL_UNPOOLED`, a direct connection. Run migrations
-against production with the direct one:
+pooler, and `DATABASE_URL_UNPOOLED`, a direct connection. Run migrations against
+production with the direct one:
 
 ```sh
 vercel env pull .env.production --environment production
