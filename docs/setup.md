@@ -118,6 +118,11 @@ Owners, admins, and supervisors can sign in. See
 The citizen app needs a development build, not Expo Go. See
 [`apps/citizen`](../apps/citizen/readme.md).
 
+## Run the driver app
+
+The driver app is a native Android build that talks to the API on port 4000. See
+[`apps/android`](../apps/android/readme.md).
+
 ## Run the tests
 
 `mise run test`, and therefore `mise run check`, needs no PostgreSQL, no `.env`

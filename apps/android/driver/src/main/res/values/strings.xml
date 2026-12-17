@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Lima Limpia Conductor</string>
+  <string name="tracking_channel">Compartiendo ubicación</string>
+  <string name="tracking_title">Compartiendo ubicación</string>
+  <string name="tracking_route">Ruta en curso: %1$s</string>
+</resources>
