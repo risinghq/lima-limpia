@@ -319,6 +319,203 @@
           "lng"
         ]
       },
+      "Scorecard": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First day of the window, YYYY-MM-DD"
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day of the window, YYYY-MM-DD"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "planned_runs": {
+                "type": "integer",
+                "description": "Runs the schedule or an assignment called for"
+              },
+              "completed_runs": {
+                "type": "integer",
+                "description": "Runs completed and measured"
+              },
+              "served_runs": {
+                "type": "integer",
+                "description": "Completed runs that covered at least 90% of the route"
+              },
+              "mean_coverage": {
+                "type": ["number", "null"],
+                "description": "Mean share of the route covered, 0 to 1"
+              },
+              "missed_stops": {
+                "type": "integer",
+                "description": "Stops the truck never reached on a completed run"
+              }
+            },
+            "required": [
+              "planned_runs",
+              "completed_runs",
+              "served_runs",
+              "mean_coverage",
+              "missed_stops"
+            ]
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteScore"
+            },
+            "description": "Worst served first"
+          },
+          "hotspots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Hotspot"
+            },
+            "description": "Clusters of citizen reports, largest first"
+          }
+        },
+        "required": ["from", "to", "totals", "routes", "hotspots"]
+      },
+      "RouteScore": {
+        "type": "object",
+        "properties": {
+          "route_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "planned_runs": {
+            "type": "integer",
+            "description": "Runs the schedule or an assignment called for"
+          },
+          "completed_runs": {
+            "type": "integer",
+            "description": "Runs completed and measured"
+          },
+          "served_runs": {
+            "type": "integer",
+            "description": "Completed runs that covered at least 90% of the route"
+          },
+          "mean_coverage": {
+            "type": ["number", "null"],
+            "description": "Mean share of the route covered, 0 to 1"
+          },
+          "missed_stops": {
+            "type": "integer",
+            "description": "Stops the truck never reached on a completed run"
+          },
+          "median_minutes_late": {
+            "type": ["number", "null"],
+            "description": "Median minutes between the planned and actual arrival at a stop"
+          }
+        },
+        "required": [
+          "route_id",
+          "name",
+          "planned_runs",
+          "completed_runs",
+          "served_runs",
+          "mean_coverage",
+          "missed_stops",
+          "median_minutes_late"
+        ]
+      },
+      "Hotspot": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "integer"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "top_type": {
+            "type": "string",
+            "description": "The most common report type in the cluster"
+          }
+        },
+        "required": ["reports", "lat", "lng", "top_type"]
+      },
+      "RouteRuns": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First day of the window, YYYY-MM-DD"
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day of the window, YYYY-MM-DD"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                }
+              },
+              "required": ["lat", "lng"]
+            }
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assignment_id": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "coverage": {
+                  "type": "number"
+                },
+                "missed_path": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "lat": {
+                          "type": "number"
+                        },
+                        "lng": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["lat", "lng"]
+                    }
+                  },
+                  "description": "Sections of the route the truck did not drive"
+                }
+              },
+              "required": ["assignment_id", "date", "coverage", "missed_path"]
+            },
+            "description": "Completed runs, newest first"
+          }
+        },
+        "required": ["from", "to", "id", "name", "path", "runs"]
+      },
       "AssignmentWithDetails": {
         "allOf": [
           {
@@ -1929,6 +2126,189 @@
           },
           "403": {
             "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/scorecard": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "How well the municipality's routes were served over a window of days",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "First day, included. Defaults to six days before `to`"
+            },
+            "required": false,
+            "description": "First day, included. Defaults to six days before `to`",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Last day, included. Defaults to today in Lima"
+            },
+            "required": false,
+            "description": "Last day, included. Defaults to today in Lima",
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The scorecard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Scorecard"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/scorecard/routes/{id}": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "One route with the sections each completed run missed",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9]{20,40}$"
+                }
+              ]
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "First day, included. Defaults to six days before `to`"
+            },
+            "required": false,
+            "description": "First day, included. Defaults to six days before `to`",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Last day, included. Defaults to today in Lima"
+            },
+            "required": false,
+            "description": "Last day, included. Defaults to today in Lima",
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The route and its runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteRuns"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No route has this id",
             "content": {
               "application/json": {
                 "schema": {

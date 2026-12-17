@@ -1,7 +1,9 @@
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
 
+import type { DayWindow, Hotspot, RouteRuns, RouteScore } from './models';
 import { FindingsQueries } from './queries';
+import { ScorecardQueries } from './scorecard-queries';
 
 export class FindingsRepository extends TenantRepository {
   /**
@@ -13,5 +15,37 @@ export class FindingsRepository extends TenantRepository {
       await tx.write(FindingsQueries.upsertServiceReport, [assignmentId]);
       await tx.write(FindingsQueries.upsertStopVisits, [assignmentId]);
     });
+  }
+
+  async findRouteScores(scope: OrganizationScope, window: DayWindow, servedCoverage: number): Promise<RouteScore[]> {
+    const { rows } = await this.read<RouteScore>(scope, ScorecardQueries.findRouteScores, [
+      window.from,
+      window.to,
+      servedCoverage,
+    ]);
+    return rows;
+  }
+
+  async findHotspots(
+    scope: OrganizationScope,
+    window: DayWindow,
+    radiusMetres: number,
+    minReports: number,
+  ): Promise<Hotspot[]> {
+    const { rows } = await this.read<Hotspot>(scope, ScorecardQueries.findHotspots, [
+      window.from,
+      window.to,
+      radiusMetres,
+      minReports,
+    ]);
+    return rows;
+  }
+
+  findRouteRuns(
+    scope: OrganizationScope,
+    window: DayWindow,
+    routeId: string,
+  ): Promise<Omit<RouteRuns, keyof DayWindow> | null> {
+    return this.readOne(scope, ScorecardQueries.findRouteRuns, [window.from, window.to, routeId]);
   }
 }

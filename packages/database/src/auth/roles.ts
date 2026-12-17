@@ -8,6 +8,7 @@ const appAccessControlStatements = {
   assignment: ['create', 'read', 'update', 'delete', 'start', 'complete'],
   issue: ['create', 'read', 'update', 'delete', 'report_citizen', 'report_driver'],
   location: ['read', 'update'],
+  scorecard: ['read'],
 } as const;
 
 export const AppRoles = {
@@ -57,6 +58,7 @@ export const appPluginRoles: { [key in AppRole]: ReturnType<(typeof appAc)['newR
     assignment: ['create', 'read', 'update', 'delete', 'start', 'complete'],
     issue: ['create', 'read', 'update', 'delete', 'report_citizen', 'report_driver'],
     location: ['read', 'update'],
+    scorecard: ['read'],
   }),
   [AppRoles.ADMIN]: appAc.newRole({
     user: ['create', 'list'],
@@ -66,6 +68,7 @@ export const appPluginRoles: { [key in AppRole]: ReturnType<(typeof appAc)['newR
     assignment: ['create', 'read', 'update', 'delete'],
     issue: ['create', 'read', 'update', 'delete'],
     location: ['read', 'update'],
+    scorecard: ['read'],
   }),
   [AppRoles.SUPERVISOR]: appAc.newRole({
     user: ['create', 'list'],
@@ -75,6 +78,7 @@ export const appPluginRoles: { [key in AppRole]: ReturnType<(typeof appAc)['newR
     assignment: ['create', 'read'],
     issue: ['read'],
     location: ['read'],
+    scorecard: ['read'],
   }),
   [AppRoles.DRIVER]: appAc.newRole({
     user: [],
@@ -84,6 +88,7 @@ export const appPluginRoles: { [key in AppRole]: ReturnType<(typeof appAc)['newR
     assignment: ['read', 'start', 'complete'],
     issue: ['report_driver'],
     location: ['update'],
+    scorecard: [],
   }),
   [AppRoles.CITIZEN]: appAc.newRole({
     user: [],
@@ -93,6 +98,7 @@ export const appPluginRoles: { [key in AppRole]: ReturnType<(typeof appAc)['newR
     assignment: [],
     issue: ['report_citizen'],
     location: ['read'],
+    scorecard: [],
   }),
 };
 
