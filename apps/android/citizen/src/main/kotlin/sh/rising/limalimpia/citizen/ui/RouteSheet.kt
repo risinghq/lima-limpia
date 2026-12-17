@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -51,7 +48,7 @@ fun RouteSheet(state: CitizenState, routeId: String, now: Instant, onBack: () ->
   val trucks = state.positions.filter { it.routeId == routeId }
   var tab by rememberSaveable(routeId) { mutableIntStateOf(0) }
 
-  LazyColumn(contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
+  LazyColumn {
     item {
       Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(start = 4.dp, end = 20.dp, bottom = 8.dp)) {
         IconButton(onClick = onBack) {

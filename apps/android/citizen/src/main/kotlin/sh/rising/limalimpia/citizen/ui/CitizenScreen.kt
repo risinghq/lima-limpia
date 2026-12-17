@@ -1,8 +1,5 @@
 package sh.rising.limalimpia.citizen.ui
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,7 +13,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -62,7 +58,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,12 +71,13 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import sh.rising.limalimpia.citizen.GeoPoint
+import sh.rising.limalimpia.citizen.LOCATION_PERMISSIONS
+import sh.rising.limalimpia.citizen.hasLocationPermission
 import sh.rising.limalimpia.core.Arrival
 import sh.rising.limalimpia.core.model.PublicRoute
 
 private val PEEK = 280.dp
 private const val SHEET_SETTLE_MS = 300L
-private val LOCATION_PERMISSIONS = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
 
 /**
  * How much of the map the sheet covers once it stops moving, or null before
@@ -107,7 +103,7 @@ private fun settledSheetHeight(sheet: SheetState, mapHeight: Int): Dp? {
   return height
 }
 
-/** The one screen: the live map under a sheet with the pickup card, routes and a route's detail. */
+/** The map tab: the live map under a sheet with the pickup card, routes and a route's detail. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CitizenScreen(model: CitizenViewModel = viewModel()) {
@@ -193,10 +189,6 @@ fun CitizenScreen(model: CitizenViewModel = viewModel()) {
   }
 }
 
-private fun hasLocationPermission(context: Context): Boolean = LOCATION_PERMISSIONS.any {
-  ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-}
-
 @Composable
 private fun PickingBanner(onCancel: () -> Unit, modifier: Modifier = Modifier) {
   Surface(
@@ -237,7 +229,7 @@ private fun HomeSheet(
   val routes = filterRoutes(state.routes, query)
   // imePadding shrinks the list above the keyboard, so the focused search
   // field and its results stay in view.
-  LazyColumn(modifier = Modifier.imePadding(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
+  LazyColumn(modifier = Modifier.imePadding()) {
     item {
       Column(modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)) {
         Text("Lima Limpia", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)

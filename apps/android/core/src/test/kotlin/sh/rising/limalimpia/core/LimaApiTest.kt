@@ -18,8 +18,8 @@ import org.junit.Test
 private class MemorySessionStore : SessionStore {
   override val session = MutableStateFlow<Session?>(null)
 
-  override suspend fun saveToken(token: String) {
-    session.value = Session(token, session.value?.organizationId)
+  override suspend fun saveSignIn(token: String, name: String, email: String) {
+    session.value = Session(token, name, email, session.value?.organizationId)
   }
 
   override suspend fun saveOrganization(organizationId: String) {
@@ -32,6 +32,7 @@ private class MemorySessionStore : SessionStore {
 }
 
 private val json = headersOf(HttpHeaders.ContentType, "application/json")
+private const val user = """{"user":{"id":"u1","name":"Ana","email":"ana@example.com","role":"citizen"}}"""
 
 class LimaApiTest {
   private val store = MemorySessionStore()
@@ -55,7 +56,7 @@ class LimaApiTest {
   fun `sign-in keeps the returned token and sends it on later calls`() = runTest {
     val api = api { request ->
       when (request.url.encodedPath) {
-        "/api/auth/sign-in/email" -> Triple(HttpStatusCode.OK, "{}", mapOf("set-auth-token" to "signed.token"))
+        "/api/auth/sign-in/email" -> Triple(HttpStatusCode.OK, user, mapOf("set-auth-token" to "signed.token"))
         else -> Triple(HttpStatusCode.OK, """[{"id":"o1","name":"Miraflores","slug":"miraflores"}]""", emptyMap())
       }
     }
@@ -66,6 +67,31 @@ class LimaApiTest {
     assertEquals("signed.token", store.session.value?.token)
     assertEquals("Bearer signed.token", requests.last().headers[HttpHeaders.Authorization])
     assertEquals("Miraflores", organizations.single().name)
+  }
+
+  @Test
+  fun `sign-up keeps the new citizen's name and email with the token`() = runTest {
+    val api = api { Triple(HttpStatusCode.OK, user, mapOf("set-auth-token" to "signed.token")) }
+
+    api.signUp("Ana", "ana@example.com", "secret123")
+
+    assertEquals(Session("signed.token", "Ana", "ana@example.com", null), store.session.value)
+    val body = (requests.single().body as TextContent).text
+    assertTrue(body, body.contains("\"name\":\"Ana\""))
+  }
+
+  @Test
+  fun `a report goes out with its wire type and no empty fields`() = runTest {
+    store.saveSignIn("signed.token", "Ana", "ana@example.com")
+    val api = api { Triple(HttpStatusCode.Created, """{"data":{"message":"ok"}}""", emptyMap()) }
+
+    api.reportIssue(IssueType.MISSED_COLLECTION, null, -12.12, -77.03)
+
+    val request = requests.single()
+    val body = (request.body as TextContent).text
+    assertEquals("Bearer signed.token", request.headers[HttpHeaders.Authorization])
+    assertTrue(body, body.contains("\"type\":\"missed_collection\""))
+    assertFalse(body, body.contains("description"))
   }
 
   @Test
@@ -89,7 +115,7 @@ class LimaApiTest {
 
   @Test
   fun `arrivals decode each status into its own type and send no session`() = runTest {
-    store.saveToken("signed.token")
+    store.saveSignIn("signed.token", "Ana", "ana@example.com")
     val base = """"route_id":"r1","route_name":"Ruta 1","municipality_name":"Miraflores","distance_m":40"""
     val api = api {
       Triple(

@@ -25,6 +25,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import sh.rising.limalimpia.core.model.ApiCitizenIssuesGet200Response
+import sh.rising.limalimpia.core.model.ApiCitizenIssuesPostRequest
 import sh.rising.limalimpia.core.model.ApiDriverLocationPostRequest
 import sh.rising.limalimpia.core.model.ApiDriverLocationPostRequestPointsInner
 import sh.rising.limalimpia.core.model.ApiDriverRouteCurrentGet200Response
@@ -32,12 +34,15 @@ import sh.rising.limalimpia.core.model.ApiPublicPositionsGet200Response
 import sh.rising.limalimpia.core.model.ApiPublicRoutesGet200Response
 import sh.rising.limalimpia.core.model.ApiPublicRoutesIdGet200Response
 import sh.rising.limalimpia.core.model.AssignmentWithDetails
+import sh.rising.limalimpia.core.model.CitizenIssueReport
 import sh.rising.limalimpia.core.model.Organization
 import sh.rising.limalimpia.core.model.PublicPosition
 import sh.rising.limalimpia.core.model.PublicRoute
 import sh.rising.limalimpia.core.model.PublicRouteDetail
 import sh.rising.limalimpia.core.model.SetActiveOrganizationRequest
+import sh.rising.limalimpia.core.model.SignInEmail200Response
 import sh.rising.limalimpia.core.model.SignInEmailRequest
+import sh.rising.limalimpia.core.model.SignUpEmailRequest
 
 /** A response outside 2xx. [message] is the server's own text when it sent one. */
 class ApiException(val status: Int, message: String) : Exception(message) {
@@ -47,6 +52,7 @@ class ApiException(val status: Int, message: String) : Exception(message) {
 }
 
 typealias LocationFix = ApiDriverLocationPostRequestPointsInner
+typealias IssueType = ApiCitizenIssuesPostRequest.Type
 
 /**
  * The calls the Android apps make to apps/api. Request and response types are
@@ -73,15 +79,24 @@ class LimaApi(
   }
 
   suspend fun signIn(email: String, password: String) {
-    val response = client.post("api/auth/sign-in/email") { setBody(SignInEmailRequest(email, password)) }
+    saveSignIn(client.post("api/auth/sign-in/email") { setBody(SignInEmailRequest(email, password)) })
+  }
+
+  /** Creates a citizen account and signs it in. */
+  suspend fun signUp(name: String, email: String, password: String) {
+    saveSignIn(client.post("api/auth/sign-up/email") { setBody(SignUpEmailRequest(name, email, password)) })
+  }
+
+  private suspend fun saveSignIn(response: HttpResponse) {
     ensureSuccess(response)
     val token = response.headers[AUTH_TOKEN_HEADER]
       ?: throw ApiException(response.status.value, "The server did not return a session token")
-    session.saveToken(token)
+    val user = response.body<SignInEmail200Response>().user
+    session.saveSignIn(token, user.name, user.email)
   }
 
   suspend fun signOut() {
-    // The local token goes even offline, so signing out never strands the driver.
+    // The local token goes even offline, so signing out never strands the user.
     try {
       client.post("api/auth/sign-out") { authorize() }
     } catch (_: IOException) {
@@ -151,6 +166,20 @@ class LimaApi(
         parameter("lng", lng)
       },
     ).body<ArrivalsResponse>().data
+
+  /** Files a citizen report at the point. */
+  suspend fun reportIssue(type: IssueType, description: String?, lat: Double, lng: Double) {
+    ensureSuccess(
+      client.post("api/citizen/issues") {
+        authorize()
+        setBody(ApiCitizenIssuesPostRequest(type, lat, lng, description))
+      },
+    )
+  }
+
+  /** The signed-in citizen's reports, newest first. */
+  suspend fun myIssues(): List<CitizenIssueReport> =
+    ensureSuccess(client.get("api/citizen/issues") { authorize() }).body<ApiCitizenIssuesGet200Response>().`data`
 
   private suspend fun HttpRequestBuilder.authorize() {
     session.current()?.token?.let { bearerAuth(it) }
