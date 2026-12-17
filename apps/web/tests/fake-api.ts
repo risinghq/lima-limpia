@@ -9,7 +9,7 @@ const HTTP_NOT_FOUND = 404;
 const HTTP_INTERNAL_SERVER_ERROR = 500;
 const HTTP_SERVICE_UNAVAILABLE = 503;
 const SESSION_TOKEN_COOKIE_PATTERN = /better-auth\.session_token=([^;]+)/;
-const TRAILING_SLASH_PATTERN = /\/$/;
+const TRAILING_SLASH_PATTERN = /\/$/u;
 
 export const SET_SESSION_COOKIE = 'better-auth.session_token=fake-session; Path=/; HttpOnly';
 
@@ -51,6 +51,14 @@ const server = Bun.serve({
 
     if (url.pathname === '/api/auth/organization/set-active') {
       return new Response(null, { headers: { 'Set-Cookie': SET_SESSION_COOKIE } });
+    }
+
+    if (url.pathname === '/api/public/positions') {
+      return Response.json({ data: [] }, { headers: { 'Cache-Control': 'public, max-age=5, s-maxage=5' } });
+    }
+
+    if (url.pathname === '/api/public/arrivals') {
+      return Response.json({ data: { lat: url.searchParams.get('lat'), lng: url.searchParams.get('lng') } });
     }
 
     return new Response('not found', { status: HTTP_NOT_FOUND });

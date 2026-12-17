@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     position: 'bottom-right',
   },
   poweredByHeader: false,
+  // The repository keeps its agent rules in the root AGENTS.md; next dev would write a second copy here.
+  agentRules: false,
 };
 
 export default nextConfig;
