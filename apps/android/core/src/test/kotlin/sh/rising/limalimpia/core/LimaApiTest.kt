@@ -88,6 +88,35 @@ class LimaApiTest {
   }
 
   @Test
+  fun `arrivals decode each status into its own type and send no session`() = runTest {
+    store.saveToken("signed.token")
+    val base = """"route_id":"r1","route_name":"Ruta 1","municipality_name":"Miraflores","distance_m":40"""
+    val api = api {
+      Triple(
+        HttpStatusCode.OK,
+        """{"data":[
+          {$base,"status":"approaching","truck_id":"t1","truck_name":"Camión 1","eta_minutes":7},
+          {$base,"status":"passed"},
+          {$base,"status":"scheduled","next_pass_at":"2026-12-18T12:30:00.000Z"},
+          {$base,"status":"unscheduled"}
+        ]}""",
+        emptyMap(),
+      )
+    }
+
+    val arrivals = api.arrivals(-12.12, -77.03)
+
+    val request = requests.single()
+    assertEquals("-12.12", request.url.parameters["lat"])
+    assertEquals("-77.03", request.url.parameters["lng"])
+    assertNull(request.headers[HttpHeaders.Authorization])
+    assertEquals(7, (arrivals[0] as Arrival.Approaching).etaMinutes)
+    assertTrue(arrivals[1] is Arrival.Passed)
+    assertEquals("2026-12-18T12:30:00.000Z", (arrivals[2] as Arrival.Scheduled).nextPassAt)
+    assertTrue(arrivals[3] is Arrival.Unscheduled)
+  }
+
+  @Test
   fun `locations go out as one batch with snake case timestamps`() = runTest {
     val api = api { Triple(HttpStatusCode.OK, """{"data":{"success":true}}""", emptyMap()) }
 

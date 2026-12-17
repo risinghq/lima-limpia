@@ -3,10 +3,11 @@
 `apps/android` is one Gradle build for the native Android apps, written in
 Kotlin with Jetpack Compose.
 
-| Module   | Contents                                                                                      |
-| -------- | --------------------------------------------------------------------------------------------- |
-| `core`   | `LimaApi`, the HTTP client, and `SessionStore`, which keeps the bearer token in DataStore.    |
-| `driver` | The driver app: sign in, today's route, start and finish, and location sharing while it runs. |
+| Module    | Contents                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------ |
+| `core`    | `LimaApi`, the HTTP client, and `SessionStore`, which keeps the bearer token in DataStore.                   |
+| `driver`  | The driver app: sign in, today's route, start and finish, and location sharing while it runs.                |
+| `citizen` | The resident app: a live map of the trucks, when one reaches your street, and each route's streets and week. |
 
 The `core` models are generated from
 [`apps/api/openapi.json`](../api/openapi.json) at build time, so a contract
@@ -52,3 +53,21 @@ foreground service that records a fix every 5 seconds into a local queue. Every
 10 seconds the uploader sends the queue in batches of up to 100 points. It keeps
 the points when the network fails. "Terminar ruta" sends what is left before it
 completes the assignment, so the last stretch of the route reaches the map.
+
+## Citizen app
+
+The citizen app needs no account. It opens on a map of Lima with every truck on
+a route, drawn from `/api/public/positions` every 10 seconds while the screen is
+visible. The map is MapLibre with OpenFreeMap's Positron tiles, which need no
+key.
+
+The sheet over the map asks where the resident lives, from the phone's location
+or a tap on the map. The app keeps that point on the phone and asks
+`/api/public/arrivals` which routes pass within 200 m and when: a truck on its
+way gives minutes, otherwise the next scheduled pass. Below that is the list of
+routes, filtered by route or district name.
+
+A route, opened from the list, an arrival or a truck on the map, shows three
+tabs. "Llegadas" holds its arrival at the resident's point and its trucks.
+"Calles" lists its streets in the order the truck covers them and marks the ones
+behind the furthest truck. "Horarios" shows its week.

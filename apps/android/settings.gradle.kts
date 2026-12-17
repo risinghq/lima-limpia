@@ -28,4 +28,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "LimaLimpia"
 
-include(":core", ":driver")
+include(":core", ":driver", ":citizen")
