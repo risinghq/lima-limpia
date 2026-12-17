@@ -1,4 +1,4 @@
-import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@/lib/api-contract/public';
+import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 
 // Same-origin paths, served by app/api/public/[...path]/route.ts.
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {

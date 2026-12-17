@@ -21,6 +21,18 @@ const OrganizationSchema = z
   })
   .openapi('Organization');
 
+const SessionSchema = z
+  .object({
+    id: z.string(),
+    userId: z.string(),
+    token: z.string(),
+    expiresAt: z.iso.datetime(),
+    activeOrganizationId: z.string().nullish(),
+  })
+  .openapi('Session');
+
+const MemberRoleSchema = z.object({ role: z.union([z.string(), z.array(z.string())]) }).openapi('MemberRole');
+
 const authToken = {
   'set-auth-token': {
     description: 'The signed session token. Send it back as `Authorization: Bearer <token>`.',
@@ -70,6 +82,29 @@ export function registerAuthDocs(app: OpenAPIHono): void {
     path: '/api/auth/sign-out',
     operationId: 'signOut',
     responses: { 200: json(z.object({ success: z.boolean() }), 'Signed out') },
+  });
+
+  app.openAPIRegistry.registerPath({
+    method: 'get',
+    path: '/api/auth/get-session',
+    operationId: 'getSession',
+    responses: {
+      200: json(
+        z.object({ user: AuthUserSchema, session: SessionSchema }).nullable(),
+        'The current session, or null when there is none',
+      ),
+    },
+  });
+
+  app.openAPIRegistry.registerPath({
+    method: 'get',
+    path: '/api/auth/organization/get-active-member-role',
+    operationId: 'getActiveMemberRole',
+    responses: {
+      200: json(MemberRoleSchema, "The user's role in the active municipality"),
+      400: authError,
+      401: authError,
+    },
   });
 
   app.openAPIRegistry.registerPath({

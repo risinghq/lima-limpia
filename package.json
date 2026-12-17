@@ -4,6 +4,7 @@
   "workspaces": [
     "packages/database",
     "packages/email",
+    "packages/api-types",
     "apps/*"
   ],
   "devDependencies": {

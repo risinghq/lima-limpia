@@ -1,17 +1,17 @@
 'use server';
 
+import type { RouteWithDetails } from '@lima-garbage/api-types';
 import { revalidatePath } from 'next/cache';
 
 import { requireProtectedRole } from '@/features/auth/lib';
 import { api } from '@/lib/api';
-import type { Route } from '@/lib/api-contract';
 
 import { type CreateRouteSchema, createRouteSchema } from './schemas';
 
 interface ActionResult {
   error?: string;
 }
-export async function getRoutes(): Promise<Route[]> {
+export async function getRoutes(): Promise<RouteWithDetails[]> {
   await requireProtectedRole();
 
   return await api.admin.getRoutes();

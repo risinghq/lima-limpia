@@ -1,5 +1,6 @@
 'use client';
 
+import type { UserWithRole } from '@lima-garbage/api-types';
 import { MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 
@@ -11,9 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { User } from '@/lib/api-contract';
 
-export function SupervisorActions({ supervisor }: { supervisor: User }) {
+export function SupervisorActions({ supervisor }: { supervisor: UserWithRole }) {
   const [isEditing, setIsEditing] = useState(false);
 
   return (

@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { UserWithRole } from '@lima-garbage/api-types';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -18,10 +19,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { updateSupervisor } from '@/features/supervisors/actions';
 import { type UpdateSupervisorSchema, updateSupervisorSchema } from '@/features/supervisors/schemas';
-import type { User } from '@/lib/api-contract';
 
 interface EditSupervisorDialogProps {
-  supervisor: User;
+  supervisor: UserWithRole;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

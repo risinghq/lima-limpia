@@ -1,5 +1,6 @@
 'use client';
 
+import type { AuthUser } from '@lima-garbage/api-types';
 import { Bell, LayoutDashboard, Leaf, LogOut, type LucideIcon, MapPin, Settings, Truck, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,7 +13,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { signOut } from '@/features/auth/actions';
-import type { User } from '@/lib/api-contract';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -33,7 +33,7 @@ const adminNavigation: NavItem[] = [
   { name: 'Configuración', href: '/settings', icon: Settings, roles: ['admin', 'owner'] },
 ];
 
-function UserInfo({ user }: { user: User }) {
+function UserInfo({ user }: { user: AuthUser }) {
   if (!user) {
     return null;
   }
@@ -68,7 +68,7 @@ function UserInfo({ user }: { user: User }) {
 }
 
 interface DashboardSidebarProps {
-  user: User;
+  user: AuthUser;
   memberRoles: string[];
 }
 

@@ -1,12 +1,12 @@
 'use client';
 
+import type { Arrival, LatLng, PublicPosition, PublicRoute, PublicRouteDetail } from '@lima-garbage/api-types';
 import { ArrowLeft, LocateFixed, Search, Share2, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { Arrival, LatLng, PublicPosition, PublicRoute, PublicRouteDetail } from '@/lib/api-contract/public';
 
 import { age, arrivalText, scheduleSummary, searchRoutes, truckCount } from './format';
 import { type Load, useArrivals, useNow, usePositions, useRouteDetail } from './hooks';

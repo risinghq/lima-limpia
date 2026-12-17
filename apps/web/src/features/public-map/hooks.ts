@@ -1,8 +1,7 @@
 'use client';
 
+import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 import { useEffect, useState } from 'react';
-
-import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@/lib/api-contract/public';
 
 import { publicApi } from './client';
 

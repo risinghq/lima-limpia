@@ -1,9 +1,9 @@
 'use client';
 
+import type { LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 import type { FeatureCollection, GeoJsonProperties } from 'geojson';
 import { useEffect, useRef } from 'react';
 
-import type { LatLng, PublicPosition, PublicRouteDetail } from '@/lib/api-contract/public';
 import {
   basemapStyle,
   CITY_ZOOM,

@@ -1,0 +1,32 @@
+/**
+ * Types of the API contract. schema.gen.ts is generated from apps/api/openapi.json by
+ * `bun run generate`; never edit it by hand.
+ */
+import type { components, paths } from './schema.gen';
+
+type Schemas = components['schemas'];
+
+export type { components, paths };
+
+export type AppRole = Schemas['AppRole'];
+export type AuthUser = Schemas['AuthUser'];
+export type Session = Schemas['Session'];
+export type MemberRole = Schemas['MemberRole'];
+export type UserWithRole = Schemas['UserWithRole'];
+
+export type Truck = Schemas['Truck'];
+export type TruckWithDetails = Schemas['TruckWithDetails'];
+export type Route = Schemas['Route'];
+export type RouteWithDetails = Schemas['RouteWithDetails'];
+export type RouteWaypoint = Schemas['RouteWaypoint'];
+export type RouteAssignment = Schemas['RouteAssignment'];
+export type AssignmentWithDetails = Schemas['AssignmentWithDetails'];
+export type IssueReportSummary = Schemas['IssueReportSummary'];
+
+export type PublicRoute = Schemas['PublicRoute'];
+export type PublicSchedule = PublicRoute['schedules'][number];
+export type PublicRouteDetail = Schemas['PublicRouteDetail'];
+export type LatLng = PublicRouteDetail['path'][number];
+export type PublicStop = PublicRouteDetail['stops'][number];
+export type PublicPosition = Schemas['PublicPosition'];
+export type Arrival = Schemas['Arrival'];
