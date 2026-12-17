@@ -70,8 +70,9 @@ server built from a road extract. Without `OSRM_URL`, the dashboard says that
 routing is not configured, and everything else works.
 
 The `osrm` service runs under the `routing` profile and serves `./osrm`. Prepare
-the files once from the Peru extract on Geofabrik. The extract is about 200 MB.
-Preparing it takes a few minutes and about 4 GB of memory:
+the files once from the Peru extract on Geofabrik. The extract is about 250 MB.
+Preparing it takes about five minutes, and the extract step needs about 7 GB of
+memory:
 
 ```sh
 mkdir -p osrm
