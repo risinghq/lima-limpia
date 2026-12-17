@@ -1,11 +1,11 @@
 import { z } from '@hono/zod-openapi';
 
+import { CoordinateSchema } from '@/internal/shared/utils/openapi';
+
 const ScheduleSchema = z.object({
   day_of_week: z.number().int().openapi({ description: '0 is Sunday' }),
   start_time: z.string().openapi({ description: 'Lima local time, HH:MM' }),
 });
-
-const PointSchema = z.object({ lat: z.number(), lng: z.number() });
 
 export const PublicRouteSchema = z
   .object({
@@ -19,7 +19,7 @@ export const PublicRouteSchema = z
   .openapi('PublicRoute');
 
 export const PublicRouteDetailSchema = PublicRouteSchema.extend({
-  path: z.array(PointSchema).openapi({ description: 'The line the truck drives, in order' }),
+  path: z.array(CoordinateSchema).openapi({ description: 'The line the truck drives, in order' }),
   stops: z.array(
     z.object({
       sequence_order: z.number().int(),

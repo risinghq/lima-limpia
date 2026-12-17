@@ -1000,6 +1000,157 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/scorecard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** How well the municipality's routes were served over a window of days */
+    get: {
+      parameters: {
+        query?: {
+          /** @description First day, included. Defaults to six days before `to` */
+          from?: string;
+          /** @description Last day, included. Defaults to today in Lima */
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The scorecard */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['Scorecard'];
+            };
+          };
+        };
+        /** @description The request does not match its schema */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ValidationError'];
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/scorecard/routes/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One route with the sections each completed run missed */
+    get: {
+      parameters: {
+        query?: {
+          /** @description First day, included. Defaults to six days before `to` */
+          from?: string;
+          /** @description Last day, included. Defaults to today in Lima */
+          to?: string;
+        };
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The route and its runs */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['RouteRuns'];
+            };
+          };
+        };
+        /** @description The request does not match its schema */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ValidationError'];
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description No route has this id */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/driver/route/current': {
     parameters: {
       query?: never;
@@ -1697,6 +1848,72 @@ export interface components {
       lat: number;
       lng: number;
     };
+    Scorecard: {
+      /** @description First day of the window, YYYY-MM-DD */
+      from: string;
+      /** @description Last day of the window, YYYY-MM-DD */
+      to: string;
+      totals: {
+        /** @description Runs the schedule or an assignment called for */
+        planned_runs: number;
+        /** @description Runs completed and measured */
+        completed_runs: number;
+        /** @description Completed runs that covered at least 90% of the route */
+        served_runs: number;
+        /** @description Mean share of the route covered, 0 to 1 */
+        mean_coverage: number | null;
+        /** @description Stops the truck never reached on a completed run */
+        missed_stops: number;
+      };
+      /** @description Worst served first */
+      routes: components['schemas']['RouteScore'][];
+      /** @description Clusters of citizen reports, largest first */
+      hotspots: components['schemas']['Hotspot'][];
+    };
+    RouteScore: {
+      route_id: string;
+      name: string;
+      /** @description Runs the schedule or an assignment called for */
+      planned_runs: number;
+      /** @description Runs completed and measured */
+      completed_runs: number;
+      /** @description Completed runs that covered at least 90% of the route */
+      served_runs: number;
+      /** @description Mean share of the route covered, 0 to 1 */
+      mean_coverage: number | null;
+      /** @description Stops the truck never reached on a completed run */
+      missed_stops: number;
+      /** @description Median minutes between the planned and actual arrival at a stop */
+      median_minutes_late: number | null;
+    };
+    Hotspot: {
+      reports: number;
+      lat: number;
+      lng: number;
+      /** @description The most common report type in the cluster */
+      top_type: string;
+    };
+    RouteRuns: {
+      /** @description First day of the window, YYYY-MM-DD */
+      from: string;
+      /** @description Last day of the window, YYYY-MM-DD */
+      to: string;
+      id: string;
+      name: string;
+      path: components['schemas']['Coordinate'][];
+      /** @description Completed runs, newest first */
+      runs: {
+        assignment_id: string;
+        date: string;
+        coverage: number;
+        /** @description Sections of the route the truck did not drive */
+        missed_path: components['schemas']['Coordinate'][][];
+      }[];
+    };
+    Coordinate: {
+      lat: number;
+      lng: number;
+    };
     AssignmentWithDetails: components['schemas']['RouteAssignment'] & {
       route_name: string;
       route_description?: string | null;
@@ -1735,10 +1952,7 @@ export interface components {
     };
     PublicRouteDetail: components['schemas']['PublicRoute'] & {
       /** @description The line the truck drives, in order */
-      path: {
-        lat: number;
-        lng: number;
-      }[];
+      path: components['schemas']['Coordinate'][];
       stops: {
         sequence_order: number;
         lat: number;

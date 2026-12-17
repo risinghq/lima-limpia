@@ -8,7 +8,9 @@ import { CitizenProfileRepository } from '@/internal/domains/citizen/repository'
 import { CitizenService } from '@/internal/domains/citizen/service';
 import { createDriverHandler } from '@/internal/domains/driver/handler';
 import { DriverService } from '@/internal/domains/driver/service';
+import { createScorecardHandler } from '@/internal/domains/findings/handler';
 import { FindingsRepository } from '@/internal/domains/findings/repository';
+import { ScorecardService } from '@/internal/domains/findings/service';
 import { createHealthHandler } from '@/internal/domains/health/handler';
 import { IssueRepository } from '@/internal/domains/issues/repository';
 import { LocationRepository } from '@/internal/domains/locations/repository';
@@ -58,6 +60,7 @@ export function createContainer() {
   const driverService = new DriverService({ assignmentRepo, routeRepo, issueRepo, locationRepo, findingsRepo });
   const citizenService = new CitizenService({ issueRepo, municipalityRepo, profileRepo });
   const publicService = new PublicService({ publicRepo });
+  const scorecardService = new ScorecardService({ findingsRepo });
 
   const corsMiddleware = createCorsMiddleware(config);
   const authMiddleware = createAuthMiddleware(authService, supportRepo);
@@ -78,6 +81,7 @@ export function createContainer() {
   );
   const healthHandler = createHealthHandler();
   const publicHandler = createPublicHandler(publicService);
+  const scorecardHandler = createScorecardHandler(scorecardService, permissionMiddleware);
 
   return {
     getHandlers: () => ({
@@ -87,6 +91,7 @@ export function createContainer() {
       driver: driverHandler,
       health: healthHandler,
       public: publicHandler,
+      scorecard: scorecardHandler,
       support: supportHandler,
     }),
     getCorsMiddleware: () => corsMiddleware,
