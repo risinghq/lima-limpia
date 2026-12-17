@@ -25,15 +25,16 @@ export async function getSupervisors(): Promise<UserWithRole[]> {
 export async function createSupervisor(data: CreateSupervisorSchema): Promise<ActionResult> {
   const validatedFields = createSupervisorSchema.safeParse(data);
   if (!validatedFields.success) {
-    return { error: 'Invalid fields.' };
+    return { error: 'Revisa los campos del formulario.' };
   }
 
+  await requireProtectedRole();
+
   try {
-    await requireProtectedRole();
     const { name, email, password } = validatedFields.data;
     await api.admin.createUser({ name, email, password, role: 'supervisor' });
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : 'Failed to create supervisor.' };
+    return { error: error instanceof Error ? error.message : 'No se pudo registrar al supervisor.' };
   }
 
   revalidatePath('/supervisors');
@@ -43,11 +44,12 @@ export async function createSupervisor(data: CreateSupervisorSchema): Promise<Ac
 export async function updateSupervisor(data: UpdateSupervisorSchema): Promise<ActionResult> {
   const validatedFields = updateSupervisorSchema.safeParse(data);
   if (!validatedFields.success) {
-    return { error: 'Invalid fields.' };
+    return { error: 'Revisa los campos del formulario.' };
   }
 
+  await requireProtectedRole();
+
   try {
-    await requireProtectedRole();
     const { id, name, email, password } = validatedFields.data;
     await api.admin.updateUser(id, {
       name,
@@ -55,7 +57,7 @@ export async function updateSupervisor(data: UpdateSupervisorSchema): Promise<Ac
       ...(password && { password }),
     });
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : 'Failed to update supervisor.' };
+    return { error: error instanceof Error ? error.message : 'No se pudo actualizar al supervisor.' };
   }
 
   revalidatePath('/supervisors');

@@ -39,16 +39,14 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground">Vista general del sistema en tiempo real</p>
+          <h1 className="text-3xl font-bold">Inicio</h1>
+          <p className="text-muted-foreground">Estado de la flota y las incidencias abiertas</p>
         </div>
       </div>
 
-      <ErrorBoundary>
-        <Suspense fallback={<DashboardSkeleton />}>
-          <DashboardContent />
-        </Suspense>
-      </ErrorBoundary>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardContent />
+      </Suspense>
     </div>
   );
 }

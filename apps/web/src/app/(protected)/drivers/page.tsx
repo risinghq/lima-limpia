@@ -1,3 +1,6 @@
+import { UserRound } from 'lucide-react';
+
+import { EmptyState } from '@/components/common/empty-state';
 import { AddDriverDialog } from '@/components/drivers/add-driver-dialog';
 import { DriverActions } from '@/components/drivers/driver-actions';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,7 +31,13 @@ export default async function DriversPage() {
                 <DriverActions driver={driver} />
               </div>
             ))}
-            {drivers.length === 0 && <p className="text-center text-muted-foreground">No se encontraron choferes.</p>}
+            {drivers.length === 0 && (
+              <EmptyState
+                icon={UserRound}
+                title="Aún no hay choferes"
+                description="Registra a los choferes con «Añadir chofer» para asignarles camiones y rutas."
+              />
+            )}
           </div>
         </CardContent>
       </Card>

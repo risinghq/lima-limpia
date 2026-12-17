@@ -1,7 +1,17 @@
+import type { RouteWithDetails } from '@lima-garbage/api-types';
+import { MapPinned } from 'lucide-react';
+
+import { EmptyState } from '@/components/common/empty-state';
 import { AddRouteDialog } from '@/components/routes/add-route-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { getRoutes } from '@/features/routes/actions';
+
+const routeStatusLabels: Record<RouteWithDetails['status'], string> = {
+  active: 'Activa',
+  inactive: 'Inactiva',
+  draft: 'Borrador',
+};
 
 export default async function RoutesPage() {
   const routes = await getRoutes();
@@ -25,10 +35,18 @@ export default async function RoutesPage() {
                   <p className="font-medium">{route.name}</p>
                   <p className="text-xs text-muted-foreground">{route.description}</p>
                 </div>
-                <Badge>{route.status}</Badge>
+                <Badge variant={route.status === 'active' ? 'default' : 'secondary'}>
+                  {routeStatusLabels[route.status]}
+                </Badge>
               </div>
             ))}
-            {routes.length === 0 && <p className="text-center text-muted-foreground">No se encontraron rutas.</p>}
+            {routes.length === 0 && (
+              <EmptyState
+                icon={MapPinned}
+                title="Aún no hay rutas"
+                description="Crea una ruta con «Añadir ruta» con sus puntos de recorrido."
+              />
+            )}
           </div>
         </CardContent>
       </Card>

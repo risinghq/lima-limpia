@@ -63,9 +63,9 @@ export async function createUser(data: SignUpSchema): Promise<ActionResult> {
     return { error: 'Campos inválidos' };
   }
 
-  try {
-    await requireProtectedRole();
+  await requireProtectedRole();
 
+  try {
     const { name, email, password, role } = validatedFields.data;
     await api.admin.createUser({ name, email, password, role });
   } catch (error: unknown) {

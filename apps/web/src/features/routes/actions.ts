@@ -20,15 +20,15 @@ export async function getRoutes(): Promise<RouteWithDetails[]> {
 export async function createRoute(data: CreateRouteSchema): Promise<ActionResult> {
   const validatedFields = createRouteSchema.safeParse(data);
   if (!validatedFields.success) {
-    return { error: 'Invalid fields.' };
+    return { error: 'Revisa los campos del formulario.' };
   }
 
-  try {
-    await requireProtectedRole();
+  await requireProtectedRole();
 
+  try {
     await api.admin.createRoute(validatedFields.data);
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : 'Failed to create route.' };
+    return { error: error instanceof Error ? error.message : 'No se pudo crear la ruta.' };
   }
 
   revalidatePath('/routes');

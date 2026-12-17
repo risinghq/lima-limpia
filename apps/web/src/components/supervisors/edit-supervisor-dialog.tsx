@@ -57,7 +57,7 @@ export function EditSupervisorDialog({ supervisor, open, onOpenChange }: EditSup
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Editar Supervisor</DialogTitle>
+          <DialogTitle>Editar supervisor</DialogTitle>
           <DialogDescription>
             Actualiza los datos del supervisor. Deja la contraseña en blanco para no cambiarla.
           </DialogDescription>
