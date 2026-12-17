@@ -63,13 +63,13 @@ export function VideoModal({ onClose }: VideoModalProps) {
         onClick={closeModal}
       />
       <div ref={modalRef} className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-lg bg-white shadow-xl">
-          <div className="flex items-center justify-between border-b border-gray-200 p-4">
-            <h3 className="text-lg font-semibold">Ver el Video</h3>
+        <div className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-overlay">
+          <div className="flex items-center justify-between border-b p-4">
+            <h3 className="text-lg font-semibold">Ver el video</h3>
             <button
               type="button"
               onClick={closeModal}
-              className="text-2xl leading-none text-gray-500 hover:text-gray-700"
+              className="text-2xl leading-none text-muted-foreground hover:text-foreground"
             >
               ×
             </button>

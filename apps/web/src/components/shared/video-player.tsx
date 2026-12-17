@@ -155,7 +155,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
   };
 
   return (
-    <div className={`overflow-hidden rounded-lg bg-white ${className}`} style={{ touchAction: 'manipulation' }}>
+    <div className={`overflow-hidden rounded-lg bg-card ${className}`} style={{ touchAction: 'manipulation' }}>
       <div className="relative bg-black">
         {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the external source has no caption track and no transcript is available. */}
         <video
@@ -168,7 +168,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
           onClick={togglePlay}
         />
       </div>
-      <div className="border-t border-gray-200 bg-white">
+      <div className="border-t bg-card">
         <div className="px-4 pt-3 pb-2">
           <input
             type="range"
@@ -176,8 +176,8 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
             max="100"
             value={duration ? (currentTime / duration) * PERCENT_SCALE : 0}
             onChange={handleSeek}
-            className="video-progress-slider h-1.5 w-full cursor-pointer appearance-none rounded-full bg-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none"
-            aria-label="Seek"
+            className="video-progress-slider h-1.5 w-full cursor-pointer appearance-none rounded-full bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+            aria-label="Posición del video"
             style={{ touchAction: 'manipulation' }}
           />
         </div>
@@ -186,8 +186,8 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
             <button
               type="button"
               onClick={togglePlay}
-              className="flex h-10 w-10 items-center justify-center rounded-md bg-gray-900 text-white transition-colors hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none active:bg-gray-700"
-              aria-label={isPlaying ? 'Pause' : 'Play'}
+              className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground transition-[background-color,scale] duration-150 ease-out-quad hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97]"
+              aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
               style={{ touchAction: 'manipulation' }}
             >
               {isPlaying ? (
@@ -202,7 +202,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
               )}
             </button>
 
-            <span className="min-w-[80px] text-[13px] font-medium text-gray-600 tabular-nums">
+            <span className="min-w-[80px] text-[13px] font-medium text-muted-foreground tabular-nums">
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
           </div>
@@ -212,8 +212,8 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
               <button
                 type="button"
                 onClick={toggleMute}
-                className="flex h-9 w-9 items-center justify-center rounded-md bg-gray-100 text-gray-900 transition-colors hover:bg-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none active:bg-gray-300"
-                aria-label={isMuted ? 'Unmute' : 'Mute'}
+                className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary text-secondary-foreground transition-[background-color,scale] duration-150 ease-out-quad hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97]"
+                aria-label={isMuted ? 'Activar sonido' : 'Silenciar'}
                 style={{ touchAction: 'manipulation' }}
               >
                 <VolumeIcon isMuted={isMuted} volume={volume} />
@@ -226,8 +226,8 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
                 step="0.1"
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
-                className="video-volume-slider h-1.5 w-20 cursor-pointer appearance-none rounded-full bg-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none"
-                aria-label="Volume"
+                className="video-volume-slider h-1.5 w-20 cursor-pointer appearance-none rounded-full bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                aria-label="Volumen"
                 style={{ touchAction: 'manipulation' }}
               />
             </div>

@@ -7,7 +7,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 
   return {
     h1: ({ children }) => (
-      <h1 className="mt-12 mb-6 text-[32px] leading-[1.2] font-semibold tracking-tight text-gray-900 md:text-[36px]">
+      <h1 className="mt-12 mb-6 text-[32px] leading-[1.2] font-semibold tracking-tight text-balance text-foreground md:text-[36px]">
         {children}
       </h1>
     ),
@@ -67,7 +67,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         {children}
       </pre>
     ),
-    hr: () => <hr className="my-12 border-gray-200" />,
+    hr: () => <hr className="my-12 border-border" />,
     ...components,
   };
 }

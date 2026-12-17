@@ -16,9 +16,11 @@ const CITY_ZOOM = 11;
 const STREET_ZOOM = 15;
 // The bottom clears the attribution, which MapLibre shows open until the first drag.
 const FIT_PADDING = { top: 48, right: 48, bottom: 80, left: 48 };
-const BRAND_GREEN = '#1B6B3A';
-const IDLE_GREEN = '#4F8A63';
-const PICKUP_ORANGE = '#C2410C';
+// MapLibre paint cannot read CSS variables: these are the sRGB values of the
+// light-theme --primary, a lighter step of it, and --warning in globals.css.
+const PRIMARY = '#007277';
+const PRIMARY_IDLE = '#6ba4a7';
+const PICKUP = '#a06604';
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 // MapLibre finds its worker next to its own module, but the bundler moves that module into a
@@ -88,7 +90,7 @@ function addLayers(map: maplibregl.Map): void {
     type: 'line',
     source: 'route',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': BRAND_GREEN, 'line-width': 5, 'line-opacity': 0.75 },
+    paint: { 'line-color': PRIMARY, 'line-width': 5, 'line-opacity': 0.75 },
   });
   map.addLayer({
     id: 'route-stops',
@@ -97,7 +99,7 @@ function addLayers(map: maplibregl.Map): void {
     paint: {
       'circle-radius': 3,
       'circle-color': '#ffffff',
-      'circle-stroke-color': BRAND_GREEN,
+      'circle-stroke-color': PRIMARY,
       'circle-stroke-width': 2,
     },
   });
@@ -107,7 +109,7 @@ function addLayers(map: maplibregl.Map): void {
     source: 'trucks',
     paint: {
       'circle-radius': ['case', ['get', 'selected'], 10, 7],
-      'circle-color': ['case', ['get', 'selected'], BRAND_GREEN, IDLE_GREEN],
+      'circle-color': ['case', ['get', 'selected'], PRIMARY, PRIMARY_IDLE],
       'circle-stroke-color': '#ffffff',
       'circle-stroke-width': 3,
     },
@@ -199,7 +201,7 @@ export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: Ma
       marker.current = null;
       return;
     }
-    marker.current ??= new maplibregl.Marker({ color: PICKUP_ORANGE });
+    marker.current ??= new maplibregl.Marker({ color: PICKUP });
     marker.current.setLngLat([point.lng, point.lat]).addTo(map);
     if (!map.getBounds().contains([point.lng, point.lat])) {
       map.easeTo({ center: [point.lng, point.lat], zoom: Math.max(map.getZoom(), STREET_ZOOM) });

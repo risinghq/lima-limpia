@@ -44,13 +44,11 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <Card className="mx-auto mt-8 w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-              <AlertTriangle className="h-6 w-6 text-red-600" />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+              <AlertTriangle className="h-6 w-6 text-destructive" />
             </div>
-            <CardTitle className="text-lg font-semibold text-red-900">Algo salió mal</CardTitle>
-            <CardDescription className="text-red-700">
-              {this.state.error?.message || 'Ha ocurrido un error inesperado'}
-            </CardDescription>
+            <CardTitle className="text-lg font-semibold">Algo salió mal</CardTitle>
+            <CardDescription>{this.state.error?.message || 'Ha ocurrido un error inesperado'}</CardDescription>
           </CardHeader>
           <CardContent className="text-center">
             <Button onClick={this.handleRetry} variant="outline" className="gap-2">
