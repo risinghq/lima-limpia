@@ -5,6 +5,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 
 import { createContainer } from '@/internal/container/container';
+import { registerAuthDocs } from '@/internal/domains/auth/openapi';
 import { AppError } from '@/internal/shared/utils/errors';
 import { HttpStatus } from '@/internal/shared/utils/http-status';
 import { error as errorResponse, notFound, validationError } from '@/internal/shared/utils/response';
@@ -25,9 +26,11 @@ app.route('/api/driver', handlers.driver);
 app.route('/api/citizen', handlers.citizen);
 app.route('/api/support', handlers.support);
 
+registerAuthDocs(app);
 app.doc31('/api/openapi.json', {
   openapi: '3.1.0',
   info: { title: 'Lima Limpia API', version: '1.0.0' },
+  security: [{ bearer: [] }],
 });
 
 app.onError((err, c) => {

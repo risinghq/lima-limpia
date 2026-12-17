@@ -6,6 +6,7 @@ const health = createRoute({
   path: '/health',
   tags: ['health'],
   summary: 'Liveness check',
+  security: [],
   responses: {
     200: {
       content: {

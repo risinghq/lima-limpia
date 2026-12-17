@@ -6,7 +6,7 @@ export const TruckQueries = {
       t.*,
       tcl.lat,
       tcl.lng,
-      tcl.updated_at as location_updated_at,
+      tcl.recorded_at as location_updated_at,
       u.name as driver_name,
       ra.status as assignment_status
     FROM truck t
@@ -26,7 +26,7 @@ export const TruckQueries = {
       t.created_at,
       tcl.lat,
       tcl.lng,
-      tcl.updated_at as location_updated_at,
+      tcl.recorded_at as location_updated_at,
       ra.status as assignment_status
     FROM truck t
     LEFT JOIN truck_current_location tcl ON t.id = tcl.truck_id

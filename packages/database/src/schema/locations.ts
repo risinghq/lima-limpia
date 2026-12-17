@@ -12,6 +12,9 @@ export const truckCurrentLocation = pgTable(
     lng: doublePrecision('lng').notNull(),
     speed: doublePrecision('speed'),
     heading: doublePrecision('heading'),
+    // When the device took the fix. The row only moves to a newer fix, so a late offline batch
+    // cannot overwrite a fresher position.
+    recordedAt: timestamp('recorded_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')
       .defaultNow()
       .notNull()

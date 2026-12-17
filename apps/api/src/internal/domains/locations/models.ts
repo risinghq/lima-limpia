@@ -3,9 +3,11 @@ export interface Location {
   lng: number;
 }
 
-export interface LocationUpdate extends Location {
+/** One position the driver's phone recorded, with the time the device took it. */
+export interface LocationFix extends Location {
   speed?: number;
   heading?: number;
+  recorded_at: string;
 }
 
 export interface TruckStatusResponse {

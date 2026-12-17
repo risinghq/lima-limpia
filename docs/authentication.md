@@ -1,8 +1,10 @@
 # Authentication
 
 [Better Auth](https://www.better-auth.com/docs) manages email and password
-sessions, organizations, and members. Clients send the session cookie with each
-protected request.
+sessions, organizations, and members. The web app sends the session cookie with
+each protected request. The Android apps send the signed session token from the
+`set-auth-token` header as `Authorization: Bearer`; the `bearer` plugin turns it
+back into the cookie, and refuses the bare session id from the database.
 [`createAppAuth`](../packages/database/src/auth/create-auth.ts) builds the one
 Better Auth instance that the API and the setup scripts share.
 

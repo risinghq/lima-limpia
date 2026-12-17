@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { HTTP_STATUS } from './config';
 import { TestClient } from './helpers/client';
 import { Database } from './helpers/database';
+import { locationBatch } from './helpers/location';
 import { type Fixture, ids, type Person, Tenancy } from './helpers/tenancy';
 import type { ErrorResponse, SuccessResponse } from './types';
 
@@ -250,7 +251,7 @@ describe('driver routes', () => {
 
     const response = await client.post(
       '/driver/location',
-      { lat: fx.a.center.lat + 0.001, lng: fx.a.center.lng, speed: 10, heading: 0 },
+      locationBatch({ lat: fx.a.center.lat + 0.001, lng: fx.a.center.lng, speed: 10, heading: 0 }),
       fx.a.driver.headers,
     );
 

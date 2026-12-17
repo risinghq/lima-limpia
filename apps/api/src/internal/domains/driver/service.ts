@@ -5,7 +5,7 @@ import type { AssignmentWithDetails } from '../assignments/models';
 import type { AssignmentRepository } from '../assignments/repository';
 import type { CreateDriverIssueRequest } from '../issues/models';
 import type { IssueRepository } from '../issues/repository';
-import type { LocationUpdate } from '../locations/models';
+import type { LocationFix } from '../locations/models';
 import type { LocationRepository } from '../locations/repository';
 import type { RouteRepository } from '../routes/repository';
 
@@ -55,8 +55,8 @@ export class DriverService extends BaseService {
     }
   }
 
-  async updateLocation(scope: OrganizationScope, driverId: string, location: LocationUpdate): Promise<void> {
-    const recorded = await this.locationRepo.recordDriverLocation(scope, driverId, location);
+  async recordLocations(scope: OrganizationScope, driverId: string, fixes: LocationFix[]): Promise<void> {
+    const recorded = await this.locationRepo.recordDriverLocations(scope, driverId, fixes);
     if (!recorded) {
       throw new ValidationError('No active assignment found for location update');
     }

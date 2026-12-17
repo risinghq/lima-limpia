@@ -11,7 +11,7 @@ import { organizationScope } from '@/internal/shared/tenancy/scope';
 import { Database as TestDatabase } from './helpers/database';
 
 /**
- * Drives `DriverService.updateLocation` in-process against the real test database. The HTTP suite
+ * Drives `DriverService.recordLocations` in-process against the real test database. The HTTP suite
  * can neither make one statement of the transaction fail nor see how the service uses its client,
  * and both are what this file checks.
  */
@@ -86,6 +86,7 @@ const TRUCK_ID = 'driver-location-truck';
 const ASSIGNMENT_ID = 'driver-location-assignment';
 const PREVIOUS = { lat: -12.0, lng: -77.0 };
 const UPDATE = { lat: -12.0464, lng: -77.0428, speed: 30, heading: 90 };
+const fix = () => ({ ...UPDATE, recorded_at: new Date().toISOString() });
 
 async function failInserts(table: string, message: string): Promise<void> {
   await db.query(`
@@ -102,13 +103,13 @@ async function dropRejection(table: string): Promise<void> {
   await db.query(`DROP FUNCTION IF EXISTS reject_${table}()`);
 }
 
-async function updateLocationError(): Promise<Error> {
+async function recordLocationsError(): Promise<Error> {
   try {
-    await driverService.updateLocation(SCOPE, DRIVER_ID, UPDATE);
+    await driverService.recordLocations(SCOPE, DRIVER_ID, [fix()]);
   } catch (error) {
     return error as Error;
   }
-  throw new Error('updateLocation was expected to fail.');
+  throw new Error('recordLocations was expected to fail.');
 }
 
 async function currentLocation() {
@@ -154,7 +155,8 @@ beforeEach(async () => {
     [ASSIGNMENT_ID, TRUCK_ID, DRIVER_ID, ORGANIZATION_ID],
   );
   await db.query(
-    'INSERT INTO truck_current_location (truck_id, organization_id, route_assignment_id, lat, lng) VALUES ($1, $5, $2, $3, $4)',
+    `INSERT INTO truck_current_location (truck_id, organization_id, route_assignment_id, lat, lng, recorded_at)
+     VALUES ($1, $5, $2, $3, $4, NOW() - INTERVAL '1 minute')`,
     [TRUCK_ID, ASSIGNMENT_ID, PREVIOUS.lat, PREVIOUS.lng, ORGANIZATION_ID],
   );
 });
@@ -170,9 +172,9 @@ afterAll(async () => {
   await testDb.close();
 });
 
-describe('DriverService.updateLocation', () => {
+describe('DriverService.recordLocations', () => {
   test('writes the current location and one history row', async () => {
-    await driverService.updateLocation(SCOPE, DRIVER_ID, UPDATE);
+    await driverService.recordLocations(SCOPE, DRIVER_ID, [fix()]);
 
     expect(await currentLocation()).toEqual([{ lat: UPDATE.lat, lng: UPDATE.lng, speed: UPDATE.speed }]);
     expect(await historyCount()).toBe(1);
@@ -181,7 +183,7 @@ describe('DriverService.updateLocation', () => {
   test('rejects the update and writes nothing when the driver has no active assignment', async () => {
     await db.query(`UPDATE route_assignment SET status = 'completed' WHERE id = $1`, [ASSIGNMENT_ID]);
 
-    const error = await updateLocationError();
+    const error = await recordLocationsError();
 
     expect(error.message).toContain('No active assignment');
     expect(await currentLocation()).toEqual([{ lat: PREVIOUS.lat, lng: PREVIOUS.lng, speed: null }]);
@@ -191,7 +193,7 @@ describe('DriverService.updateLocation', () => {
   test('rolls the current location back and surfaces the history error when the history insert fails', async () => {
     await failInserts('truck_location_history', 'history insert rejected');
 
-    const error = await updateLocationError();
+    const error = await recordLocationsError();
 
     expect(error.message).toContain('history insert rejected');
     expect(await currentLocation()).toEqual([{ lat: PREVIOUS.lat, lng: PREVIOUS.lng, speed: null }]);
@@ -201,7 +203,7 @@ describe('DriverService.updateLocation', () => {
   test('surfaces the current-location error, not an aborted transaction, when that write fails first', async () => {
     await failInserts('truck_current_location', 'current location rejected');
 
-    const error = await updateLocationError();
+    const error = await recordLocationsError();
 
     expect(error.message).toContain('current location rejected');
     expect(error.message).not.toContain('current transaction is aborted');
@@ -210,9 +212,9 @@ describe('DriverService.updateLocation', () => {
   });
 });
 
-describe('DriverService.updateLocation while the assignment completes', () => {
+describe('DriverService.recordLocations while the assignment completes', () => {
   test('records no location after the assignment ended', async () => {
-    await racingService.updateLocation(SCOPE, DRIVER_ID, UPDATE);
+    await racingService.recordLocations(SCOPE, DRIVER_ID, [fix()]);
     await race.completion;
 
     const { rows } = await db.query<{ status: string; late: number }>(

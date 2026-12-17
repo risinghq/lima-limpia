@@ -23,12 +23,12 @@ Nothing moves an assignment to `cancelled`, and no transition leaves
 
 ## Recording a location
 
-`POST /api/driver/location` records a location only against the driver's
-`active` assignment. With none, nothing is written.
+`POST /api/driver/location` records a batch of locations only against the
+driver's `active` assignment. With none, nothing is written.
 
-[`LocationRepository.recordDriverLocation`](../apps/api/src/internal/domains/locations/repository.ts)
+[`LocationRepository.recordDriverLocations`](../apps/api/src/internal/domains/locations/repository.ts)
 reads the active assignment with `FOR SHARE`, and writes the current location
-and the history row in the same transaction. The lock lasts until the
+and the history rows in the same transaction. The lock lasts until the
 transaction commits. A completion needs a conflicting row lock, so it waits for
 the location write and cannot interleave with it. A location is never recorded
 against an assignment that has already completed.

@@ -6,7 +6,7 @@ import { CommonSchemas } from '@/internal/shared/utils/validation';
 import { AssignmentWithDetailsSchema } from '../assignments/schemas';
 import type { StaffEnv } from '../auth/types';
 import { CreateDriverIssueSchema } from '../issues/schemas';
-import { UpdateDriverLocationSchema } from '../locations/schemas';
+import { DriverLocationBatchSchema } from '../locations/schemas';
 import type { DriverService } from './service';
 
 const IdParamSchema = z.object({ id: CommonSchemas.id });
@@ -62,10 +62,12 @@ const updateLocation = createRoute({
   method: 'post',
   path: '/location',
   tags: ['driver'],
-  summary: "Record the truck's position for the active assignment",
-  request: { body: jsonBody(UpdateDriverLocationSchema) },
+  summary: "Record the truck's positions for the active assignment",
+  description:
+    'Takes up to 100 fixes, each with the time the device took it. The current position moves only to a newer fix.',
+  request: { body: jsonBody(DriverLocationBatchSchema) },
   responses: {
-    200: jsonData(OkSchema, 'The position is stored'),
+    200: jsonData(OkSchema, 'The positions are stored'),
     400: validationFailed,
     ...denied,
   },
@@ -110,7 +112,7 @@ export function createDriverHandler(
   });
 
   driver.openapi(updateLocation, async (c) => {
-    await driverService.updateLocation(c.get('scope'), c.get('user').id, c.req.valid('json'));
+    await driverService.recordLocations(c.get('scope'), c.get('user').id, c.req.valid('json').points);
     return c.json({ data: { success: true as const } }, 200);
   });
 
