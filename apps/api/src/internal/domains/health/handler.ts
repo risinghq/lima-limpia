@@ -1,16 +1,25 @@
-import { Hono } from 'hono';
+import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
+import { createOpenApiRouter } from '@/internal/shared/utils/openapi';
 
-export function createHealthHandler(): Hono {
-  const health = new Hono();
+const health = createRoute({
+  method: 'get',
+  path: '/health',
+  tags: ['health'],
+  summary: 'Liveness check',
+  responses: {
+    200: {
+      content: {
+        'application/json': { schema: z.object({ status: z.literal('ok'), timestamp: z.iso.datetime() }) },
+      },
+      description: 'The API is up',
+    },
+  },
+});
 
-  health.get('/health', (c) => {
-    const now = new Date();
+export function createHealthHandler(): OpenAPIHono {
+  const router = createOpenApiRouter();
 
-    return c.json({
-      status: 'ok',
-      timestamp: now.toISOString(),
-    });
-  });
+  router.openapi(health, (c) => c.json({ status: 'ok' as const, timestamp: new Date().toISOString() }, 200));
 
-  return health;
+  return router;
 }

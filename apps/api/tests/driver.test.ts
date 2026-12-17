@@ -47,6 +47,18 @@ describe('Driver API', () => {
     expect(response.data.error).toBe('No active assignment found to report an issue');
   });
 
+  test('should name the invalid fields of a location update', async () => {
+    const response = await baseTest.ctx.client.post<ErrorResponse & { fieldErrors: Record<string, string[]> }>(
+      '/driver/location',
+      { lat: 120, lng: -77.0428 },
+      baseTest.ctx.auth.getHeaders('driver'),
+    );
+
+    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(response.data.error).toBe('Validation failed');
+    expect(Object.keys(response.data.fieldErrors)).toEqual(['lat']);
+  });
+
   test('should forbid non-driver users', async () => {
     await baseTest.ctx.auth.loginAs('citizen');
 
