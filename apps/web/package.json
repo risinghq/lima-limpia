@@ -27,6 +27,7 @@
     "gsap": "^3.15.1",
     "leaflet": "1.9.4",
     "lucide-react": "1.91.0",
+    "maplibre-gl": "^6.22.0",
     "next": "16.5.1",
     "next-mdx-remote": "^6.0.0",
     "next-themes": "^0.4.6",

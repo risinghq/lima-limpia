@@ -1,5 +1,6 @@
 export const marketingTheme = {
   navLinks: [
+    { href: '/mapa', label: 'Mapa en vivo' },
     { href: '/blog', label: 'Blog' },
     { href: '/#projects', label: 'Proyectos' },
     { href: '/#about', label: 'Nosotros' },
