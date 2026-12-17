@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
 import { AuthContainer } from '@/components/auth/auth-container';
 import { InputPasswordContainer } from '@/components/auth/input-password';
 import { Button } from '@/components/ui/button';
@@ -32,21 +33,19 @@ export function LoginForm({ className }: React.ComponentProps<'div'>) {
     });
   }
 
-  const getInputClassName = (hasError: boolean) => cn(hasError && 'border-destructive');
-
   return (
     <AuthContainer
       className={className}
       showBrandImage={true}
       footer={
-        <div className="text-muted-foreground text-center text-xs text-balance">
+        <div className="text-center text-xs text-balance text-muted-foreground">
           Al dar click en continuar, aceptas nuestros Términos de Servicio y Política de Privacidad.
         </div>
       }
     >
       <div className="flex flex-col items-center text-center">
         <h1 className="text-2xl font-bold">Bienvenido</h1>
-        <p className="text-muted-foreground text-balance">Iniciar sesión en Lima Limpia</p>
+        <p className="text-balance text-muted-foreground">Iniciar sesión en Lima Limpia</p>
       </div>
 
       <Form {...form}>
@@ -62,7 +61,7 @@ export function LoginForm({ className }: React.ComponentProps<'div'>) {
                     id="email"
                     type="email"
                     placeholder=""
-                    className={cn('pe-9', getInputClassName(Boolean(fieldState.error)))}
+                    className={cn('pe-9', fieldState.error && 'border-destructive')}
                     disabled={isPending}
                     {...field}
                   />
@@ -92,7 +91,7 @@ export function LoginForm({ className }: React.ComponentProps<'div'>) {
                       id="password"
                       type="password"
                       placeholder=""
-                      className={cn('pe-9', getInputClassName(Boolean(fieldState.error)))}
+                      className={cn('pe-9', fieldState.error && 'border-destructive')}
                       disabled={isPending}
                       {...field}
                     />

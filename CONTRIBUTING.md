@@ -22,10 +22,10 @@ mise run check
 
 `mise run fix` applies safe formatting and lint fixes. `mise run lint`,
 `mise run typecheck`, `mise run test`, and `mise run build` run each part of the
-check separately. The tasks live in [`mise.toml`](mise.toml). Biome checks the
-code, oxfmt checks Markdown, YAML, and JSON, oxlint checks React, including the
-React Compiler rules in the citizen app, and Ruff checks the notebooks in
-`datasets`.
+check separately. The tasks live in [`mise.toml`](mise.toml). oxfmt formats
+every file. oxlint lints the code, including the React Compiler rules in the
+citizen app and the project's own rules in [`lint-plugins`](lint-plugins). Ruff
+checks the notebooks in `datasets`.
 
 `mise run check` runs the same checks as CI: format, lint, typecheck, the API
 and web builds, and the API, database, and web tests. The tests bring their own

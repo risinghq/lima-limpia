@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+
 import { hasAnyRole, PROTECTED_ROLES, type Role, toRoleList } from '@/features/auth/roles';
 import { api } from '@/lib/api';
 import type { Session, User } from '@/lib/api-contract';

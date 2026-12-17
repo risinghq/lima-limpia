@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+
 import { marketingTheme } from '@/config/marketing';
 import type { PostMetadata } from '@/lib/blog';
 

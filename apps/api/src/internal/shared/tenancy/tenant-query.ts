@@ -1,7 +1,9 @@
 import type { Scope } from './scope';
 
-const SCOPE_MARKER = /\{\{scope:([a-z_][a-z0-9_]*)\}\}/g;
-const ORGANIZATION_ID_MARKER = /\{\{organization_id\}\}/g;
+// No `g` flag: a global regex keeps `lastIndex` between `test` calls, so a shared one misses
+// every other match. `bindScope` builds the global form it needs for `replaceAll`.
+const SCOPE_MARKER = /\{\{scope:([a-z_][a-z0-9_]*)\}\}/;
+const ORGANIZATION_ID_MARKER = /\{\{organization_id\}\}/;
 
 declare const tenantQueryBrand: unique symbol;
 
@@ -21,7 +23,7 @@ export interface TenantQuery {
  * A hand-written `organization_id = $1` does not count: the filter must come from the scope.
  */
 export function tenantQuery(text: string): TenantQuery {
-  if (!(text.match(SCOPE_MARKER) || text.match(ORGANIZATION_ID_MARKER))) {
+  if (!(SCOPE_MARKER.test(text) || ORGANIZATION_ID_MARKER.test(text))) {
     throw new Error(`A tenant query needs a {{scope:alias}} or {{organization_id}} marker: ${text.trim()}`);
   }
   return { text } as TenantQuery;
@@ -41,13 +43,13 @@ export function bindScope(query: TenantQuery, scope: Scope, params: readonly unk
   }
 
   const text = query.text
-    .replace(SCOPE_MARKER, (_marker, alias: string) => {
+    .replaceAll(new RegExp(SCOPE_MARKER, 'g'), (_marker, alias: string) => {
       if (scope.kind === 'organization') {
         return `${alias}.organization_id = ${organizationParam}`;
       }
       return scope.kind === 'all' ? 'TRUE' : `${alias}.organization_id IS NULL`;
     })
-    .replace(ORGANIZATION_ID_MARKER, () => {
+    .replaceAll(new RegExp(ORGANIZATION_ID_MARKER, 'g'), () => {
       if (scope.kind === 'all') {
         throw new Error('A row cannot be written into all organizations.');
       }

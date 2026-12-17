@@ -1,5 +1,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'bun:test';
+
 import type { PoolClient } from 'pg';
+
 import { AssignmentRepository } from '@/internal/domains/assignments/repository';
 import { DriverService } from '@/internal/domains/driver/service';
 import { IssueRepository } from '@/internal/domains/issues/repository';
@@ -8,6 +10,7 @@ import { RouteRepository } from '@/internal/domains/routes/repository';
 import { loadConfig } from '@/internal/shared/config/config';
 import { Database } from '@/internal/shared/database/database';
 import { organizationScope } from '@/internal/shared/tenancy/scope';
+
 import { Database as TestDatabase } from './helpers/database';
 
 /**

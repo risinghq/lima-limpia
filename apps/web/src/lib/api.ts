@@ -1,9 +1,11 @@
 import 'server-only';
 import { cookies } from 'next/headers';
+
 import type { AuthContext } from '@/features/auth/lib';
 import { isMemberRoleAbsent } from '@/features/auth/roles';
 import type { CreateIssueSchema } from '@/features/issues/schemas';
 import type { CreateRouteSchema } from '@/features/routes/schemas';
+
 import type { Issue, MemberRole, Route, Truck, User } from './api-contract';
 import { ENV } from './env';
 
@@ -96,7 +98,6 @@ async function request<T>(
     if (error instanceof ApiError) {
       throw error;
     }
-    // biome-ignore lint/style/useErrorCause: the rule doesn't see `cause` passed through ApiError's options param, but it reaches super(message, options).
     throw new ApiError(error instanceof Error ? error.message : 'API connection failed', HTTP_SERVICE_UNAVAILABLE, {
       cause: error,
     });

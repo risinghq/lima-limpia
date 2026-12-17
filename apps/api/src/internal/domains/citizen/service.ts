@@ -1,5 +1,6 @@
 import { BaseService } from '@/internal/shared/services/base-service';
 import { allOrganizations, organizationScope, unassignedScope, type WriteScope } from '@/internal/shared/tenancy/scope';
+
 import type { CitizenIssueReport, CreateCitizenIssueRequest } from '../issues/models';
 import type { IssueRepository } from '../issues/repository';
 import type { MunicipalityRepository } from '../municipalities/repository';

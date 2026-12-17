@@ -64,7 +64,12 @@ function VolumeIcon({ isMuted, volume }: { isMuted: boolean; volume: number }) {
   );
 }
 
-// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one video element with tightly coupled playback state; VolumeIcon is already extracted.
+function formatTime(time: number) {
+  const minutes = Math.floor(time / 60);
+  const seconds = Math.floor(time % 60);
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}
+
 export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -105,7 +110,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
     }
 
     if (video.paused) {
-      video.play().catch(() => undefined);
+      video.play().catch(() => {});
     } else {
       video.pause();
     }
@@ -149,27 +154,21 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
     }
   };
 
-  const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-  };
-
   return (
-    <div className={`bg-white rounded-lg overflow-hidden ${className}`} style={{ touchAction: 'manipulation' }}>
+    <div className={`overflow-hidden rounded-lg bg-white ${className}`} style={{ touchAction: 'manipulation' }}>
       <div className="relative bg-black">
-        {/* biome-ignore lint/a11y/useMediaCaption: The external source has no caption track and no transcript is available. */}
+        {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the external source has no caption track and no transcript is available. */}
         <video
           ref={videoRef}
           src={src}
           poster={poster}
-          className="w-full h-auto"
+          className="h-auto w-full"
           crossOrigin=""
           playsInline={true}
           onClick={togglePlay}
         />
       </div>
-      <div className="bg-white border-t border-gray-200">
+      <div className="border-t border-gray-200 bg-white">
         <div className="px-4 pt-3 pb-2">
           <input
             type="range"
@@ -177,7 +176,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
             max="100"
             value={duration ? (currentTime / duration) * PERCENT_SCALE : 0}
             onChange={handleSeek}
-            className="video-progress-slider w-full h-1.5 bg-gray-200 rounded-full appearance-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
+            className="video-progress-slider h-1.5 w-full cursor-pointer appearance-none rounded-full bg-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none"
             aria-label="Seek"
             style={{ touchAction: 'manipulation' }}
           />
@@ -187,7 +186,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
             <button
               type="button"
               onClick={togglePlay}
-              className="w-10 h-10 bg-gray-900 hover:bg-gray-800 active:bg-gray-700 text-white rounded-md flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
+              className="flex h-10 w-10 items-center justify-center rounded-md bg-gray-900 text-white transition-colors hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none active:bg-gray-700"
               aria-label={isPlaying ? 'Pause' : 'Play'}
               style={{ touchAction: 'manipulation' }}
             >
@@ -203,7 +202,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
               )}
             </button>
 
-            <span className="text-gray-600 text-[13px] font-medium tabular-nums min-w-[80px]">
+            <span className="min-w-[80px] text-[13px] font-medium text-gray-600 tabular-nums">
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
           </div>
@@ -213,7 +212,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
               <button
                 type="button"
                 onClick={toggleMute}
-                className="w-9 h-9 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-900 rounded-md flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
+                className="flex h-9 w-9 items-center justify-center rounded-md bg-gray-100 text-gray-900 transition-colors hover:bg-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none active:bg-gray-300"
                 aria-label={isMuted ? 'Unmute' : 'Mute'}
                 style={{ touchAction: 'manipulation' }}
               >
@@ -227,7 +226,7 @@ export function VideoPlayer({ src, poster, className = '' }: VideoPlayerProps) {
                 step="0.1"
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
-                className="video-volume-slider w-20 h-1.5 bg-gray-200 rounded-full appearance-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
+                className="video-volume-slider h-1.5 w-20 cursor-pointer appearance-none rounded-full bg-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none"
                 aria-label="Volume"
                 style={{ touchAction: 'manipulation' }}
               />

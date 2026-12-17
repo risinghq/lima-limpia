@@ -12,6 +12,7 @@ import {
   unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+
 import { member, organization, user } from './auth.ts';
 import { geometry } from './geometry.ts';
 import { truck } from './trucks.ts';

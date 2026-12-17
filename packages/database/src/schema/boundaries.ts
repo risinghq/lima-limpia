@@ -1,4 +1,5 @@
 import { index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+
 import { organization } from './auth.ts';
 import { geometry } from './geometry.ts';
 

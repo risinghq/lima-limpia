@@ -1,9 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
+
 import type { AuthContext } from './features/auth/lib';
 import { hasAnyRole, isMemberRoleAbsent, PROTECTED_ROLES, SETTINGS_ROLES, toRoleList } from './features/auth/roles';
 import { ENV } from './lib/env';
 
-const AUTH_ROUTES = ['/signin'];
+const AUTH_ROUTES = new Set(['/signin']);
 const PROTECTED_ROUTE_PREFIX = '/dashboard';
 const SETTINGS_ROUTE_PREFIX = '/settings';
 
@@ -112,7 +113,7 @@ export async function proxy(request: NextRequest) {
   const isAuthenticated = lookup.status === 'ok';
   const userRoles = lookup.status === 'ok' ? lookup.auth.roles : [];
 
-  if (AUTH_ROUTES.includes(pathname) && isAuthenticated) {
+  if (AUTH_ROUTES.has(pathname) && isAuthenticated) {
     return NextResponse.redirect(new URL(PROTECTED_ROUTE_PREFIX, request.url));
   }
 

@@ -33,7 +33,7 @@ function arrivalOnRoute(rows: RoutePassingPoint[], now: Date): Arrival {
       truck_name: row.truck_name as string,
       eta_minutes: Math.round((row.point_fraction - (row.truck_fraction as number)) * row.estimated_duration_minutes),
     }))
-    .sort((a, b) => a.eta_minutes - b.eta_minutes);
+    .toSorted((a, b) => a.eta_minutes - b.eta_minutes);
 
   const [nearest] = approaching;
   if (nearest) {

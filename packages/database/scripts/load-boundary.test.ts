@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, expect, test } from 'bun:test';
+
 import { db, loadBoundary } from './load-boundary.ts';
 
 const square = (west: number, south: number, size: number) => ({
@@ -21,7 +22,7 @@ beforeEach(async () => {
   const { rows } = await db.query<{ id: string }>(
     `INSERT INTO organization (id, name, slug) VALUES (gen_random_uuid(), 'Miraflores', 'miraflores') RETURNING id`,
   );
-  // biome-ignore lint/style/noNonNullAssertion: the insert above always returns one row.
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- the insert above always returns one row.
   organizationId = rows[0]!.id;
 });
 

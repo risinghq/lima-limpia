@@ -5,15 +5,16 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useTransition } from 'react';
 import { type SubmitHandler, type UseFormProps, useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { createRoute } from '@/features/routes/actions';
 import { type CreateRouteSchema, createRouteSchema } from '@/features/routes/schemas';
+
 import { FormDialog } from '../common/form-dialog';
 
-// biome-ignore lint/complexity/noExcessiveLinesPerFunction: the form repeats one field group for each input.
 export function AddRouteDialog() {
   const [isPending, startTransition] = useTransition();
 
@@ -61,8 +62,8 @@ export function AddRouteDialog() {
       contentClassName="sm:max-w-lg"
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-[70vh]">
-          <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex h-[70vh] flex-col">
+          <div className="flex-1 space-y-4 overflow-y-auto pr-1">
             <FormField
               control={form.control}
               name="name"
@@ -152,9 +153,9 @@ export function AddRouteDialog() {
               )}
             />
 
-            <h3 className="text-md font-semibold mt-6">Puntos del recorrido</h3>
+            <h3 className="text-md mt-6 font-semibold">Puntos del recorrido</h3>
             {fields.map((item, index) => (
-              <div key={item.id} className="grid grid-cols-[70px_auto_auto_1fr] gap-2 items-end border p-3 rounded-md">
+              <div key={item.id} className="grid grid-cols-[70px_auto_auto_1fr] items-end gap-2 rounded-md border p-3">
                 <FormField
                   control={form.control}
                   name={`waypoints.${index}.sequence_order`}

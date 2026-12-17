@@ -8,6 +8,7 @@ import { requireProtectedRole } from '@/features/auth/lib';
 import { performSignInRequest, setupOrganization, validateStaffMembership } from '@/features/auth/sign-in-flow';
 import { api } from '@/lib/api';
 import { ENV } from '@/lib/env';
+
 import {
   type RequestPasswordResetSchema,
   type ResetPasswordSchema,
@@ -82,7 +83,6 @@ export async function createUser(data: SignUpSchema): Promise<ActionResult> {
 export async function signOut() {
   (await cookies()).delete('better-auth.session_token');
   // Backend sign-out is best effort. Local cookie deletion must still finish.
-  // biome-ignore lint/suspicious/noEmptyBlockStatements: backend sign-out is best effort.
   api.post('/api/auth/sign-out').catch(() => {});
   redirect('/signin');
 }

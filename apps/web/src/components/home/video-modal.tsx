@@ -2,6 +2,7 @@
 
 import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
+
 import { VideoPlayer } from '@/components/shared/video-player';
 
 const OPEN_ANIMATION_DURATION_S = 0.3;
@@ -58,17 +59,17 @@ export function VideoModal({ onClose }: VideoModalProps) {
         type="button"
         ref={backdropRef}
         aria-label="Cerrar el video"
-        className="fixed inset-0 border-0 bg-black/50 p-0 z-50"
+        className="fixed inset-0 z-50 border-0 bg-black/50 p-0"
         onClick={closeModal}
       />
-      <div ref={modalRef} className="fixed inset-0 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-          <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+      <div ref={modalRef} className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-lg bg-white shadow-xl">
+          <div className="flex items-center justify-between border-b border-gray-200 p-4">
             <h3 className="text-lg font-semibold">Ver el Video</h3>
             <button
               type="button"
               onClick={closeModal}
-              className="text-gray-500 hover:text-gray-700 text-2xl leading-none"
+              className="text-2xl leading-none text-gray-500 hover:text-gray-700"
             >
               ×
             </button>

@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test';
+
 import { AdminService } from '@/internal/domains/admin/service';
 import { AssignmentRepository } from '@/internal/domains/assignments/repository';
 import { AuthService } from '@/internal/domains/auth/service';

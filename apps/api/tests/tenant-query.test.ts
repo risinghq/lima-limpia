@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+
 import { allOrganizations, organizationScope, unassignedScope } from '@/internal/shared/tenancy/scope';
 import { bindScope, tenantQuery } from '@/internal/shared/tenancy/tenant-query';
 

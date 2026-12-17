@@ -1,5 +1,6 @@
 import type { Scope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
+
 import { MunicipalityQueries } from './queries';
 
 export class MunicipalityRepository extends TenantRepository {

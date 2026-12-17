@@ -29,7 +29,7 @@ bun --filter @lima-garbage/web start
 ```
 
 The Vercel project `waste` deploys the dashboard from its Git integration:
-`master` goes to production at `https://lima-web.vercel.app`, and every other
+`master` goes to production at `https://limalimpia.vercel.app`, and every other
 branch gets a preview.
 
 ## Access control

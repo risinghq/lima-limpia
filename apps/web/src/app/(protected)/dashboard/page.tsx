@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+
 import { ErrorBoundary } from '@/components/common/error-boundary';
 import { DashboardSkeleton } from '@/components/common/loading-skeleton';
 import { DashboardStats } from '@/components/dashboard/dashboard-stats';

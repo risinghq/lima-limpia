@@ -1,4 +1,5 @@
 import type { QueryResultRow } from 'pg';
+
 import type { DatabaseInterface } from '@/internal/shared/database/database';
 
 export abstract class BaseRepository {

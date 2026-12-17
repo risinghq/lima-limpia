@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
+
+import type * as SignInFlow from '../src/features/auth/sign-in-flow';
 import { FAKE_API_BASE_URL, SET_SESSION_COOKIE } from './fake-api';
 
 describe('setupOrganization', () => {
-  let setupOrganization: typeof import('../src/features/auth/sign-in-flow')['setupOrganization'];
+  let setupOrganization: (typeof SignInFlow)['setupOrganization'];
   let VERIFICATION_FAILED_MESSAGE: string;
 
   beforeAll(async () => {

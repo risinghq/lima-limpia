@@ -8,34 +8,34 @@
     "apps/web/src/app/**/{page,layout,route,loading,error,not-found,template,default}.{ts,tsx}",
     "packages/database/drizzle.config.ts",
     "packages/database/scripts/**/*.ts",
-    "packages/email/templates/**/*.tsx"
+    "packages/email/templates/**/*.tsx",
   ],
   "workspaces": {
-    "patterns": ["packages/database", "packages/email", "apps/*"]
+    "patterns": ["packages/database", "packages/email", "apps/*"],
   },
   "publicPackages": ["@lima-garbage/email"],
   "ignoreDependencies": [
     // Loaded by the email preview and render tools.
     "@react-email/ui",
-    "react-dom"
+    "react-dom",
   ],
   "duplicates": {
     // Report only patterns repeated across at least three locations.
-    "minOccurrences": 3
+    "minOccurrences": 3,
   },
   "boundaries": {
     "zones": [
       { "name": "api", "patterns": ["apps/api/**"] },
       { "name": "web", "patterns": ["apps/web/**"] },
       { "name": "database", "patterns": ["packages/database/**"] },
-      { "name": "email", "patterns": ["packages/email/**"] }
+      { "name": "email", "patterns": ["packages/email/**"] },
     ],
-    "rules": [{ "from": "api", "allow": ["database", "email"] }]
+    "rules": [{ "from": "api", "allow": ["database", "email"] }],
   },
   "rules": {
     // Fallow does not resolve the API's @/ alias with its current tsconfig support.
     "unresolved-imports": "warn",
     "unused-files": "warn",
-    "boundary-violation": "error"
-  }
+    "boundary-violation": "error",
+  },
 }

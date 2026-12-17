@@ -1,4 +1,5 @@
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
+
 import type { AuthService } from './service';
 
 // Derived from the configured AuthService instance, not a bare `betterAuth` call: the latter

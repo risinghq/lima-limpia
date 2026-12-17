@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+
 import { auth, bootstrapOwner, db } from './create-municipality.ts';
 
 beforeEach(async () => {
@@ -54,8 +55,8 @@ test('creates a second municipality whose owner belongs to that municipality onl
   const { rows } = await db.query<{ userId: string; organizationId: string }>(
     'SELECT "userId", "organizationId" FROM member ORDER BY "userId"',
   );
-  expect(rows.map((row) => `${row.userId}:${row.organizationId}`).sort()).toEqual(
-    [`${first.userId}:${first.organizationId}`, `${second.userId}:${second.organizationId}`].sort(),
+  expect(rows.map((row) => `${row.userId}:${row.organizationId}`).toSorted()).toEqual(
+    [`${first.userId}:${first.organizationId}`, `${second.userId}:${second.organizationId}`].toSorted(),
   );
 });
 

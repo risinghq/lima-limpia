@@ -1,5 +1,5 @@
-// biome-ignore-all lint/style/noExcessiveLinesPerFile: one cohesive suite for the support role and impersonation.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+
 import { HTTP_STATUS } from './config';
 import { TestClient } from './helpers/client';
 import { Database } from './helpers/database';
@@ -108,7 +108,7 @@ describe('a support user reads every municipality', () => {
   test('lists the municipalities', async () => {
     const organizations = await tenancy.list<Organization>('/support/organizations', support);
 
-    expect(ids(organizations).sort()).toEqual([fx.a.organizationId, fx.b.organizationId].sort());
+    expect(ids(organizations).toSorted()).toEqual([fx.a.organizationId, fx.b.organizationId].toSorted());
   });
 
   test('reads the trucks, routes and drivers of A and of B', async () => {
@@ -127,8 +127,8 @@ describe('a support user reads every municipality', () => {
   test('lists every member of a municipality with the role that decides who it can impersonate', async () => {
     const members = await tenancy.list<Member>(`/support/organizations/${fx.a.organizationId}/members`, support);
 
-    expect(members.map((member) => `${member.id}:${member.role}`).sort()).toEqual(
-      [`${fx.a.owner.id}:owner`, `${fx.a.supervisor.id}:supervisor`, `${fx.a.driver.id}:driver`].sort(),
+    expect(members.map((member) => `${member.id}:${member.role}`).toSorted()).toEqual(
+      [`${fx.a.owner.id}:owner`, `${fx.a.supervisor.id}:supervisor`, `${fx.a.driver.id}:driver`].toSorted(),
     );
   });
 

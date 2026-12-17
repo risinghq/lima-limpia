@@ -1,4 +1,5 @@
 import { z } from '@hono/zod-openapi';
+
 import { CommonSchemas } from '@/internal/shared/utils/validation';
 
 export const CreateTruckSchema = z.object({

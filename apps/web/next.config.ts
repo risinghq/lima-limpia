@@ -1,4 +1,5 @@
 import path from 'node:path';
+
 import type { NextConfig } from 'next';
 
 // Next.js and Turbopack trace from the monorepo root in development. A build elsewhere sets

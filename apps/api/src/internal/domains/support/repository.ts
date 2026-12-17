@@ -1,5 +1,7 @@
 import { PlatformRoles } from '@lima-garbage/database';
+
 import { BaseRepository } from '@/internal/shared/repository/base-repository';
+
 import type { AuditEntry, Citizen, ImpersonationTarget, Organization } from './models';
 import { SupportQueries } from './queries';
 

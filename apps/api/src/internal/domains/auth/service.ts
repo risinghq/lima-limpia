@@ -1,5 +1,6 @@
 import { createAppAuth } from '@lima-garbage/database';
 import type { Pool } from 'pg';
+
 import type { Config } from '@/internal/shared/config/config';
 import type { DatabaseInterface } from '@/internal/shared/database/database';
 import type { EmailService } from '@/internal/shared/services/email';

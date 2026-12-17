@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+
 import { checkApiStatus } from '@/features/auth/actions/api-status';
 
 export function ApiStatusMonitor() {

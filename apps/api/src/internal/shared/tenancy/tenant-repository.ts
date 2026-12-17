@@ -1,5 +1,7 @@
 import type { PoolClient, QueryResultRow } from 'pg';
+
 import type { DatabaseInterface } from '@/internal/shared/database/database';
+
 import type { Scope, WriteScope } from './scope';
 import { bindScope, type TenantQuery } from './tenant-query';
 

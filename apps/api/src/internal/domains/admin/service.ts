@@ -1,9 +1,11 @@
 import { type AppRole, canManageRole, createStaffUser, toRoleList } from '@lima-garbage/database';
 import { APIError } from 'better-auth/api';
+
 import { BaseService } from '@/internal/shared/services/base-service';
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
 import { HttpStatus } from '@/internal/shared/utils/http-status';
+
 import type { CreateAssignmentRequest, RouteAssignment } from '../assignments/models';
 import type { AssignmentRepository } from '../assignments/repository';
 import type { AuthService } from '../auth/service';

@@ -1,9 +1,11 @@
 import { PlatformRoles } from '@lima-garbage/database';
 import { APIError } from 'better-auth/api';
+
 import { BaseService } from '@/internal/shared/services/base-service';
 import { type OrganizationScope, organizationScope, unassignedScope } from '@/internal/shared/tenancy/scope';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
 import { HttpStatus } from '@/internal/shared/utils/http-status';
+
 import type { AuthService } from '../auth/service';
 import type { AuthSession } from '../auth/types';
 import type { IssueReportSummary } from '../issues/models';

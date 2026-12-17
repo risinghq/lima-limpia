@@ -1,6 +1,7 @@
 import { BaseService } from '@/internal/shared/services/base-service';
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
+
 import type { AssignmentWithDetails } from '../assignments/models';
 import type { AssignmentRepository } from '../assignments/repository';
 import type { CreateDriverIssueRequest } from '../issues/models';

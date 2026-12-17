@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+
 import { HTTP_STATUS, TEST_CONFIG } from './config';
 
 test('health endpoint returns ok', async () => {

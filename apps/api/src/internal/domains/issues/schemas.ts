@@ -1,4 +1,5 @@
 import { z } from '@hono/zod-openapi';
+
 import { CommonSchemas } from '@/internal/shared/utils/validation';
 
 const CitizenIssueTypeSchema = z.enum(['missed_collection', 'illegal_dumping', 'other']);

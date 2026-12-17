@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+
 import { marketingTheme } from '@/config/marketing';
 
 export interface PageWrapperProps {

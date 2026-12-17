@@ -1,6 +1,8 @@
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { MiddlewareHandler } from 'hono';
+
 import { createOpenApiRouter, jsonBody, jsonData, jsonError, validationFailed } from '@/internal/shared/utils/openapi';
+
 import type { AuthEnv } from '../auth/types';
 import { CitizenIssueReportSchema, CreateCitizenIssueSchema } from '../issues/schemas';
 import { UpdateLocationSchema } from '../locations/schemas';

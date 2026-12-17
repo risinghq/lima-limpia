@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+
 import { parseMapView } from '@/features/public-map/params';
 import { PublicMap } from '@/features/public-map/public-map';
 import { getPublicRoutes } from '@/features/public-map/server';

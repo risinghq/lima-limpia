@@ -1,8 +1,10 @@
 'use client';
 
 import L from 'leaflet';
+
 import 'leaflet/dist/leaflet.css';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
+
 import type { Truck } from '@/lib/api-contract';
 
 interface LiveMapProps {
@@ -19,7 +21,9 @@ const ICON_ANCHOR = { x: 12, y: 41 };
 const POPUP_ANCHOR = { x: 1, y: -34 };
 const SHADOW_SIZE = { width: 41, height: 41 };
 
-export default function LiveMap({ trucks = [] }: LiveMapProps) {
+const NO_TRUCKS: Truck[] = [];
+
+export function LiveMap({ trucks = NO_TRUCKS }: LiveMapProps) {
   const icon = L.icon({
     iconUrl: '/marker-icon.png',
     iconRetinaUrl: '/marker-icon-2x.png',

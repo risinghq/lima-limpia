@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/useNamingConvention: names must match environment variables.
 import { z } from 'zod';
 
 const envSchema = z.object({

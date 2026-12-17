@@ -1,5 +1,6 @@
 import type { OrganizationScope, Scope, WriteScope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
+
 import type {
   CitizenIssueReport,
   CreateCitizenIssueRequest,

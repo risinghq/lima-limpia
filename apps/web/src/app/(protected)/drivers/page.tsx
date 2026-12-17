@@ -20,15 +20,15 @@ export default async function DriversPage() {
         <CardContent>
           <div className="space-y-4">
             {drivers.map((driver) => (
-              <div key={driver.id} className="bg-muted/30 flex items-center justify-between rounded-lg p-3">
+              <div key={driver.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-3">
                 <div className="flex-1">
                   <p className="font-medium">{driver.name}</p>
-                  <p className="text-muted-foreground text-xs">{driver.email}</p>
+                  <p className="text-xs text-muted-foreground">{driver.email}</p>
                 </div>
                 <DriverActions driver={driver} />
               </div>
             ))}
-            {drivers.length === 0 && <p className="text-muted-foreground text-center">No se encontraron choferes.</p>}
+            {drivers.length === 0 && <p className="text-center text-muted-foreground">No se encontraron choferes.</p>}
           </div>
         </CardContent>
       </Card>

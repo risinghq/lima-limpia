@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/noExcessiveClassesPerFile: a small, cohesive app-error hierarchy.
 import { type ContentfulStatusCode, HttpStatus } from './http-status';
 
 export class AppError extends Error {
@@ -8,7 +7,6 @@ export class AppError extends Error {
     super(message);
     this.statusCode = statusCode;
     Object.setPrototypeOf(this, new.target.prototype);
-    Error.captureStackTrace(this, this.constructor);
   }
 }
 

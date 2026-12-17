@@ -1,5 +1,6 @@
 import type { OrganizationScope, Scope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
+
 import type { CreateRouteRequest, Route, RouteWaypoint, RouteWithDetails } from './models';
 import { RouteQueries } from './queries';
 

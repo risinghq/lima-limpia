@@ -1,4 +1,5 @@
 import { cors } from 'hono/cors';
+
 import type { Config } from '@/internal/shared/config/config';
 
 export function createCorsMiddleware(config: Config) {

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { PGlite } from '@electric-sql/pglite';
 import { postgis } from '@electric-sql/pglite-postgis';
 
@@ -9,7 +10,7 @@ const MIGRATION_UNDER_TEST = '0011_postgis_boundaries_paths.sql';
 
 const migrationsBefore = readdirSync(MIGRATIONS_DIR)
   .filter((name) => name.endsWith('.sql') && name < MIGRATION_UNDER_TEST)
-  .sort();
+  .toSorted();
 
 let db: PGlite;
 
@@ -20,7 +21,7 @@ function apply(fileName: string): Promise<unknown> {
 beforeAll(async () => {
   db = await PGlite.create({ extensions: { postgis } });
   for (const fileName of migrationsBefore) {
-    // biome-ignore lint/performance/noAwaitInLoops: each migration builds on the schema the previous one left.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- each migration builds on the schema the previous one left.
     await apply(fileName);
   }
   await db.exec(`

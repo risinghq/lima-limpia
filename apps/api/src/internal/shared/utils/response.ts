@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+
 import { type ContentfulStatusCode, HttpStatus } from './http-status';
 
 export function success<T>(c: Context, data: T, statusCode: ContentfulStatusCode = HttpStatus.OK) {

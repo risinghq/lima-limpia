@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { PGlite } from '@electric-sql/pglite';
 
 const MIGRATIONS_DIR = join(import.meta.dir, '..', 'migrations');
@@ -28,7 +29,7 @@ async function createScratchDatabase(): Promise<PGlite> {
   for (const fileName of PRE_MIGRATIONS) {
     // Each migration's SQL depends on the schema state the previous one left, so these must apply
     // in order, not concurrently.
-    // biome-ignore lint/performance/noAwaitInLoops: applying migrations out of order would build the wrong schema.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- applying migrations out of order would build the wrong schema.
     await applyMigration(db, fileName);
   }
   return db;
@@ -52,13 +53,13 @@ async function insertDuplicateMemberPair(db: PGlite): Promise<DuplicateMemberPai
   const { rows: organizationRows } = await db.query<{ id: string }>(
     `INSERT INTO organization (id, name, slug) VALUES (gen_random_uuid(), 'Org', 'org-slug') RETURNING id`,
   );
-  // biome-ignore lint/style/noNonNullAssertion: the insert above always returns one row.
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- the insert above always returns one row.
   const organizationId = organizationRows[0]!.id;
 
   const { rows: userRows } = await db.query<{ id: string }>(
     `INSERT INTO "user" (id, name, email, "emailVerified", role) VALUES (gen_random_uuid(), 'Dup User', 'dup@test.com', true, 'supervisor') RETURNING id`,
   );
-  // biome-ignore lint/style/noNonNullAssertion: the insert above always returns one row.
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- the insert above always returns one row.
   const userId = userRows[0]!.id;
 
   // Better Auth reads a membership with no ORDER BY, so it gets the earliest-created row. The
@@ -67,7 +68,7 @@ async function insertDuplicateMemberPair(db: PGlite): Promise<DuplicateMemberPai
     `INSERT INTO member (id, "userId", "organizationId", role, "createdAt") VALUES (gen_random_uuid(), $1, $2, 'supervisor', now() - interval '1 day') RETURNING id`,
     [userId, organizationId],
   );
-  // biome-ignore lint/style/noNonNullAssertion: the insert above always returns one row.
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- the insert above always returns one row.
   const earliestId = earliestRows[0]!.id;
 
   await db.query(

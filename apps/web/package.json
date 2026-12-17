@@ -5,9 +5,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "biome lint .",
+    "lint": "oxlint .",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tests",
-    "format": "biome format --write .",
+    "format": "oxfmt .",
     "test": "bun test tests"
   },
   "dependencies": {

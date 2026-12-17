@@ -1,4 +1,5 @@
 import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
 import { organization, user } from './auth.ts';
 
 export const supportAuditActionEnum = pgEnum('support_audit_action_enum', [

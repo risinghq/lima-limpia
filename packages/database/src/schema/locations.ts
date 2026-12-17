@@ -1,4 +1,5 @@
 import { doublePrecision, foreignKey, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+
 import { routeAssignment } from './routes.ts';
 import { truck } from './trucks.ts';
 

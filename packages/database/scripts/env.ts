@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/noProcessEnv: this module is the centralized env access point.
 import process from 'node:process';
 
 export function mustEnv(name: string): string {

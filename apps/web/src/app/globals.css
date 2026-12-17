@@ -1,4 +1,3 @@
-/* biome-ignore-all lint/style/noExcessiveLinesPerFile: this is the app's single global stylesheet. */
 @import "tailwindcss";
 @import "tw-animate-css";
 

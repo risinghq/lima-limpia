@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { PGlite } from '@electric-sql/pglite';
 
 const MIGRATIONS_DIR = join(import.meta.dir, '..', 'migrations');
@@ -42,7 +43,7 @@ async function createScratchDatabase(): Promise<PGlite> {
   for (const fileName of PRE_MIGRATIONS) {
     // Each migration's SQL depends on the schema state the previous one left, so these must apply
     // in order, not concurrently.
-    // biome-ignore lint/performance/noAwaitInLoops: applying migrations out of order would build the wrong schema.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- applying migrations out of order would build the wrong schema.
     await applyMigration(db, fileName);
   }
   return db;
@@ -119,7 +120,7 @@ test('assigns every existing row to the only organization', async () => {
   await applyMigration(db, MIGRATION_UNDER_TEST);
 
   for (const table of TENANT_TABLES) {
-    // biome-ignore lint/performance/noAwaitInLoops: eleven tiny reads; the failing table name matters more than speed.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- eleven tiny reads; the failing table name matters more than speed.
     const { rows } = await db.query<{ organizationId: string | null }>(
       `SELECT organization_id AS "organizationId" FROM "${table}"`,
     );
@@ -141,7 +142,7 @@ test('makes organization_id required everywhere except on citizen reports', asyn
     [[...TENANT_TABLES]],
   );
 
-  expect(rows.map((row) => row.tableName).sort()).toEqual([...TENANT_TABLES].sort());
+  expect(rows.map((row) => row.tableName).toSorted()).toEqual([...TENANT_TABLES].toSorted());
   expect(rows.filter((row) => row.nullable).map((row) => row.tableName)).toEqual(['citizen_issue_report']);
 });
 

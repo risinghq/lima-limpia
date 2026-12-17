@@ -1,10 +1,11 @@
-// biome-ignore-all lint/style/useNamingConvention: names must match environment variables.
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+
 import { PGlite } from '@electric-sql/pglite';
 import { postgis } from '@electric-sql/pglite-postgis';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
+
 import { serve } from './serve.ts';
 
 const MIGRATIONS_DIR = join(import.meta.dir, '..', 'migrations');

@@ -15,17 +15,17 @@ export default async function TrucksPage() {
         <CardContent>
           <div className="space-y-4">
             {trucks.map((truck) => (
-              <div key={truck.id} className="bg-muted/30 flex items-center justify-between rounded-lg p-3">
+              <div key={truck.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-3">
                 <div>
                   <p className="font-medium">{truck.name}</p>
-                  <p className="text-muted-foreground text-xs">{truck.license_plate}</p>
+                  <p className="text-xs text-muted-foreground">{truck.license_plate}</p>
                 </div>
                 <Badge variant={truck.is_active ? 'default' : 'secondary'}>
                   {truck.is_active ? 'Activo' : 'Inactivo'}
                 </Badge>
               </div>
             ))}
-            {trucks.length === 0 && <p className="text-muted-foreground text-center">No se encontraron vehículos.</p>}
+            {trucks.length === 0 && <p className="text-center text-muted-foreground">No se encontraron vehículos.</p>}
           </div>
         </CardContent>
       </Card>

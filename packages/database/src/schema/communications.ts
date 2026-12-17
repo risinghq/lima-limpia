@@ -1,4 +1,5 @@
 import { foreignKey, index, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+
 import { member, organization, user } from './auth.ts';
 
 export const deviceTypeEnum = pgEnum('device_type', ['ios', 'android']);

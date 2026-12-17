@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+
 import { auth, db, ensureUser, getOrganizationId } from './seed.ts';
 
 let organizationId: string;
@@ -8,7 +9,7 @@ beforeEach(async () => {
   const { rows } = await db.query<{ id: string }>(
     `INSERT INTO organization (id, name, slug) VALUES (gen_random_uuid(), 'Seed Org', 'seed-org') RETURNING id`,
   );
-  // biome-ignore lint/style/noNonNullAssertion: the insert above always returns one row.
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- the insert above always returns one row.
   organizationId = rows[0]!.id;
 });
 

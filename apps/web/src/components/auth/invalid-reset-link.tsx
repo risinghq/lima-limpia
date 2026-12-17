@@ -1,4 +1,5 @@
 import Link from 'next/link';
+
 import { AuthContainer } from '@/components/auth/auth-container';
 import { AuthStatus } from '@/components/auth/auth-status';
 import { Button } from '@/components/ui/button';

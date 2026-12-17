@@ -1,6 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { logger } from 'hono/logger';
-
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 

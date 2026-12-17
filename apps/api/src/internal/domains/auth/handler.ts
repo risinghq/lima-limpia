@@ -1,5 +1,7 @@
 import { type Context, Hono, type MiddlewareHandler } from 'hono';
+
 import { notFound } from '@/internal/shared/utils/response';
+
 import type { AuthService } from './service';
 
 /** The plugin access controls cannot close the organization creator's grants. Every unlisted path therefore answers 404. */

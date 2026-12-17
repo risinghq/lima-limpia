@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+
 import { hasAnyRole, PROTECTED_ROLES, toRoleList } from '../src/features/auth/roles';
 
 describe('toRoleList', () => {

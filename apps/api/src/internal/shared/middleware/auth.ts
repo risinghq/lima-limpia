@@ -9,6 +9,7 @@ import {
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { matchedRoutes } from 'hono/route';
+
 import type { AuthService } from '@/internal/domains/auth/service';
 import type { AuthEnv, AuthSession, AuthUser, StaffEnv } from '@/internal/domains/auth/types';
 import type { SupportRepository } from '@/internal/domains/support/repository';
@@ -25,7 +26,8 @@ interface Caller {
 }
 
 type OrganizationRolesResolution =
-  { ok: true; organizationId: string; roles: AppRole[] } | { ok: false; message: string };
+  | { ok: true; organizationId: string; roles: AppRole[] }
+  | { ok: false; message: string };
 
 /**
  * The session behind the request, or null when there is none or it may no longer be used.
