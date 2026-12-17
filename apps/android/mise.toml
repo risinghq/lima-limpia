@@ -1,0 +1,7 @@
+[tools]
+java = "temurin-25.0.5.1+2.0.LTS"
+android-cli = "1.1.17123800"
+
+[tasks.check]
+description = "Run the Android unit tests and build the debug apps"
+run = "./gradlew --console=plain testDebugUnitTest assembleDebug"
