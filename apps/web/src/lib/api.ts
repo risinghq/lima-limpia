@@ -4,7 +4,9 @@ import type {
   IssueReportSummary,
   MemberRole,
   Route,
+  RouteRuns,
   RouteWithDetails,
+  Scorecard,
   Session,
   TruckWithDetails,
   UserWithRole,
@@ -23,7 +25,7 @@ const ERROR_MESSAGES: Record<number, string> = {
   422: 'El usuario ya ha sido registrado',
 };
 
-class ApiError extends Error {
+export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number, options?: ErrorOptions) {
     super(message, options);
@@ -123,6 +125,16 @@ function post<T>(endpoint: string, body?: unknown, apiOptions?: { ignoreSetCooki
   );
 }
 
+/** Lima calendar days, YYYY-MM-DD, both included. */
+export interface DayWindow {
+  from: string;
+  to: string;
+}
+
+function windowQuery({ from, to }: DayWindow): string {
+  return new URLSearchParams({ from, to }).toString();
+}
+
 const admin = {
   getDrivers: () => request<UserWithRole[]>('/api/admin/drivers', {}, { ignoreSetCookie: true, revalidate: 60 }),
   createDriver: (data: { name: string; email: string; password: string }) =>
@@ -145,6 +157,15 @@ const admin = {
   createRoute: (data: CreateRouteSchema) => post<Route>('/api/admin/routes', data, { ignoreSetCookie: true }),
   createIssue: (data: CreateIssueSchema) =>
     post<{ message: string }>('/api/admin/issues', data, { ignoreSetCookie: true }),
+
+  getScorecard: (window: DayWindow) =>
+    request<Scorecard>(`/api/admin/scorecard?${windowQuery(window)}`, {}, { ignoreSetCookie: true }),
+  getRouteRuns: (routeId: string, window: DayWindow) =>
+    request<RouteRuns>(
+      `/api/admin/scorecard/routes/${encodeURIComponent(routeId)}?${windowQuery(window)}`,
+      {},
+      { ignoreSetCookie: true },
+    ),
 };
 
 const auth = {

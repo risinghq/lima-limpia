@@ -20,10 +20,11 @@ export const CITY_ZOOM = 11;
 export const STREET_ZOOM = 15;
 
 // MapLibre paint cannot read CSS variables: these are the sRGB values of the
-// light-theme --primary, a lighter step of it, and --warning in globals.css.
+// light-theme --primary, a lighter step of it, --warning and --destructive in globals.css.
 export const PRIMARY = '#007277';
 export const PRIMARY_IDLE = '#6ba4a7';
 export const PICKUP = '#a06604';
+export const MISSED = '#c92f33';
 
 export const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
