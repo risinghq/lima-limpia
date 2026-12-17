@@ -45,7 +45,7 @@ export function AddDriverDialog() {
       trigger={
         <Button size="sm" className="cursor-pointer">
           <Plus className="me-2 size-4" />
-          Añadir conductor
+          Añadir chofer
         </Button>
       }
       contentClassName="sm:max-w-lg"

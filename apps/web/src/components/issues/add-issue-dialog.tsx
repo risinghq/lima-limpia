@@ -21,9 +21,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { createIssue } from '@/features/issues/actions';
+import { citizenIssueTypes, issueTypeLabels } from '@/features/issues/labels';
 import { type CreateIssueSchema, createIssueSchema } from '@/features/issues/schemas';
-
-const issueTypes = ['Contenedor lleno', 'Basura en la calle', 'Vehículo mal estacionado', 'Otro'];
 
 export function AddIssueDialog() {
   const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +30,7 @@ export function AddIssueDialog() {
 
   const form = useForm<z.infer<typeof createIssueSchema>>({
     resolver: zodResolver(createIssueSchema) as Resolver<z.infer<typeof createIssueSchema>>,
-    defaultValues: { type: '', description: '', lat: 0, lng: 0 },
+    defaultValues: { type: undefined, description: '', lat: 0, lng: 0 },
   });
 
   function onSubmit(data: CreateIssueSchema) {
@@ -72,9 +71,9 @@ export function AddIssueDialog() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {issueTypes.map((type) => (
+                      {citizenIssueTypes.map((type) => (
                         <SelectItem key={type} value={type}>
-                          {type}
+                          {issueTypeLabels[type]}
                         </SelectItem>
                       ))}
                     </SelectContent>

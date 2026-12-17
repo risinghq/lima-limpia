@@ -57,7 +57,7 @@ export function EditDriverDialog({ driver, open, onOpenChange }: EditDriverDialo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Editar Chofer</DialogTitle>
+          <DialogTitle>Editar chofer</DialogTitle>
           <DialogDescription>
             Actualiza los datos del chofer. Deja la contraseña en blanco para no cambiarla.
           </DialogDescription>

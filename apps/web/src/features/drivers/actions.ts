@@ -20,16 +20,16 @@ export async function getDrivers(): Promise<UserWithRole[]> {
 export async function createDriver(data: CreateDriverSchema): Promise<ActionResult> {
   const validatedFields = createDriverSchema.safeParse(data);
   if (!validatedFields.success) {
-    return { error: 'Invalid fields.' };
+    return { error: 'Revisa los campos del formulario.' };
   }
 
-  try {
-    await requireProtectedRole();
+  await requireProtectedRole();
 
+  try {
     const { name, email, password } = validatedFields.data;
     await api.admin.createDriver({ name, email, password });
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : 'Failed to create driver.' };
+    return { error: error instanceof Error ? error.message : 'No se pudo registrar al chofer.' };
   }
 
   revalidatePath('/drivers');
@@ -39,12 +39,12 @@ export async function createDriver(data: CreateDriverSchema): Promise<ActionResu
 export async function updateDriver(data: UpdateDriverSchema): Promise<ActionResult> {
   const validatedFields = updateDriverSchema.safeParse(data);
   if (!validatedFields.success) {
-    return { error: 'Invalid fields.' };
+    return { error: 'Revisa los campos del formulario.' };
   }
 
-  try {
-    await requireProtectedRole();
+  await requireProtectedRole();
 
+  try {
     const { id, name, email, password } = validatedFields.data;
     await api.admin.updateUser(id, {
       name,
@@ -52,7 +52,7 @@ export async function updateDriver(data: UpdateDriverSchema): Promise<ActionResu
       ...(password && { password }),
     });
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : 'Failed to update driver.' };
+    return { error: error instanceof Error ? error.message : 'No se pudo actualizar al chofer.' };
   }
 
   revalidatePath('/drivers');

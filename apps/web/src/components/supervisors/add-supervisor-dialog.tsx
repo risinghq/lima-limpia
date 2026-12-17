@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -45,11 +46,14 @@ export function AddSupervisorDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild={true}>
-        <Button>Añadir Supervisor</Button>
+        <Button size="sm" className="cursor-pointer">
+          <Plus className="me-2 size-4" />
+          Añadir supervisor
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Añadir Supervisor</DialogTitle>
+          <DialogTitle>Añadir supervisor</DialogTitle>
           <DialogDescription>Completa el formulario para añadir un nuevo supervisor.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -108,7 +112,7 @@ export function AddSupervisorDialog() {
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                Crear Supervisor
+                Guardar
               </Button>
             </DialogFooter>
           </form>

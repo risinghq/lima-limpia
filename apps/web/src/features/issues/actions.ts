@@ -14,14 +14,15 @@ interface ActionResult {
 export async function createIssue(data: CreateIssueSchema): Promise<ActionResult> {
   const validatedFields = createIssueSchema.safeParse(data);
   if (!validatedFields.success) {
-    return { error: 'Invalid fields.' };
+    return { error: 'Revisa los campos del formulario.' };
   }
 
+  await requireProtectedRole();
+
   try {
-    await requireProtectedRole();
     await api.admin.createIssue(validatedFields.data);
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : 'Failed to create issue.' };
+    return { error: error instanceof Error ? error.message : 'No se pudo registrar la incidencia.' };
   }
 
   revalidatePath('/dashboard');

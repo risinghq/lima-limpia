@@ -1,3 +1,6 @@
+import { ShieldCheck } from 'lucide-react';
+
+import { EmptyState } from '@/components/common/empty-state';
 import { AddSupervisorDialog } from '@/components/supervisors/add-supervisor-dialog';
 import { SupervisorActions } from '@/components/supervisors/supervisor-actions';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,7 +32,11 @@ export default async function SupervisorsPage() {
               </div>
             ))}
             {supervisors.length === 0 && (
-              <p className="text-center text-muted-foreground">No se encontraron supervisores.</p>
+              <EmptyState
+                icon={ShieldCheck}
+                title="Aún no hay supervisores"
+                description="Registra a los supervisores con «Añadir supervisor» para que gestionen la flota."
+              />
             )}
           </div>
         </CardContent>

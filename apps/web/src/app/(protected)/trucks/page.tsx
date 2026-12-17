@@ -1,3 +1,6 @@
+import { Truck } from 'lucide-react';
+
+import { EmptyState } from '@/components/common/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { getTrucks } from '@/features/trucks/actions';
@@ -25,7 +28,13 @@ export default async function TrucksPage() {
                 </Badge>
               </div>
             ))}
-            {trucks.length === 0 && <p className="text-center text-muted-foreground">No se encontraron vehículos.</p>}
+            {trucks.length === 0 && (
+              <EmptyState
+                icon={Truck}
+                title="Aún no hay vehículos"
+                description="Los camiones de la flota aparecerán aquí cuando se registren."
+              />
+            )}
           </div>
         </CardContent>
       </Card>
