@@ -14,6 +14,22 @@ reports to the municipality, the account, and the recycling quiz.
 `LimaKit` builds and tests on Linux too, so its logic is covered without a Mac.
 The app itself needs macOS and Xcode.
 
+## Photos and alerts
+
+A report can carry a photo from the library or the camera. The app shrinks it to
+1280 px on the long side and re-encodes it as a JPEG under 1 MB. The re-encode
+drops the EXIF block, so the upload carries no GPS position.
+
+"Perfil" holds the switch "Avísame cuando el camión esté a 10 min". Turning it
+on asks for notification permission, saves the resident's point to the account
+and registers the phone's FCM token. Signing out removes the token first. The
+switch shows only in a build that has a Firebase configuration: put the
+deployment's `GoogleService-Info.plist` in `LimaLimpia/` before
+`xcodegen generate`. The file is gitignored. The Firebase project needs the
+app's APNs key; [Push alerts](../../docs/self-hosting.md#push-alerts) covers the
+rest. `LimaLimpia.entitlements` asks for the development APNs environment; a
+release build signs with the production one.
+
 ## Commands
 
 Run from `apps/ios`. The `mise.toml` here pins Swift and XcodeGen.

@@ -27,10 +27,19 @@ final class AccountModel {
     run(signingUp: true) { try await self.api.signUp(name: name.trimmed, email: email.trimmed, password: password) }
   }
 
+  /// Runs before the server ends the session, while the token still authorizes requests.
+  var beforeSignOut: (@MainActor () async -> Void)?
+
+  /// The session ends on the server first: the request needs the token that `end` clears.
   func signOut() {
-    let api = api
-    Task { await api.signOut() }
-    end()
+    guard !busy else { return }
+    busy = true
+    Task {
+      defer { busy = false }
+      await beforeSignOut?()
+      await api.signOut()
+      end()
+    }
   }
 
   /// Drops the session without calling the server, for a token the server already refused.

@@ -14,3 +14,7 @@ filter:
     - signOut
     - reportCitizenIssue
     - listCitizenIssues
+    - uploadCitizenPhoto
+    - updateCitizenLocation
+    - registerCitizenPushToken
+    - removeCitizenPushToken

@@ -9,6 +9,9 @@ packages:
   MapLibre:
     url: https://github.com/maplibre/maplibre-gl-native-distribution
     exactVersion: 7.1.0
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 13.3.0
 targets:
   LimaLimpia:
     type: application
@@ -19,6 +22,8 @@ targets:
         product: LimaKit
       - package: MapLibre
         product: MapLibre
+      - package: Firebase
+        product: FirebaseMessaging
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: sh.rising.limalimpia.citizen
@@ -26,8 +31,11 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_ENTITLEMENTS: LimaLimpia/LimaLimpia.entitlements
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: LimaLimpia/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Lima Limpia
+        INFOPLIST_KEY_NSCameraUsageDescription: Usamos la cámara para tomar una foto del problema que reportas.
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription:
           Usamos tu ubicación para marcar tu punto de recojo y para ubicar tus
           reportes.

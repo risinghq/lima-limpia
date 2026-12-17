@@ -43,8 +43,19 @@ public enum Failure: Hashable, Sendable {
     switch self {
     case .status(401): "Tu sesión venció. Inicia sesión de nuevo."
     case .status(403): "Esta cuenta no puede enviar reportes. Usa una cuenta de vecino."
+    case .status(413): "La foto pesa demasiado. Elige otra."
     case .status(429): "Demasiados intentos. Espera un momento."
+    case .offline: "Sin conexión. Revisa tu internet e intenta de nuevo."
     default: fallback
+    }
+  }
+
+  /// The message for a failed switch of the truck alert.
+  public var alertMessage: String {
+    switch self {
+    case .status(401): "Tu sesión venció. Inicia sesión de nuevo."
+    case .offline: "Sin conexión. Revisa tu internet e intenta de nuevo."
+    default: "No pudimos cambiar el aviso. Intenta de nuevo."
     }
   }
 

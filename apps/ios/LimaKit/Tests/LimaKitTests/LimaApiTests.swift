@@ -10,6 +10,7 @@ private final class StubTransport: ClientTransport, @unchecked Sendable {
   let json: String
   let headers: HTTPFields
   var request: HTTPRequest?
+  var sent = Data()
 
   init(_ status: HTTPResponse.Status, _ json: String = "{}", headers: HTTPFields = [:]) {
     self.status = status
@@ -17,8 +18,14 @@ private final class StubTransport: ClientTransport, @unchecked Sendable {
     self.headers = headers
   }
 
+  /// The last request body, decoded as a JSON object.
+  var sentJSON: [String: Any] {
+    (try? JSONSerialization.jsonObject(with: sent)) as? [String: Any] ?? [:]
+  }
+
   func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
     self.request = request
+    sent = if let body { try await Data(collecting: body, upTo: 2_000_000) } else { Data() }
     var fields = headers
     fields[.contentType] = "application/json"
     return (HTTPResponse(status: status, headerFields: fields), HTTPBody(json))
@@ -119,4 +126,46 @@ private struct OfflineTransport: ClientTransport {
   #expect(taken?.authMessage(signingUp: true) == "Ya existe una cuenta con ese correo. Inicia sesión.")
   let wrong = await failure(.unauthorized, body: authError) { _ = try await $0.signIn(email: "rosa@correo.pe", password: "mal") }
   #expect(wrong?.authMessage(signingUp: false) == "Correo o contraseña incorrectos.")
+}
+
+@Test func aReportCarriesTheUploadedPhotoUrl() async throws {
+  let upload = StubTransport(.created, #"{"data":{"id":"p1","url":"https://fotos.test/p1.jpg"}}"#)
+  let jpeg = Data([0xFF, 0xD8, 0xFF, 0xD9])
+
+  let url = try await api(upload, token: "abc").uploadPhoto(jpeg)
+
+  #expect(url == "https://fotos.test/p1.jpg")
+  #expect(upload.request?.headerFields[.contentType] == "image/jpeg")
+  #expect(upload.sent == jpeg)
+
+  let report = StubTransport(.created, #"{"data":{"message":"ok"}}"#)
+  try await api(report, token: "abc").report(.other, description: nil, at: LatLng(-12.1, -77.03), photoUrl: url)
+  #expect(report.sentJSON["photo_url"] as? String == url)
+}
+
+@Test func aPhotoTooLargeSaysSo() async {
+  do {
+    _ = try await api(StubTransport(.contentTooLarge, #"{"error":"Too large"}"#), token: "abc").uploadPhoto(Data([0xFF]))
+    Issue.record("the upload succeeded on a 413")
+  } catch {
+    #expect(Failure(error).reportMessage(fallback: "") == "La foto pesa demasiado. Elige otra.")
+  }
+}
+
+@Test func alertsRegisterTheDeviceAndItsHome() async throws {
+  let ok = #"{"data":{"success":true}}"#
+  let register = StubTransport(.ok, ok)
+  try await api(register, token: "abc").registerPushToken("fcm-1")
+  #expect(register.sentJSON["token"] as? String == "fcm-1")
+  #expect(register.sentJSON["device_type"] as? String == "ios")
+
+  let home = StubTransport(.ok, ok)
+  try await api(home, token: "abc").updateHomeLocation(LatLng(-12.1, -77.03))
+  #expect(home.request?.method == .put)
+  #expect(home.sentJSON["lat"] as? Double == -12.1)
+
+  let remove = StubTransport(.ok, ok)
+  try await api(remove, token: "abc").removePushToken("fcm-1")
+  #expect(remove.request?.method == .delete)
+  #expect(remove.request?.path == "/api/citizen/push-token/fcm-1")
 }

@@ -7,6 +7,7 @@ struct ProfileScreen: View {
 
   @Environment(AccountModel.self) private var account
   @Environment(QuizModel.self) private var quiz
+  @Environment(ArrivalAlerts.self) private var alerts
 
   var body: some View {
     NavigationStack {
@@ -16,11 +17,25 @@ struct ProfileScreen: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
           if let session = account.session {
-            AccountCard(session: session, onSignOut: { account.signOut() })
-              .padding(.horizontal, 16)
-              .padding(.vertical, 8)
+            if alerts.available {
+              AlertCard()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+            AccountCard(
+              session: session,
+              signOutNote: alerts.available ? " Dejarás de recibir el aviso del camión." : "",
+              busy: account.busy,
+              onSignOut: { account.signOut() }
+            )
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
           } else {
-            AuthForm(reason: "Con una cuenta puedes enviar reportes a la municipalidad y seguir su estado.")
+            AuthForm(
+              reason: alerts.available
+                ? "Con una cuenta puedes enviar reportes a la municipalidad, seguir su estado y recibir un aviso cuando llegue el camión."
+                : "Con una cuenta puedes enviar reportes a la municipalidad y seguir su estado."
+            )
           }
         }
       }
@@ -72,8 +87,43 @@ private struct Stat: View {
   }
 }
 
+/// The switch for the push alert sent when the truck is about 10 minutes from the pickup point.
+private struct AlertCard: View {
+  @Environment(ArrivalAlerts.self) private var alerts
+  @Environment(CitizenModel.self) private var citizen
+
+  var body: some View {
+    let hasPickup = citizen.pickup != nil
+    VStack(alignment: .leading, spacing: 8) {
+      Toggle(
+        "Avísame cuando el camión esté a 10 min",
+        isOn: Binding(get: { alerts.enabled }, set: { alerts.setEnabled($0) })
+      )
+      .font(.headline)
+      .tint(Palette.primary)
+      .disabled(alerts.busy || (!hasPickup && !alerts.enabled))
+      Hint(
+        hasPickup
+          ? "Guardamos tu punto de recojo en tu cuenta para saber cuándo avisarte."
+          : "Primero elige tu punto de recojo en el mapa."
+      )
+      if alerts.denied {
+        Hint("Activa las notificaciones de Lima Limpia en los ajustes del teléfono.")
+      }
+      if let error = alerts.error {
+        Text(error)
+          .font(.subheadline)
+          .foregroundStyle(Palette.error)
+      }
+    }
+    .padding(.top, 8)
+  }
+}
+
 private struct AccountCard: View {
   let session: Session
+  let signOutNote: String
+  let busy: Bool
   let onSignOut: @MainActor () -> Void
 
   @State private var confirming = false
@@ -88,6 +138,7 @@ private struct AccountCard: View {
         .foregroundStyle(Palette.onSurfaceVariant)
       Button("Cerrar sesión") { confirming = true }
         .buttonStyle(OutlinedButtonStyle())
+        .disabled(busy)
         .padding(.top, 12)
     }
     .padding(.top, 8)
@@ -95,7 +146,7 @@ private struct AccountCard: View {
       Button("Cerrar sesión", role: .destructive, action: onSignOut)
       Button("Cancelar", role: .cancel) {}
     } message: {
-      Text("Tu punto de recojo y tu racha se quedan en este teléfono.")
+      Text("Tu punto de recojo y tu racha se quedan en este teléfono.\(signOutNote)")
     }
   }
 }
