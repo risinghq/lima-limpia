@@ -17,7 +17,53 @@ permissions:
   contents: read
 
 jobs:
+  # Each job runs only when its paths changed. macOS runners are scarce, so the
+  # ios job must not run for web or API work that leaves the contract alone.
+  changes:
+    runs-on: ubuntu-latest
+
+    outputs:
+      check: ${{ steps.paths.outputs.check }}
+      android: ${{ steps.paths.outputs.android }}
+      ios: ${{ steps.paths.outputs.ios }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # A pull request checks out its merge commit, whose first parent is
+          # the base. A push compares with the previous tip of master.
+          case "$EVENT" in
+            pull_request) base=HEAD^1 ;;
+            push) base=$BEFORE ;;
+            *) base= ;;
+          esac
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git diff --name-only "$base" HEAD > changed.txt
+          else
+            echo ALL > changed.txt
+          fi
+          cat changed.txt
+
+          # Both native apps generate their clients from the API contract.
+          shared='^(ALL|\.github/workflows/ci\.yml|mise\.toml|apps/api/openapi\.json)$'
+          match() { grep -Eq "$1" changed.txt && echo true || echo false; }
+          {
+            echo "check=$(grep -Evq '^apps/(android|ios)/' changed.txt && echo true || echo false)"
+            echo "android=$(match "$shared|^apps/android/")"
+            echo "ios=$(match "$shared|^apps/ios/")"
+          } | tee -a "$GITHUB_OUTPUT"
+
   check:
+    needs: changes
+    if: needs.changes.outputs.check == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -31,6 +77,8 @@ jobs:
       - run: mise run check
 
   android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
 
     defaults:
@@ -50,6 +98,8 @@ jobs:
       - run: mise run check
 
   ios:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-latest
 
     defaults:
