@@ -10,14 +10,24 @@ val generatedModels = layout.buildDirectory.dir("generated/openapi")
 
 // The schemas the apps read or send, including the ones they reference, by
 // the names the generator gives inline schemas before it camel-cases them.
-// It mistypes some others (a literal `true`, the citizen oneOf), so it does
-// not generate the whole contract.
+// It mistypes some others (a literal `true`, the oneOf of citizen issues and
+// of Arrival), so it does not generate the whole contract; Arrival.kt holds
+// the hand-written arrival.
 val apiModels = listOf(
   "_api_driver_location_post_request",
   "_api_driver_location_post_request_points_inner",
   "_api_driver_route_current_get_200_response",
+  "_api_public_positions_get_200_response",
+  "_api_public_routes__id__get_200_response",
+  "_api_public_routes_get_200_response",
   "AssignmentWithDetails",
   "Organization",
+  "PublicPosition",
+  "PublicRoute",
+  "PublicRoute_schedules_inner",
+  "PublicRouteDetail",
+  "PublicRouteDetail_allOf_path",
+  "PublicRouteDetail_allOf_stops",
   "RouteWaypoint",
   "setActiveOrganization_request",
   "signInEmail_request",

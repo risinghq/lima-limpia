@@ -9,6 +9,7 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -27,8 +28,14 @@ import kotlinx.serialization.json.jsonPrimitive
 import sh.rising.limalimpia.core.model.ApiDriverLocationPostRequest
 import sh.rising.limalimpia.core.model.ApiDriverLocationPostRequestPointsInner
 import sh.rising.limalimpia.core.model.ApiDriverRouteCurrentGet200Response
+import sh.rising.limalimpia.core.model.ApiPublicPositionsGet200Response
+import sh.rising.limalimpia.core.model.ApiPublicRoutesGet200Response
+import sh.rising.limalimpia.core.model.ApiPublicRoutesIdGet200Response
 import sh.rising.limalimpia.core.model.AssignmentWithDetails
 import sh.rising.limalimpia.core.model.Organization
+import sh.rising.limalimpia.core.model.PublicPosition
+import sh.rising.limalimpia.core.model.PublicRoute
+import sh.rising.limalimpia.core.model.PublicRouteDetail
 import sh.rising.limalimpia.core.model.SetActiveOrganizationRequest
 import sh.rising.limalimpia.core.model.SignInEmailRequest
 
@@ -120,6 +127,30 @@ class LimaApi(
       },
     )
   }
+
+  /** Every active route with its weekly schedule. Needs no session. */
+  suspend fun publicRoutes(): List<PublicRoute> =
+    ensureSuccess(client.get("api/public/routes")).body<ApiPublicRoutesGet200Response>().`data`
+
+  /** One route with its path and stops, or null when it is unknown or inactive. */
+  suspend fun publicRoute(id: String): PublicRouteDetail? {
+    val response = client.get("api/public/routes/$id")
+    if (response.status == HttpStatusCode.NotFound) return null
+    return ensureSuccess(response).body<ApiPublicRoutesIdGet200Response>().`data`
+  }
+
+  /** The last position of every truck on an active route. */
+  suspend fun positions(): List<PublicPosition> =
+    ensureSuccess(client.get("api/public/positions")).body<ApiPublicPositionsGet200Response>().`data`
+
+  /** When a truck reaches the point, for each route passing it, nearest first. */
+  suspend fun arrivals(lat: Double, lng: Double): List<Arrival> =
+    ensureSuccess(
+      client.get("api/public/arrivals") {
+        parameter("lat", lat)
+        parameter("lng", lng)
+      },
+    ).body<ArrivalsResponse>().data
 
   private suspend fun HttpRequestBuilder.authorize() {
     session.current()?.token?.let { bearerAuth(it) }
