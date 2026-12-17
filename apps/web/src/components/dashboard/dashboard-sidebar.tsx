@@ -1,7 +1,18 @@
 'use client';
 
 import type { AuthUser } from '@lima-garbage/api-types';
-import { Bell, LayoutDashboard, Leaf, LogOut, type LucideIcon, MapPin, Settings, Truck, Users } from 'lucide-react';
+import {
+  Bell,
+  ClipboardCheck,
+  LayoutDashboard,
+  Leaf,
+  LogOut,
+  type LucideIcon,
+  MapPin,
+  Settings,
+  Truck,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -27,6 +38,7 @@ const navigation: NavItem[] = [
   { name: 'Conductores', href: '/drivers', icon: Users },
   { name: 'Rutas', href: '/routes', icon: MapPin },
   { name: 'Vehículos', href: '/trucks', icon: Truck },
+  { name: 'Cumplimiento', href: '/scorecard', icon: ClipboardCheck },
 ];
 
 const adminNavigation: NavItem[] = [
@@ -95,7 +107,7 @@ export function DashboardSidebar({ user, memberRoles }: DashboardSidebarProps) {
             href={item.href}
             className={cn(
               'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              pathname === item.href
+              pathname === item.href || pathname.startsWith(`${item.href}/`)
                 ? 'bg-primary/10 text-primary'
                 : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
             )}

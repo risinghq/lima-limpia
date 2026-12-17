@@ -15,6 +15,7 @@ import {
   PRIMARY,
   PRIMARY_IDLE,
   setData,
+  showSpanishLabels,
   STREET_ZOOM,
 } from '@/lib/maplibre';
 
@@ -134,6 +135,7 @@ export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: Ma
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('style.load', () => {
+      showSpanishLabels(map);
       addLayers(map);
       const current = latest.current;
       setData(map, 'trucks', truckFeatures(current.positions, current.route?.id ?? null));
