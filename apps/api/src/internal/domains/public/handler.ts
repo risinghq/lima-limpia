@@ -1,0 +1,75 @@
+import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
+import { createOpenApiRouter, jsonData, jsonError, validationFailed } from '@/internal/shared/utils/openapi';
+import {
+  ArrivalSchema,
+  ArrivalsQuerySchema,
+  PublicPositionSchema,
+  PublicRouteDetailSchema,
+  PublicRouteSchema,
+} from './schemas';
+import type { PublicService } from './service';
+
+// Positions move every few seconds; a short shared cache lets a CDN absorb many viewers of one map.
+const POSITIONS_CACHE = 'public, max-age=5, s-maxage=5';
+
+const routes = createRoute({
+  method: 'get',
+  path: '/routes',
+  tags: ['public'],
+  summary: "Every municipality's active routes with their weekly schedule",
+  security: [],
+  responses: { 200: jsonData(z.array(PublicRouteSchema), 'The routes') },
+});
+
+const route = createRoute({
+  method: 'get',
+  path: '/routes/{id}',
+  tags: ['public'],
+  summary: 'One active route with its path and stops',
+  security: [],
+  request: { params: z.object({ id: z.string() }) },
+  responses: {
+    200: jsonData(PublicRouteDetailSchema, 'The route'),
+    404: jsonError('No active route has this id'),
+  },
+});
+
+const positions = createRoute({
+  method: 'get',
+  path: '/positions',
+  tags: ['public'],
+  summary: 'Trucks on an active route with a fix from the last ten minutes',
+  security: [],
+  responses: { 200: jsonData(z.array(PublicPositionSchema), 'The positions') },
+});
+
+const arrivals = createRoute({
+  method: 'get',
+  path: '/arrivals',
+  tags: ['public'],
+  summary: 'When a truck reaches a point, for each active route passing within 200 m',
+  security: [],
+  request: { query: ArrivalsQuerySchema },
+  responses: {
+    200: jsonData(z.array(ArrivalSchema), 'The routes passing the point, nearest first'),
+    400: validationFailed,
+  },
+});
+
+export function createPublicHandler(publicService: PublicService): OpenAPIHono {
+  const router = createOpenApiRouter();
+
+  router.openapi(routes, async (c) => c.json({ data: await publicService.getRoutes() }, 200));
+
+  router.openapi(route, async (c) => c.json({ data: await publicService.getRoute(c.req.valid('param').id) }, 200));
+
+  router.openapi(positions, async (c) => {
+    const data = (await publicService.getPositions()).map((p) => ({ ...p, recorded_at: p.recorded_at.toISOString() }));
+    c.header('Cache-Control', POSITIONS_CACHE);
+    return c.json({ data }, 200);
+  });
+
+  router.openapi(arrivals, async (c) => c.json({ data: await publicService.getArrivals(c.req.valid('query')) }, 200));
+
+  return router;
+}

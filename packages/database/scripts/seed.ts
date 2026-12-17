@@ -55,6 +55,10 @@ const seedData = {
     { lat: -12.056_944, lng: -77.035_278, streetName: 'Av. Abancay', order: 4, offset: 90 },
     { lat: -12.068_611, lng: -77.036_111, streetName: 'Cercado de Lima', order: 5, offset: 120 },
   ],
+  // Monday to Saturday, 0 being Sunday.
+  scheduleDays: [1, 2, 3, 4, 5, 6],
+  // Stands in for the district until setup:boundary loads the real one.
+  boundaryBufferMeters: 1500,
 };
 
 /**
@@ -109,8 +113,9 @@ async function ensureRoute(dbClient: PoolClient, organizationId: string, supervi
   }
 
   const routeId = createId();
+  const pathPoints = [{ lat: route.startLat, lng: route.startLng }, ...waypoints.toSorted((a, b) => a.order - b.order)];
   await dbClient.query(
-    'INSERT INTO route (id,organization_id,name,description,start_lat,start_lng,estimated_duration_minutes,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+    'INSERT INTO route (id,organization_id,name,description,start_lat,start_lng,estimated_duration_minutes,created_by,path) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,ST_GeomFromEWKT($9))',
     [
       routeId,
       organizationId,
@@ -120,7 +125,14 @@ async function ensureRoute(dbClient: PoolClient, organizationId: string, supervi
       route.startLng,
       route.estimatedDurationMinutes,
       supervisorId,
+      `SRID=4326;LINESTRING(${pathPoints.map((p) => `${p.lng} ${p.lat}`).join(',')})`,
     ],
+  );
+
+  await dbClient.query(
+    `INSERT INTO route_schedule (route_id,organization_id,day_of_week,start_time)
+     SELECT $1,$2,day,$3::time FROM UNNEST($4::int[]) AS day`,
+    [routeId, organizationId, `${DEFAULT_START_HOUR}:00`, seedData.scheduleDays],
   );
 
   await dbClient.query(
@@ -139,6 +151,16 @@ async function ensureRoute(dbClient: PoolClient, organizationId: string, supervi
   );
 
   return routeId;
+}
+
+/** A loaded district wins: the seed only fills one in when the municipality has none. */
+async function ensureBoundary(dbClient: PoolClient, organizationId: string, routeId: string) {
+  await dbClient.query(
+    `INSERT INTO municipality_boundary (organization_id, area, source)
+     SELECT $1, ST_Multi(ST_Buffer(path::geography, $3)::geometry), 'seed' FROM route WHERE id = $2
+     ON CONFLICT (organization_id) DO NOTHING`,
+    [organizationId, routeId, seedData.boundaryBufferMeters],
+  );
 }
 
 async function ensureAssignment({
@@ -198,6 +220,10 @@ async function seedDatabase(
   s.start('Creando ruta y waypoints...');
   const routeId = await ensureRoute(client, organizationId, supervisor.id);
   s.stop('Ruta lista.');
+
+  s.start('Creando el distrito...');
+  await ensureBoundary(client, organizationId, routeId);
+  s.stop('Distrito listo.');
 
   s.start('Creando asignaciones...');
   await ensureAssignment({

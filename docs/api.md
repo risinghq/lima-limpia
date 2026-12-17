@@ -200,10 +200,38 @@ organization.
 A report takes `type`, `lat`, and `lng`, plus an optional `description` and
 `photo_url`. The types are `missed_collection`, `illegal_dumping`, and `other`.
 
-A report goes to the municipality whose active route starts or passes within 5
-km of its coordinates, the nearest one when several are in reach. With none in
-reach it stays unassigned: no staff member sees it, and only its author lists
-it.
+A report goes to the municipality whose district contains its coordinates; see
+[Load the district](setup.md#load-the-district). Outside every district it stays
+unassigned: no staff member sees it, and only its author lists it.
+
+## Public
+
+The `/api/public` routes need no session. They read every municipality, for the
+public map.
+
+| Method | Path                      | Description                                                                  |
+| ------ | ------------------------- | ---------------------------------------------------------------------------- |
+| `GET`  | `/api/public/routes`      | List active routes with their municipality and weekly schedule.              |
+| `GET`  | `/api/public/routes/{id}` | One active route with the points of its path and its stops in order.         |
+| `GET`  | `/api/public/positions`   | Trucks with a fix in the last 10 minutes, and their progress along the path. |
+| `GET`  | `/api/public/arrivals`    | Arrivals at `lat` and `lng` for each route that passes within 200 m.         |
+
+A path runs from the route's start through its waypoints in `sequence_order`.
+`positions` is cached for 5 seconds.
+
+An arrival has one of four statuses:
+
+- `approaching`: a live truck has not reached the point. `eta_minutes` assumes
+  the truck keeps the planned pace: the route's estimated duration spread evenly
+  along its path.
+- `passed`: every live truck on the route has gone past the point.
+- `scheduled`: no truck is out. `next_pass_at` is the next scheduled start, in
+  the coming week, plus the planned time to reach the point.
+- `unscheduled`: no truck is out and the route has no schedule.
+
+Schedule times are Lima local time. An admin sets them with `schedules` when
+creating a route: up to seven `{ day_of_week, start_time }` entries, one per
+day, with `0` for Sunday and `start_time` as `HH:MM`.
 
 ## Support
 

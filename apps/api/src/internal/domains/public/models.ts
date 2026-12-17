@@ -1,0 +1,61 @@
+export interface Schedule {
+  day_of_week: number;
+  start_time: string;
+}
+
+export interface PublicRoute {
+  id: string;
+  name: string;
+  estimated_duration_minutes: number;
+  municipality_id: string;
+  municipality_name: string;
+  schedules: Schedule[];
+}
+
+export interface PublicRouteDetail extends PublicRoute {
+  path: { lat: number; lng: number }[];
+  stops: { sequence_order: number; lat: number; lng: number; street_name: string | null }[];
+}
+
+export interface PublicPosition {
+  route_id: string;
+  truck_id: string;
+  truck_name: string;
+  lat: number;
+  lng: number;
+  heading: number | null;
+  speed: number | null;
+  recorded_at: Date;
+  progress: number;
+}
+
+export interface RoutePassingPoint {
+  route_id: string;
+  route_name: string;
+  municipality_name: string;
+  estimated_duration_minutes: number;
+  distance_m: number;
+  point_fraction: number;
+  schedules: Schedule[];
+  truck_id: string | null;
+  truck_name: string | null;
+  truck_fraction: number | null;
+}
+
+/**
+ * `approaching`: a live truck is on its way and `eta_minutes` counts from now.
+ * `passed`: every live truck on the route has already gone by today.
+ * `scheduled`: no truck is out; `next_pass_at` is the next planned pass.
+ * `unscheduled`: no truck is out and the route has no schedule.
+ */
+export type Arrival = {
+  route_id: string;
+  route_name: string;
+  municipality_name: string;
+  distance_m: number;
+} & (
+  | { status: 'approaching'; truck_id: string; truck_name: string; eta_minutes: number }
+  | { status: 'passed' }
+  | { status: 'scheduled'; next_pass_at: string }
+  | { status: 'unscheduled' }
+);

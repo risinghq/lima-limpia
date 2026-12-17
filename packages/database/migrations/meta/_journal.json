@@ -78,6 +78,13 @@
       "when": 1797489838749,
       "tag": "0010_location_recorded_at",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797494379688,
+      "tag": "0011_postgis_boundaries_paths",
+      "breakpoints": true
     }
   ]
 }

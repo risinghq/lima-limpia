@@ -13,6 +13,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { member, organization, user } from './auth.ts';
+import { geometry } from './geometry.ts';
 import { truck } from './trucks.ts';
 
 export const routeStatusEnum = pgEnum('route_status', ['active', 'inactive', 'draft']);
@@ -27,6 +28,8 @@ export const route = pgTable(
     startLat: doublePrecision('start_lat').notNull(),
     startLng: doublePrecision('start_lng').notNull(),
     estimatedDurationMinutes: integer('estimated_duration_minutes').notNull(),
+    // The line the truck drives. It starts as the start point joined to the waypoints in order.
+    path: geometry('path', 'LineString').notNull(),
     status: routeStatusEnum('status').default('active').notNull(),
     organizationId: text('organization_id')
       .notNull()
@@ -76,6 +79,7 @@ export const routeSchedule = pgTable(
   {
     routeId: text('route_id').notNull(),
     organizationId: text('organization_id').notNull(),
+    // 0 is Sunday, as EXTRACT(DOW) counts. The start time is Lima local time.
     dayOfWeek: integer('day_of_week').notNull(),
     startTime: time('start_time').notNull(),
   },

@@ -40,8 +40,12 @@ and exits at startup when a required value is missing.
 ## Create the database
 
 ```sh
-bun --filter @lima-garbage/database db:push
+bun --filter @lima-garbage/database db:migrate
 ```
+
+The database needs the PostGIS extension available: a migration runs
+`CREATE EXTENSION postgis`. Supabase provides it, and a local container needs an
+image that bundles it, such as `postgis/postgis`.
 
 ## Create a municipality
 
@@ -54,6 +58,20 @@ bun --filter @lima-garbage/database setup:municipality
 
 It asks for the municipality's name and slug, and the owner's name, email, and
 password. The owner can sign in to the dashboard at once.
+
+## Load the district
+
+A citizen report goes to the municipality whose district contains it, so each
+municipality needs its district boundary. Load it from a GeoJSON file of
+polygons, such as the district limits published by INEI:
+
+```sh
+bun --filter @lima-garbage/database setup:boundary miraflores ./miraflores.geojson
+```
+
+The first argument is the municipality's slug. Loading again replaces the
+district, and the file name is recorded as its source. Without a district, the
+municipality receives no citizen reports.
 
 ## Create a support account
 
@@ -69,8 +87,9 @@ The second command demotes the account to `citizen` and deletes its sessions.
 
 ## Add sample data
 
-`db:seed` adds trucks, a route, an assignment, and users to the oldest
-municipality. Run it only against a development database.
+`db:seed` adds trucks, a route with its weekly schedule, an assignment, and
+users to the oldest municipality. When that municipality has no district, it
+draws one 1.5 km around the route. Run it only against a development database.
 
 ```sh
 bun --filter @lima-garbage/database db:seed

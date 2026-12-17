@@ -9,6 +9,7 @@ import { route, routeAssignment, routeSchedule, routeWaypoint } from './routes.t
 import { truck } from './trucks.ts';
 
 export * from './auth.ts';
+export * from './boundaries.ts';
 export * from './citizens.ts';
 export * from './communications.ts';
 export * from './issues.ts';

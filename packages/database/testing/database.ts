@@ -2,6 +2,7 @@
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
+import { postgis } from '@electric-sql/pglite-postgis';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { serve } from './serve.ts';
@@ -21,7 +22,7 @@ export interface TestDatabase {
  * `packages/database/migrations` applied. Nothing outlives `stop()`.
  */
 export async function startTestDatabase(): Promise<TestDatabase> {
-  const db = await PGlite.create();
+  const db = await PGlite.create({ extensions: { postgis } });
   await migrate(drizzle(db), { migrationsFolder: MIGRATIONS_DIR });
 
   const server = await serve(db, HOST);

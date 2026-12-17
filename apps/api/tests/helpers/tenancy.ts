@@ -6,6 +6,8 @@ import { locationBatch } from './location';
 
 const PASSWORD = 'tenancy-password-123';
 const ONE_HOUR_MS = 3_600_000;
+// About 3 km each way: the fixture's districts stay apart, since their centers are 0.08 degrees apart.
+export const DISTRICT_HALF_SIDE = 0.03;
 
 export interface Person {
   id: string;
@@ -95,7 +97,17 @@ export class Tenancy {
     return { ...person, headers: { Cookie: cookie } };
   }
 
-  /** Two municipalities with the same shape, far enough apart that no citizen report can be near both. */
+  /** A direct write, like membership: districts come from the boundary loader script, not an API route. */
+  async setBoundary(organizationId: string, center: { lat: number; lng: number }, halfSide: number): Promise<void> {
+    const { lat, lng } = center;
+    await this.db.query(
+      `INSERT INTO municipality_boundary (organization_id, area, source)
+       VALUES ($1, ST_Multi(ST_MakeEnvelope($2, $3, $4, $5, 4326)), 'test')`,
+      [organizationId, lng - halfSide, lat - halfSide, lng + halfSide, lat + halfSide],
+    );
+  }
+
+  /** Two municipalities with the same shape and separate districts, each a square around its center. */
   async createFixture(): Promise<Fixture> {
     const a = await this.createMunicipality('a', { lat: -12.04, lng: -77.04 });
     const b = await this.createMunicipality('b', { lat: -12.12, lng: -77.03 });
@@ -105,6 +117,7 @@ export class Tenancy {
 
   private async createMunicipality(key: string, center: { lat: number; lng: number }): Promise<Municipality> {
     const organizationId = await this.createOrganization(`Municipality ${key}`, `municipality-${key}`);
+    await this.setBoundary(organizationId, center, DISTRICT_HALF_SIDE);
     const owner = await this.createStaff(organizationId, 'owner', `owner-${key}@tenancy.test`);
     const supervisor = await this.createStaff(organizationId, 'supervisor', `supervisor-${key}@tenancy.test`);
     const driver = await this.createStaff(organizationId, 'driver', `driver-${key}@tenancy.test`);

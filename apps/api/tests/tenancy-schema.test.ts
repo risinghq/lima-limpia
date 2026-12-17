@@ -33,9 +33,9 @@ beforeAll(async () => {
     INSERT INTO truck (id, name, license_plate, organization_id) VALUES
       ('truck-a', 'A', 'SCHEMA-A', 'org-a'),
       ('truck-b', 'B', 'SCHEMA-B', 'org-b');
-    INSERT INTO route (id, name, start_lat, start_lng, estimated_duration_minutes, created_by, organization_id) VALUES
-      ('route-a', 'A', 0, 0, 60, 'user-a', 'org-a'),
-      ('route-b', 'B', 0, 0, 60, 'user-b', 'org-b');
+    INSERT INTO route (id, name, start_lat, start_lng, estimated_duration_minutes, created_by, organization_id, path) VALUES
+      ('route-a', 'A', 0, 0, 60, 'user-a', 'org-a', 'SRID=4326;LINESTRING(0 0,0.01 0.01)'),
+      ('route-b', 'B', 0, 0, 60, 'user-b', 'org-b', 'SRID=4326;LINESTRING(0 0,0.01 0.01)');
     INSERT INTO route_assignment
       (id, route_id, truck_id, driver_id, assigned_date, scheduled_start_time, scheduled_end_time, assigned_by, organization_id)
     VALUES
