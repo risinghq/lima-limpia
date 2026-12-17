@@ -41,6 +41,20 @@ export function followColorScheme(map: maplibregl.Map): () => void {
   return () => query.removeEventListener('change', swap);
 }
 
+// The base styles label places in English where OpenStreetMap has an English name. Streets and
+// districts read in Spanish here; layers that print a road number keep their own field.
+const SPANISH_LABEL: maplibregl.ExpressionSpecification = ['coalesce', ['get', 'name:es'], ['get', 'name']];
+
+export function showSpanishLabels(map: maplibregl.Map): void {
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== 'symbol') continue;
+    const field = map.getLayoutProperty(layer.id, 'text-field');
+    if (field !== undefined && JSON.stringify(field).includes('name_en')) {
+      map.setLayoutProperty(layer.id, 'text-field', SPANISH_LABEL);
+    }
+  }
+}
+
 export function setData(map: maplibregl.Map, source: string, data: FeatureCollection): void {
   (map.getSource(source) as maplibregl.GeoJSONSource | undefined)?.setData(data);
 }

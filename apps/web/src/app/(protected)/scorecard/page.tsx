@@ -87,7 +87,7 @@ function RouteTable({ routes, span }: { routes: RouteScore[]; span: Span }) {
       <CardHeader>
         <CardTitle>Rutas</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Primero las que menos recorridos atendieron. Un recorrido atendido cubrió al menos el 90&nbsp;% de la ruta.
+          Primero las que menos recorridos atendieron. Un recorrido atendido cubrió al menos el 90% de la ruta.
         </p>
       </CardHeader>
       <CardContent>

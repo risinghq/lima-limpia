@@ -15,6 +15,7 @@ import {
   PICKUP,
   PRIMARY,
   setData,
+  showSpanishLabels,
   STREET_ZOOM,
 } from '@/lib/maplibre';
 
@@ -130,6 +131,7 @@ export function ScorecardMap({ path = NO_PATH, missed = NO_SECTIONS, hotspots = 
     const { path: route, hotspots: spots } = latest.current;
     fit(map, route.length > 0 ? route : spots);
     map.on('style.load', () => {
+      showSpanishLabels(map);
       addLayers(map);
       setData(map, 'path', lines([latest.current.path]));
       setData(map, 'missed', lines(latest.current.missed));

@@ -12,6 +12,7 @@ import {
   maplibregl,
   PRIMARY,
   setData,
+  showSpanishLabels,
   STREET_ZOOM,
 } from '@/lib/maplibre';
 
@@ -104,6 +105,7 @@ export function LiveMap({ trucks }: LiveMapProps) {
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     fitTrucks(map, located(latest.current));
     map.on('style.load', () => {
+      showSpanishLabels(map);
       addLayers(map);
       setData(map, 'trucks', truckFeatures(located(latest.current)));
     });
