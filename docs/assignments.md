@@ -41,11 +41,11 @@ assignment.
 
 Consumers treat a truck location as live only while its assignment is `active`.
 
-- `GET /api/citizen/truck/status` returns the nearest truck within 1 km whose
-  assignment is `active` and whose location was updated in the last ten minutes.
-- The citizen app polls trucks and status every five minutes, and only while the
-  app is in the foreground (`POLLING` in
-  [`constants.ts`](../apps/citizen/src/constants.ts)).
+- `GET /api/public/positions` lists a truck only while its assignment is
+  `active` and its location was updated in the last ten minutes.
+- The citizen Android app polls positions every ten seconds, and only while the
+  app is in the foreground (`POLL_MS` in
+  [`CitizenViewModel.kt`](../apps/android/citizen/src/main/kotlin/sh/rising/limalimpia/citizen/ui/CitizenViewModel.kt)).
 - The web API client asks for live responses by default. It opts into a
   60-second cache only for the driver, supervisor, and route lists
   ([`api.ts`](../apps/web/src/lib/api.ts)).

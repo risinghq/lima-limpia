@@ -3,20 +3,14 @@ import { HTTP_STATUS } from './config';
 import { TestClient } from './helpers/client';
 import { Database } from './helpers/database';
 import { DISTRICT_HALF_SIDE, type Fixture, Tenancy } from './helpers/tenancy';
-import type { SuccessResponse } from './types';
 
-interface CitizenTruck {
-  id: string;
-  lat: number | null;
-  lng: number | null;
-}
 interface IssueRow {
   description?: string;
 }
 
 /**
- * Citizens belong to no municipality: they see every municipality's trucks, and a report they
- * file reaches the municipality whose district contains it.
+ * Citizens belong to no municipality: a report they file reaches the municipality whose
+ * district contains it.
  */
 const client = new TestClient();
 const db = new Database();
@@ -35,34 +29,7 @@ afterAll(async () => {
   await db.close();
 });
 
-describe('citizen trucks', () => {
-  test('sees the active trucks and live locations of every municipality', async () => {
-    const trucks = await tenancy.list<CitizenTruck>('/citizen/trucks', fx.citizen);
-
-    const byId = new Map(trucks.map((truck) => [truck.id, truck]));
-    expect(byId.get(fx.a.truckId)?.lat).not.toBeNull();
-    expect(byId.get(fx.b.truckId)?.lat).not.toBeNull();
-  });
-
-  test('does not receive driver names', async () => {
-    const trucks = await tenancy.list<CitizenTruck>('/citizen/trucks', fx.citizen);
-
-    for (const truck of trucks) {
-      expect(truck).not.toHaveProperty('driver_name');
-    }
-  });
-
-  test('finds a nearby truck of a municipality that has no staff relation to them', async () => {
-    await client.put('/citizen/profile/location', fx.b.center, fx.citizen.headers);
-
-    const response = await client.get<SuccessResponse<{ status: string; truckId?: string }>>(
-      '/citizen/truck/status',
-      fx.citizen.headers,
-    );
-
-    expect(response.data.data).toMatchObject({ status: 'NEARBY', truckId: fx.b.truckId });
-  });
-
+describe('citizen access', () => {
   test('is not staff of any municipality', async () => {
     const statuses = await Promise.all(
       ['/admin/trucks', '/admin/routes', '/admin/issues'].map(async (path) => {

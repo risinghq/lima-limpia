@@ -29,18 +29,6 @@ describe('Citizen API', () => {
     });
   });
 
-  describe('Trucks', () => {
-    test('should prompt for location when status is checked but not set', async () => {
-      const response = await baseTest.ctx.client.get<SuccessResponse<{ status: string }>>(
-        '/citizen/truck/status',
-        baseTest.ctx.auth.getHeaders('citizen'),
-      );
-
-      expect(response.status).toBe(HTTP_STATUS.OK);
-      expect(response.data.data.status).toBe('LOCATION_NOT_SET');
-    });
-  });
-
   describe('Issues', () => {
     test.each(['missed_collection', 'other'])('should report an issue of type %s', async (type) => {
       const issueData = createTestIssue(type);
@@ -77,7 +65,7 @@ describe('Citizen API', () => {
     test('should forbid staff users', async () => {
       await baseTest.ctx.auth.loginAs('admin');
 
-      const response = await baseTest.ctx.client.get('/citizen/truck/status', baseTest.ctx.auth.getHeaders('admin'));
+      const response = await baseTest.ctx.client.get('/citizen/issues', baseTest.ctx.auth.getHeaders('admin'));
 
       expect(response.status).toBe(HTTP_STATUS.FORBIDDEN);
     });

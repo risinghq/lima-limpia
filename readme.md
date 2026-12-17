@@ -38,7 +38,7 @@ bun --filter @lima-garbage/api dev
 
 `setup:municipality` creates a municipality and its first owner. `db:seed` adds
 sample trucks, a route, and users to the oldest municipality.
-[Setup](docs/setup.md) covers the web dashboard, the citizen app, and the
+[Setup](docs/setup.md) covers the web dashboard, the Android apps, and the
 support account.
 
 ## Try it
@@ -53,39 +53,35 @@ curl http://localhost:4000/api/health
 { "status": "ok", "timestamp": "2026-10-06T17:21:29.825Z" }
 ```
 
-Sign in as the seeded citizen. The session cookie goes in a jar and comes back
-on the next request:
+List the routes of every municipality. The public routes need no sign-in:
 
 ```sh
-curl -c jar -H 'content-type: application/json' \
-  -d '{"email":"citizen@example.com","password":"password123"}' \
-  http://localhost:4000/api/auth/sign-in/email
-
-curl -b jar http://localhost:4000/api/citizen/trucks
+curl http://localhost:4000/api/public/routes
 ```
 
-The response has one entry per active truck. The first entry is:
+The seeded route runs Monday to Saturday at 08:00, Lima time. Its first two
+schedules are:
 
 ```json
 {
   "data": [
     {
-      "id": "gxiqqhdhbkstsnyafjtty7fw",
-      "name": "Recolector Miraflores",
-      "license_plate": "MIR-001",
-      "is_active": true,
-      "created_at": "2026-10-06T17:21:13.108Z",
-      "lat": null,
-      "lng": null,
-      "location_updated_at": null,
-      "assignment_status": "scheduled"
+      "id": "l5vfb0i14g34k2x5t6qlktwz",
+      "name": "Ruta Centro Lima",
+      "estimated_duration_minutes": 180,
+      "municipality_id": "org1",
+      "municipality_name": "Miraflores",
+      "schedules": [
+        { "day_of_week": 1, "start_time": "08:00" },
+        { "day_of_week": 2, "start_time": "08:00" }
+      ]
     }
   ]
 }
 ```
 
-`lat` and `lng` are `null` until a driver on an active assignment reports a
-location. The full route list is in the [API reference](docs/api.md).
+`/api/public/positions` lists the trucks on that route while a driver reports
+locations. The full route list is in the [API reference](docs/api.md).
 
 ## Features
 
@@ -106,15 +102,14 @@ location. The full route list is in the [API reference](docs/api.md).
 
 ## Repository
 
-| Path                                     | Contents                                                       |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| [`apps/api`](apps/api)                   | Hono API: authentication, business rules, database writes.     |
-| [`apps/web`](apps/web)                   | Next.js dashboard for municipal staff.                         |
-| [`apps/citizen`](apps/citizen)           | Expo app for citizens: trucks, reports, waste-sorting lessons. |
-| [`apps/android`](apps/android)           | Native Android driver app: today's route and live location.    |
-| [`packages/database`](packages/database) | Drizzle schema, migrations, setup and seed scripts.            |
-| [`packages/email`](packages/email)       | React Email templates.                                         |
-| [`datasets`](datasets)                   | Marimo notebooks on public waste and population data.          |
+| Path                                     | Contents                                                        |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| [`apps/api`](apps/api)                   | Hono API: authentication, business rules, database writes.      |
+| [`apps/web`](apps/web)                   | Next.js dashboard for municipal staff and the public map.       |
+| [`apps/android`](apps/android)           | Native Android apps: the driver's route and the residents' map. |
+| [`packages/database`](packages/database) | Drizzle schema, migrations, setup and seed scripts.             |
+| [`packages/email`](packages/email)       | React Email templates.                                          |
+| [`datasets`](datasets)                   | Marimo notebooks on public waste and population data.           |
 
 ## Documentation
 

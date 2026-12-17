@@ -7,20 +7,5 @@
   "rules": {
     "eslint/no-unused-vars": "off"
   },
-  "ignorePatterns": [
-    "**/.expo/**",
-    "**/.next/**",
-    "**/android/**",
-    "**/dist/**",
-    "**/ios/**"
-  ],
-  "overrides": [
-    {
-      "files": ["apps/citizen/**"],
-      "rules": {
-        "react/immutability": "off",
-        "react/set-state-in-effect": "off"
-      }
-    }
-  ]
+  "ignorePatterns": ["**/.next/**", "**/android/**", "**/dist/**", "**/ios/**"]
 }

@@ -1,13 +1,7 @@
-import type { OrganizationScope, Scope } from '@/internal/shared/tenancy/scope';
+import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
-import type { Location, LocationFix } from './models';
+import type { LocationFix } from './models';
 import { LocationQueries } from './queries';
-
-export interface NearbyTruck {
-  truck_id: string;
-  truck_name: string;
-  distance_km: number;
-}
 
 export class LocationRepository extends TenantRepository {
   /**
@@ -45,10 +39,5 @@ export class LocationRepository extends TenantRepository {
       ]);
       return true;
     });
-  }
-
-  /** The closest active truck within 1 km of the point, if any has reported in the last ten minutes. */
-  findNearestTruck(scope: Scope, point: Location): Promise<NearbyTruck | null> {
-    return this.readOne<NearbyTruck>(scope, LocationQueries.findNearbyTrucks, [point.lat, point.lng]);
   }
 }

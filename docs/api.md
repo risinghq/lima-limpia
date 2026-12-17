@@ -189,13 +189,11 @@ counts as the server's time. An issue takes `type`, `lat`, `lng`, and optional
 Every `/api/citizen` route needs an authenticated user with no active
 organization.
 
-| Method | Path                            | Description                                                               |
-| ------ | ------------------------------- | ------------------------------------------------------------------------- |
-| `GET`  | `/api/citizen/trucks`           | List active trucks of every municipality, with a location when they have. |
-| `GET`  | `/api/citizen/truck/status`     | Return the nearest active truck status for the user's saved location.     |
-| `PUT`  | `/api/citizen/profile/location` | Save the user's `lat` and `lng`.                                          |
-| `POST` | `/api/citizen/issues`           | Report a missed collection, illegal dumping, or other issue.              |
-| `GET`  | `/api/citizen/issues`           | List the current user's reports.                                          |
+| Method | Path                            | Description                                                  |
+| ------ | ------------------------------- | ------------------------------------------------------------ |
+| `PUT`  | `/api/citizen/profile/location` | Save the user's `lat` and `lng`.                             |
+| `POST` | `/api/citizen/issues`           | Report a missed collection, illegal dumping, or other issue. |
+| `GET`  | `/api/citizen/issues`           | List the current user's reports.                             |
 
 A report takes `type`, `lat`, and `lng`, plus an optional `description` and
 `photo_url`. The types are `missed_collection`, `illegal_dumping`, and `other`.

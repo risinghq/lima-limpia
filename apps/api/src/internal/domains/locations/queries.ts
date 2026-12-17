@@ -1,5 +1,4 @@
 import { tenantQuery } from '@/internal/shared/tenancy/tenant-query';
-import { distanceKmSql } from './distance';
 
 export const LocationQueries = {
   // The share lock holds off a concurrent completion of the assignment until the location is written.
@@ -28,21 +27,5 @@ export const LocationQueries = {
     SELECT gen_random_uuid(), {{organization_id}}, $1, $2, p.lat, p.lng, p.speed, p.heading, LEAST(p.recorded_at, NOW())
     FROM unnest($3::float8[], $4::float8[], $5::float8[], $6::float8[], $7::timestamptz[])
       AS p(lat, lng, speed, heading, recorded_at)
-  `),
-  findNearbyTrucks: tenantQuery(`
-    SELECT truck_id, truck_name, distance_km
-    FROM (
-      SELECT
-        t.id as truck_id,
-        t.name as truck_name,
-        ${distanceKmSql('$1', '$2', 'tcl.lat', 'tcl.lng')} AS distance_km
-      FROM truck_current_location tcl
-      JOIN truck t ON tcl.truck_id = t.id
-      JOIN route_assignment ra ON tcl.route_assignment_id = ra.id
-      WHERE ra.status = 'active' AND tcl.recorded_at > NOW() - INTERVAL '10 minutes' AND {{scope:tcl}}
-    ) nearby
-    WHERE distance_km < 1
-    ORDER BY distance_km ASC
-    LIMIT 1
   `),
 } as const;

@@ -7,5 +7,4 @@ export const CitizenProfileQueries = {
       lng = EXCLUDED.lng,
       updated_at = NOW()
   `,
-  findLocation: 'SELECT lat, lng FROM citizen_profile WHERE user_id = $1',
 } as const;

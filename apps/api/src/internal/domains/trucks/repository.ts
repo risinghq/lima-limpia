@@ -1,16 +1,11 @@
 import type { OrganizationScope, Scope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
-import type { CitizenTruck, CreateTruckRequest, Truck, TruckWithDetails } from './models';
+import type { CreateTruckRequest, Truck, TruckWithDetails } from './models';
 import { TruckQueries } from './queries';
 
 export class TruckRepository extends TenantRepository {
   async findAllActive(scope: Scope): Promise<TruckWithDetails[]> {
     const { rows } = await this.read<TruckWithDetails>(scope, TruckQueries.findAllActiveWithDetails);
-    return rows;
-  }
-
-  async findAllActiveForCitizens(scope: Scope): Promise<CitizenTruck[]> {
-    const { rows } = await this.read<CitizenTruck>(scope, TruckQueries.findAllActiveForCitizens);
     return rows;
   }
 
