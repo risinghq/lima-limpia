@@ -1,5 +1,6 @@
-import { NotFoundError } from '@/internal/shared/utils/errors';
 import { allOrganizations } from '@/internal/shared/tenancy/scope';
+import { NotFoundError } from '@/internal/shared/utils/errors';
+
 import { arrivalsAt } from './arrivals';
 import type { Arrival, PublicPosition, PublicRoute, PublicRouteDetail } from './models';
 import type { PublicRepository } from './repository';

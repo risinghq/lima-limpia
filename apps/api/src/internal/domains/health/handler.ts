@@ -1,4 +1,5 @@
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
+
 import { createOpenApiRouter } from '@/internal/shared/utils/openapi';
 
 const health = createRoute({

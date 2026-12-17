@@ -1,5 +1,6 @@
 import type { Scope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
+
 import type { PublicPosition, PublicRoute, PublicRouteDetail, RoutePassingPoint } from './models';
 import { PublicQueries } from './queries';
 

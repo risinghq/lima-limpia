@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
+
 import { NextRequest } from 'next/server';
+
 import './fake-api';
 
 const HTTP_OK = 200;

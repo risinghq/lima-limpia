@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import { notFound } from 'next/navigation';
+
 import { ArticleRenderer } from '@/components/blog/article-renderer';
 import { PageWrapper } from '@/components/shared/page-wrapper';
 import { marketingTheme } from '@/config/marketing';
@@ -35,6 +36,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
     notFound();
   }
 
+  // oxlint-disable-next-line react-hooks/rules-of-hooks -- Next names the MDX mapping useMDXComponents, but it calls no hooks.
   const components = useMDXComponents({});
 
   return (

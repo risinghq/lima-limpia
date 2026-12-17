@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
+
 import { NextRequest } from 'next/server';
+
 import './fake-api';
 import { arrivalText, scheduleSummary, searchRoutes } from '../src/features/public-map/format';
 import { mapViewQuery, parseMapView } from '../src/features/public-map/params';

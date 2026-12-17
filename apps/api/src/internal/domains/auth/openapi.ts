@@ -1,4 +1,5 @@
 import { type OpenAPIHono, z } from '@hono/zod-openapi';
+
 import { jsonBody } from '@/internal/shared/utils/openapi';
 
 const AuthErrorSchema = z.object({ code: z.string(), message: z.string() }).openapi('AuthError');

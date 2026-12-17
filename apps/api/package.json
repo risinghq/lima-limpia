@@ -9,8 +9,8 @@
     "start": "bun src/cmd/server.ts",
     "openapi": "bun src/cmd/openapi.ts && oxfmt openapi.json",
     "test": "bun test-runner.ts",
-    "format": "biome format --write .",
-    "lint": "biome lint .",
+    "format": "oxfmt .",
+    "lint": "oxlint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

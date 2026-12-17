@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+
 import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@/lib/api-contract/public';
+
 import { publicApi } from './client';
 
 // Matches the API's five-second cache on positions; polling faster only re-reads the cache.

@@ -1,5 +1,6 @@
 import { BaseRepository } from '@/internal/shared/repository/base-repository';
 import { ValidationError } from '@/internal/shared/utils/errors';
+
 import type { MemberRole, UserWithRole } from './models';
 import { UserQueries } from './queries';
 

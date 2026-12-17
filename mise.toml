@@ -19,9 +19,7 @@ run = "bun install --frozen-lockfile"
 [tasks.lint]
 description = "Check formatting and lint rules"
 run = [
-  "biome check --formatter-enabled=true --linter-enabled=false --assist-enabled=false apps packages biome-plugins",
-  "oxfmt --check '**/*.md' '**/*.json' '**/*.yaml' '**/*.yml'",
-  "biome lint .",
+  "oxfmt --check",
   "oxlint --deny-warnings",
   "ruff format --check datasets",
   "ruff check datasets",
@@ -58,8 +56,7 @@ run = [
 [tasks.fix]
 description = "Apply formatting and safe lint fixes"
 run = [
-  "biome format --write apps packages biome-plugins",
-  "oxfmt --write '**/*.md' '**/*.json' '**/*.yaml' '**/*.yml'",
+  "oxfmt",
   "oxlint --fix --deny-warnings",
   "ruff format datasets",
   "ruff check --fix datasets",

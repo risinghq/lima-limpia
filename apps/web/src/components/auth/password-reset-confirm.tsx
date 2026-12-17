@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
 import { AuthContainer } from '@/components/auth/auth-container';
 import { contentVariants } from '@/components/auth/auth-motion';
 import { AuthStatus } from '@/components/auth/auth-status';
@@ -32,7 +33,7 @@ function ResetForm({ form, onSubmit, isPending }: ResetFormProps) {
     <>
       <div className="flex flex-col items-center text-center">
         <h1 className="text-2xl font-bold">Restablecer contraseña</h1>
-        <p className="text-muted-foreground text-balance">Ingresa tu nueva contraseña</p>
+        <p className="text-balance text-muted-foreground">Ingresa tu nueva contraseña</p>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 flex w-full flex-col gap-5">
@@ -91,7 +92,7 @@ function ResetForm({ form, onSubmit, isPending }: ResetFormProps) {
           <div className="text-center text-sm">
             <Link
               href="/signin"
-              className="text-muted-foreground hover:text-primary underline-offset-4 transition-colors duration-200 ease-out hover:underline"
+              className="text-muted-foreground underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:underline"
             >
               Volver a iniciar sesión
             </Link>

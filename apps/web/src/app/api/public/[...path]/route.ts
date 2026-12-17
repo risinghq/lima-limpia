@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+
 import { ENV } from '@/lib/env';
 
 const HTTP_BAD_GATEWAY = 502;

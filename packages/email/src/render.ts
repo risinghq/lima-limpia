@@ -1,4 +1,5 @@
 import { render } from '@react-email/components';
+
 import PasswordResetEmail from '../templates/reset-password.js';
 
 export interface RenderPasswordResetParams {

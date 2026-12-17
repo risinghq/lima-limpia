@@ -1,6 +1,3 @@
-// biome-ignore-all lint/style/noMagicNumbers: the SVG uses fixed design values.
-// biome-ignore-all lint/complexity/noExcessiveLinesPerFunction: the SVG markup is intentionally long.
-
 import type { AnchorHTMLAttributes } from 'react';
 
 type AppStoreButtonProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
@@ -13,7 +10,7 @@ export const GooglePlayButton = ({ size = 'md', href, ...props }: AppStoreButton
     aria-label="Get it on Google Play"
     href={href}
     {...props}
-    className={`rounded-[7px] bg-black ring-1 ring-app-store-badge-border outline-focus-ring ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 ${props.className || ''}`}
+    className={`ring-app-store-badge-border outline-focus-ring rounded-[7px] bg-black ring-1 ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 ${props.className || ''}`}
   >
     <svg
       aria-hidden="true"
@@ -220,7 +217,7 @@ export const AppStoreButton = ({ size = 'md', href, ...props }: AppStoreButtonPr
     aria-label="Download on the App Store"
     href={href}
     {...props}
-    className={`rounded-[7px] bg-black ring-1 ring-app-store-badge-border outline-focus-ring ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 ${props.className || ''}`}
+    className={`ring-app-store-badge-border outline-focus-ring rounded-[7px] bg-black ring-1 ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 ${props.className || ''}`}
   >
     <svg
       aria-hidden="true"

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
 import { AuthContainer } from '@/components/auth/auth-container';
 import { contentVariants } from '@/components/auth/auth-motion';
 import { AuthStatus } from '@/components/auth/auth-status';
@@ -27,9 +28,9 @@ interface RequestFormProps {
 function RequestForm({ form, onSubmit, isPending }: RequestFormProps) {
   return (
     <>
-      <div className="flex flex-col items-center text-center gap-2">
+      <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="text-2xl font-bold">Restablecer contraseña</h1>
-        <p className="text-muted-foreground text-balance">
+        <p className="text-balance text-muted-foreground">
           Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña
         </p>
       </div>
@@ -63,7 +64,7 @@ function RequestForm({ form, onSubmit, isPending }: RequestFormProps) {
           <div className="text-center">
             <Link
               href="/signin"
-              className="text-muted-foreground hover:text-primary text-sm underline-offset-4 transition-colors duration-200 ease-out hover:underline"
+              className="text-sm text-muted-foreground underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:underline"
             >
               <ArrowLeft className="mr-1 inline h-3 w-3" />
               Volver a iniciar sesión

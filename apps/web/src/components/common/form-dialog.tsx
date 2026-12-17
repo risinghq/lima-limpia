@@ -1,7 +1,9 @@
 'use client';
 
 import type { PropsWithChildren, ReactNode } from 'react';
+
 import { cn } from '@/lib/utils';
+
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
 
 interface FormDialogProps extends PropsWithChildren {
@@ -25,7 +27,7 @@ export function FormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild={true}>{trigger}</DialogTrigger>
-      <DialogContent className={cn('sm:max-w-[600px] max-h-[90vh] flex flex-col', contentClassName)}>
+      <DialogContent className={cn('flex max-h-[90vh] flex-col sm:max-w-[600px]', contentClassName)}>
         <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

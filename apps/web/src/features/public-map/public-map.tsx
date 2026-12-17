@@ -3,14 +3,16 @@
 import { ArrowLeft, LocateFixed, Search, Share2, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Arrival, LatLng, PublicPosition, PublicRoute, PublicRouteDetail } from '@/lib/api-contract/public';
+
 import { age, arrivalText, scheduleSummary, searchRoutes, truckCount } from './format';
 import { type Load, useArrivals, useNow, usePositions, useRouteDetail } from './hooks';
 import { type MapView, mapViewQuery } from './params';
 
-const MapCanvas = dynamic(() => import('./map-canvas'), {
+const MapCanvas = dynamic(() => import('./map-canvas').then((m) => m.MapCanvas), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-muted" />,
 });
@@ -56,7 +58,7 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
         <PickupSection view={view} arrivals={arrivals} onPick={pick} onClear={() => show({ ...view, point: null })} />
         <section className="flex flex-col gap-3" aria-labelledby="routes-heading">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 id="routes-heading" className="font-semibold text-base">
+            <h2 id="routes-heading" className="text-base font-semibold">
               Rutas
             </h2>
             <LiveCount positions={positions} />
@@ -79,13 +81,13 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
 
 function LiveCount({ positions }: { positions: Load<PublicPosition[]> }) {
   if (positions.status === 'loading') {
-    return <span className="text-muted-foreground text-sm">Buscando camiones…</span>;
+    return <span className="text-sm text-muted-foreground">Buscando camiones…</span>;
   }
   if (positions.status === 'error') {
-    return <span className="text-destructive text-sm">No pudimos ver los camiones</span>;
+    return <span className="text-sm text-destructive">No pudimos ver los camiones</span>;
   }
   return (
-    <span className="flex items-center gap-2 text-muted-foreground text-sm" aria-live="polite">
+    <span className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
       {positions.data.length > 0 && <span className="size-2 rounded-full bg-[#1B6B3A]" aria-hidden={true} />}
       {truckCount(positions.data.length)}
     </span>
@@ -123,7 +125,7 @@ function PickupSection({ view, arrivals, onPick, onClear }: PickupSectionProps) 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="pickup-heading">
       <div className="flex items-center justify-between gap-3">
-        <h1 id="pickup-heading" className="text-balance font-semibold text-xl">
+        <h1 id="pickup-heading" className="text-xl font-semibold text-balance">
           ¿Cuándo pasa el camión?
         </h1>
         <ShareButton view={view} />
@@ -138,13 +140,13 @@ function PickupSection({ view, arrivals, onPick, onClear }: PickupSectionProps) 
         </>
       ) : (
         <>
-          <p className="text-muted-foreground text-sm">Toca tu calle en el mapa o usa tu ubicación.</p>
+          <p className="text-sm text-muted-foreground">Toca tu calle en el mapa o usa tu ubicación.</p>
           <Button className="h-11" onClick={locate} disabled={locating === 'busy'}>
             <LocateFixed aria-hidden={true} />
             {locating === 'busy' ? 'Buscando tu ubicación…' : 'Usar mi ubicación'}
           </Button>
           {locating === 'failed' && (
-            <p className="text-destructive text-sm" role="alert">
+            <p className="text-sm text-destructive" role="alert">
               No pudimos ver tu ubicación. Toca tu calle en el mapa.
             </p>
           )}
@@ -161,7 +163,7 @@ function Arrivals({ arrivals }: { arrivals: PickupSectionProps['arrivals'] }) {
   }
   if (arrivals.status === 'error') {
     return (
-      <p className="text-destructive text-sm" role="alert">
+      <p className="text-sm text-destructive" role="alert">
         No pudimos calcular la hora. Intenta de nuevo en un momento.
       </p>
     );
@@ -178,7 +180,7 @@ function Arrivals({ arrivals }: { arrivals: PickupSectionProps['arrivals'] }) {
         return (
           <li key={arrival.route_id} className="rounded-lg border bg-card px-4 py-3">
             <p className="font-semibold">{headline}</p>
-            <p className="text-muted-foreground text-sm">{detail}</p>
+            <p className="text-sm text-muted-foreground">{detail}</p>
           </li>
         );
       })}
@@ -191,7 +193,7 @@ function ShareButton({ view }: { view: MapView }) {
     const url = `${window.location.origin}${window.location.pathname}${mapViewQuery(view)}`;
     const text = '¿Cuándo pasa el camión de basura por tu calle? Míralo en vivo:';
     if (typeof navigator.share === 'function') {
-      navigator.share({ text, url }).catch(() => undefined);
+      navigator.share({ text, url }).catch(() => {});
       return;
     }
     window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener');
@@ -217,10 +219,10 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
   const live = useMemo(() => new Set(trucks.map((truck) => truck.route_id)), [trucks]);
 
   if (routes === null) {
-    return <p className="text-destructive text-sm">No pudimos cargar las rutas. Recarga la página en un momento.</p>;
+    return <p className="text-sm text-destructive">No pudimos cargar las rutas. Recarga la página en un momento.</p>;
   }
   if (routes.length === 0) {
-    return <p className="text-muted-foreground text-sm">Todavía no hay rutas publicadas.</p>;
+    return <p className="text-sm text-muted-foreground">Todavía no hay rutas publicadas.</p>;
   }
   return (
     <>
@@ -229,7 +231,7 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
           Buscar ruta o distrito
         </label>
         <Search
-          className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden={true}
         />
         <Input
@@ -242,7 +244,7 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
         />
       </div>
       {visible.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Ninguna ruta coincide con “{query.trim()}”.</p>
+        <p className="text-sm text-muted-foreground">Ninguna ruta coincide con “{query.trim()}”.</p>
       ) : (
         <ul className="-mx-2 flex flex-col">
           {visible.map((route) => (
@@ -255,10 +257,10 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
                 <span className="flex items-center gap-2 font-medium">
                   {route.name}
                   {live.has(route.id) && (
-                    <span className="rounded-full bg-[#1B6B3A]/10 px-2 text-[#1B6B3A] text-xs">en ruta</span>
+                    <span className="rounded-full bg-[#1B6B3A]/10 px-2 text-xs text-[#1B6B3A]">en ruta</span>
                   )}
                 </span>
-                <span className="text-muted-foreground text-sm">
+                <span className="text-sm text-muted-foreground">
                   {route.municipality_name} · {scheduleSummary(route.schedules)}
                 </span>
               </button>
@@ -277,6 +279,24 @@ interface RouteDetailProps {
   onBack: () => void;
 }
 
+function RouteHeader({ route, failed }: { route: PublicRoute | null; failed: boolean }) {
+  if (route) {
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="text-lg font-semibold">{route.name}</p>
+        <p className="text-sm text-muted-foreground">
+          {route.municipality_name} · ~{route.estimated_duration_minutes} min de recorrido
+        </p>
+        <p className="text-sm">{scheduleSummary(route.schedules)}</p>
+      </div>
+    );
+  }
+  if (failed) {
+    return <p className="text-sm text-destructive">No encontramos esta ruta. Puede que ya no esté publicada.</p>;
+  }
+  return <div className="h-16 animate-pulse rounded-lg bg-muted" />;
+}
+
 function RouteDetail({ summary, detail, trucks, onBack }: RouteDetailProps) {
   const route = detail?.status === 'ok' ? detail.data : summary;
   const now = useNow(CLOCK_INTERVAL_MS);
@@ -287,27 +307,15 @@ function RouteDetail({ summary, detail, trucks, onBack }: RouteDetailProps) {
         <ArrowLeft aria-hidden={true} />
         Todas las rutas
       </Button>
-      {detail?.status === 'error' && !route ? (
-        <p className="text-destructive text-sm">No encontramos esta ruta. Puede que ya no esté publicada.</p>
-      ) : route ? (
-        <div className="flex flex-col gap-1">
-          <p className="font-semibold text-lg">{route.name}</p>
-          <p className="text-muted-foreground text-sm">
-            {route.municipality_name} · ~{route.estimated_duration_minutes} min de recorrido
-          </p>
-          <p className="text-sm">{scheduleSummary(route.schedules)}</p>
-        </div>
-      ) : (
-        <div className="h-16 animate-pulse rounded-lg bg-muted" />
-      )}
+      <RouteHeader route={route} failed={detail?.status === 'error'} />
       {trucks.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Ningún camión recorre esta ruta ahora.</p>
+        <p className="text-sm text-muted-foreground">Ningún camión recorre esta ruta ahora.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {trucks.map((truck) => (
             <li key={truck.truck_id} className="rounded-lg border bg-card px-4 py-3">
               <p className="font-medium">{truck.truck_name}</p>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 {Math.round(truck.progress * 100)} % del recorrido · {age(truck.recorded_at, now)}
               </p>
             </li>

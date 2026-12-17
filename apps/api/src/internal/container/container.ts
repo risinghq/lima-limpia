@@ -2,7 +2,6 @@ import { createAdminHandler } from '@/internal/domains/admin/handler';
 import { AdminService } from '@/internal/domains/admin/service';
 import { AssignmentRepository } from '@/internal/domains/assignments/repository';
 import { createAuthHandler } from '@/internal/domains/auth/handler';
-
 import { AuthService } from '@/internal/domains/auth/service';
 import { createCitizenHandler } from '@/internal/domains/citizen/handler';
 import { CitizenProfileRepository } from '@/internal/domains/citizen/repository';

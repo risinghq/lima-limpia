@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+
 import { cache } from 'react';
 
 export interface PostMetadata {
@@ -74,7 +75,7 @@ export const getBlogPosts = cache((): Post[] => {
     };
   });
 
-  return posts.sort((a, b) => {
+  return posts.toSorted((a, b) => {
     if (new Date(a.metadata.date) > new Date(b.metadata.date)) {
       return -1;
     }
@@ -89,9 +90,9 @@ export function getPostBySlug(slug: string): Post | undefined {
 
 export function generateExcerpt(content: string, length = 160): string {
   const cleanContent = content
-    .replace(/#+\s/g, '')
-    .replace(/\*\*|__/g, '')
-    .replace(/\n/g, ' ');
+    .replaceAll(/#+\s/g, '')
+    .replaceAll(/\*\*|__/g, '')
+    .replaceAll('\n', ' ');
 
   if (cleanContent.length <= length) {
     return cleanContent;

@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+
 import { ENV } from '@/lib/env';
 
 // Keep authentication requests on this origin while the API URL stays server-side.

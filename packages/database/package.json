@@ -7,7 +7,7 @@
     "./testing": "./testing/database.ts"
   },
   "scripts": {
-    "db:generate": "drizzle-kit generate --config ./drizzle.config.ts && biome format --write ./migrations",
+    "db:generate": "drizzle-kit generate --config ./drizzle.config.ts && oxfmt ./migrations",
     "db:push": "bun --env-file=../../.env drizzle-kit push --config ./drizzle.config.ts --force",
     "setup:municipality": "bun --env-file=../../.env scripts/create-municipality.ts",
     "setup:boundary": "bun --env-file=../../.env scripts/load-boundary.ts",
@@ -16,8 +16,8 @@
     "db:migrate": "bun --env-file=../../.env drizzle-kit migrate --config ./drizzle.config.ts",
     "db:studio": "drizzle-kit studio",
     "test": "bun test --timeout 60000 scripts",
-    "format": "biome format --write .",
-    "lint": "biome lint .",
+    "format": "oxfmt .",
+    "lint": "oxlint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

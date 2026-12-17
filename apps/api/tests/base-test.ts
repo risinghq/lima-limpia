@@ -1,4 +1,5 @@
 import { setDefaultTimeout } from 'bun:test';
+
 import { TEST_CONFIG, TEST_USERS } from './config';
 import { Auth } from './helpers/auth';
 import { TestClient } from './helpers/client';

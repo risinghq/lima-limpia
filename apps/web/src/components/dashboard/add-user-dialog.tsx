@@ -5,6 +5,7 @@ import { MailIcon, UserIcon } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { type Control, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
 import { InputPasswordContainer } from '@/components/auth/input-password';
 import { InputStartIcon } from '@/components/auth/input-start-icon';
 import { RoleSelect } from '@/components/auth/role-select';
@@ -17,8 +18,6 @@ import { type SignUpSchema, signUpSchema } from '@/features/auth/schemas';
 import { cn } from '@/lib/utils';
 
 function AddUserFormFields({ control, isPending }: { control: Control<SignUpSchema>; isPending: boolean }) {
-  const getInputClassName = (hasError: boolean) => cn(hasError && 'border-destructive');
-
   return (
     <>
       <FormField
@@ -30,7 +29,7 @@ function AddUserFormFields({ control, isPending }: { control: Control<SignUpSche
             <FormControl>
               <InputStartIcon icon={UserIcon}>
                 <Input
-                  className={cn('peer ps-9', getInputClassName(Boolean(fieldState.error)))}
+                  className={cn('peer ps-9', fieldState.error && 'border-destructive')}
                   disabled={isPending}
                   {...field}
                 />
@@ -50,7 +49,7 @@ function AddUserFormFields({ control, isPending }: { control: Control<SignUpSche
               <InputStartIcon icon={MailIcon}>
                 <Input
                   type="email"
-                  className={cn('peer ps-9', getInputClassName(Boolean(fieldState.error)))}
+                  className={cn('peer ps-9', fieldState.error && 'border-destructive')}
                   disabled={isPending}
                   {...field}
                 />
@@ -70,7 +69,7 @@ function AddUserFormFields({ control, isPending }: { control: Control<SignUpSche
               <InputPasswordContainer>
                 <Input
                   type="password"
-                  className={cn('pe-9', getInputClassName(Boolean(fieldState.error)))}
+                  className={cn('pe-9', fieldState.error && 'border-destructive')}
                   disabled={isPending}
                   {...field}
                 />
@@ -90,7 +89,7 @@ function AddUserFormFields({ control, isPending }: { control: Control<SignUpSche
               <InputPasswordContainer>
                 <Input
                   type="password"
-                  className={cn('pe-9', getInputClassName(Boolean(fieldState.error)))}
+                  className={cn('pe-9', fieldState.error && 'border-destructive')}
                   disabled={isPending}
                   {...field}
                 />

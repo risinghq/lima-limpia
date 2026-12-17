@@ -1,4 +1,5 @@
 import Link from 'next/link';
+
 import { marketingTheme } from '@/config/marketing';
 
 export interface NavLink {
@@ -15,11 +16,11 @@ export function Navigation({ navLinks, showAuth = true }: NavigationProps) {
   const theme = marketingTheme;
   return (
     <nav
-      className={`border-b ${theme.nav.bar.borderColor} ${theme.nav.bar.bgColor} ${theme.nav.bar.backdropBlur} fixed top-0 left-0 right-0 z-50`}
+      className={`border-b ${theme.nav.bar.borderColor} ${theme.nav.bar.bgColor} ${theme.nav.bar.backdropBlur} fixed top-0 right-0 left-0 z-50`}
       style={{ height: theme.layout.navHeight }}
     >
       <div
-        className={`mx-auto ${theme.spacing.pageSide} h-full flex items-center justify-between`}
+        className={`mx-auto ${theme.spacing.pageSide} flex h-full items-center justify-between`}
         style={{ maxWidth: theme.layout.navMaxWidth }}
       >
         <Link
@@ -43,7 +44,7 @@ export function Navigation({ navLinks, showAuth = true }: NavigationProps) {
         </Link>
 
         {navLinks && navLinks.length > 0 && (
-          <div className={`hidden md:flex items-center ${theme.spacing.navGap}`}>
+          <div className={`hidden items-center md:flex ${theme.spacing.navGap}`}>
             {navLinks.map((link) => (
               <Link
                 key={link.href}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+
 import { PasswordResetRequest } from '@/components/auth/password-reset-request';
 
 export const metadata: Metadata = {

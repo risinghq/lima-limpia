@@ -1,4 +1,5 @@
 import process from 'node:process';
+
 import {
   apiEnvironment,
   freePort,
@@ -15,7 +16,7 @@ async function waitForServer(healthUrl: string): Promise<void> {
   const deadline = Date.now() + SERVER_READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
     try {
-      // biome-ignore lint/performance/noAwaitInLoops: each probe waits for the previous one to fail.
+      // oxlint-disable-next-line eslint/no-await-in-loop -- each probe waits for the previous one to fail.
       const response = await fetch(healthUrl);
       if (response.ok) {
         return;
@@ -23,7 +24,7 @@ async function waitForServer(healthUrl: string): Promise<void> {
     } catch {
       // The server is not listening yet.
     }
-    // biome-ignore lint/performance/noAwaitInLoops: the next probe waits for this delay.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- the next probe waits for this delay.
     await Bun.sleep(SERVER_POLL_MS);
   }
   throw new Error(`The API server did not answer ${healthUrl} within ${SERVER_READY_TIMEOUT_MS} ms`);

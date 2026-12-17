@@ -1,5 +1,6 @@
 import { OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Env } from 'hono';
+
 import { rejectInvalid } from './validation';
 
 /** A router whose routes join the OpenAPI document. */

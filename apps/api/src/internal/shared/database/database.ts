@@ -1,4 +1,5 @@
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
+
 import type { DatabaseConfig } from '@/internal/shared/config/config';
 
 export interface DatabaseInterface {

@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import process from 'node:process';
+
 import { intro, log, outro } from '@clack/prompts';
 import { Pool } from 'pg';
 import color from 'picocolors';
+
 import { mustEnv } from './env.js';
 
 const DATABASE_URL = mustEnv('DATABASE_URL');

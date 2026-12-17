@@ -2,8 +2,10 @@
 
 import type { GeoJSONSource, LngLatBoundsLike } from 'maplibre-gl';
 import * as maplibregl from 'maplibre-gl';
+
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
+
 import type { LatLng, PublicPosition, PublicRouteDetail } from '@/lib/api-contract/public';
 
 // The Android app uses the same free, keyless style. OpenStreetMap's own tile servers forbid
@@ -116,7 +118,7 @@ function setData(map: maplibregl.Map, source: string, data: GeoJSON.FeatureColle
   (map.getSource(source) as GeoJSONSource | undefined)?.setData(data);
 }
 
-export default function MapCanvas({ positions, route, point, onPick, onSelectRoute }: MapCanvasProps) {
+export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: MapCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);

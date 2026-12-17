@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+
 import { Database } from './helpers/database';
 
 const FOREIGN_KEY_VIOLATION = '23503';

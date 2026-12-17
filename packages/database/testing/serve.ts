@@ -1,4 +1,5 @@
 import { createServer, type Socket } from 'node:net';
+
 import type { PGlite } from '@electric-sql/pglite';
 
 const SSL_REQUEST_CODE = 80_877_103;
@@ -30,6 +31,7 @@ export async function serve(db: PGlite, host: string): Promise<{ port: number; s
   const server = createServer((socket) => {
     sockets.add(socket);
     socket.on('close', () => sockets.delete(socket));
+    // oxlint-disable-next-line eslint/no-new -- the connection lives on through the socket listeners it registers.
     new Connection(db, socket, session);
   });
 
@@ -58,7 +60,7 @@ function createSession(): Session {
   let tail: Promise<void> = Promise.resolve();
   return {
     acquire() {
-      let release: Release = () => undefined;
+      let release: Release = () => {};
       const next = new Promise<void>((resolve) => {
         release = resolve;
       });
@@ -101,7 +103,7 @@ class Connection {
       if (!message) {
         return;
       }
-      // biome-ignore lint/performance/noAwaitInLoops: a connection's batches must reach PGlite in order.
+      // oxlint-disable-next-line eslint/no-await-in-loop -- a connection's batches must reach PGlite in order.
       await this.dispatch(message);
     }
   }
@@ -193,7 +195,7 @@ function endsBatch(message: Buffer): boolean {
 /** Drops all but the last `replies` ReadyForQuery messages and reports the status of the last one PGlite sent. */
 function keepReplies(output: Buffer, replies: number): { kept: Buffer; lastStatus: number | undefined } {
   const messages: Buffer[] = [];
-  for (let start = 0; start < output.length; ) {
+  for (let start = 0; start < output.length;) {
     const end = start + 1 + output.readInt32BE(start + 1);
     messages.push(output.subarray(start, end));
     start = end;

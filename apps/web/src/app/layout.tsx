@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+
 import './globals.css';
 import { Providers } from '@/providers';
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning={true}>
-      <body className={`${inter.variable} font-sans antialiased scroll-smooth`}>
+      <body className={`${inter.variable} scroll-smooth font-sans antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

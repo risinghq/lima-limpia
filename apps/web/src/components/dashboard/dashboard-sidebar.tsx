@@ -42,13 +42,13 @@ function UserInfo({ user }: { user: User }) {
     <div className="flex items-center justify-between">
       <DropdownMenu>
         <DropdownMenuTrigger asChild={true}>
-          <Button variant="ghost" className="flex items-center justify-start space-x-3 p-2 h-auto cursor-pointer">
-            <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">
-              <span className="text-primary font-medium">{user.name?.[0].toUpperCase()}</span>
+          <Button variant="ghost" className="flex h-auto cursor-pointer items-center justify-start space-x-3 p-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+              <span className="font-medium text-primary">{user.name?.[0].toUpperCase()}</span>
             </div>
             <div className="min-w-0 flex-1 text-left">
               <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
             </div>
           </Button>
         </DropdownMenuTrigger>
@@ -81,8 +81,8 @@ export function DashboardSidebar({ user, memberRoles }: DashboardSidebarProps) {
     <div className="flex h-full flex-col">
       <div className="border-b px-6 py-4">
         <Link href="/dashboard" className="flex items-center space-x-2">
-          <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-lg">
-            <Leaf className="text-primary h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+            <Leaf className="h-5 w-5 text-primary" />
           </div>
           <h1 className="text-lg font-bold">Lima Limpia</h1>
         </Link>

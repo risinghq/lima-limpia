@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+
 import { nextPassAt } from '@/internal/domains/public/arrivals';
+
 import { HTTP_STATUS } from './config';
 import { TestClient } from './helpers/client';
 import { Database } from './helpers/database';

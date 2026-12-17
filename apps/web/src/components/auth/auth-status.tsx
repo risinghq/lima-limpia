@@ -1,4 +1,5 @@
 import type * as React from 'react';
+
 import { cn } from '@/lib/utils';
 
 const TONE_STYLES = {
@@ -42,7 +43,7 @@ export function AuthStatus({ tone, label, title, description, children }: AuthSt
         </svg>
       </div>
       <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="text-muted-foreground mt-2 text-balance">{description}</p>
+      <p className="mt-2 text-balance text-muted-foreground">{description}</p>
       {children}
     </div>
   );

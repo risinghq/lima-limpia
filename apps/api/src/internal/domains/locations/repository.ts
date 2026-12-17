@@ -1,5 +1,6 @@
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
+
 import type { LocationFix } from './models';
 import { LocationQueries } from './queries';
 

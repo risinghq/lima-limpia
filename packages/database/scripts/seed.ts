@@ -2,6 +2,7 @@ import { intro, log, outro, spinner } from '@clack/prompts';
 import { createId } from '@paralleldrive/cuid2';
 import { Pool, type PoolClient } from 'pg';
 import color from 'picocolors';
+
 import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.ts';
 import { mustEnv, optionalEnv } from './env.js';
 
@@ -212,7 +213,7 @@ async function seedDatabase(
   s.start('Creando camiones...');
   const truckIds: string[] = [];
   for (const t of seedData.trucks) {
-    // biome-ignore lint/performance/noAwaitInLoops: ensureTruck runs on the shared transaction client, so these must not run concurrently.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- ensureTruck runs on the shared transaction client, so these must not run concurrently.
     truckIds.push(await ensureTruck(client, organizationId, t));
   }
   s.stop('Camiones listos.');
@@ -229,7 +230,7 @@ async function seedDatabase(
   await ensureAssignment({
     dbClient: client,
     organizationId,
-    // biome-ignore lint/style/noNonNullAssertion: seedData.trucks is a fixed, non-empty literal.
+    // oxlint-disable-next-line typescript/no-non-null-assertion -- seedData.trucks is a fixed, non-empty literal.
     truckId: truckIds[0]!,
     routeId,
     driverId: driver.id,

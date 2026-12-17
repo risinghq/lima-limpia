@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { CommonSchemas } from '@/internal/shared/utils/validation';
 
 export const UpdateLocationSchema = CommonSchemas.location;

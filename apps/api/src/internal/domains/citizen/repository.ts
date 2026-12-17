@@ -1,4 +1,5 @@
 import { BaseRepository } from '@/internal/shared/repository/base-repository';
+
 import type { Location } from '../locations/models';
 import { CitizenProfileQueries } from './queries';
 

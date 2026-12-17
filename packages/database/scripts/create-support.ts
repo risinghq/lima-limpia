@@ -1,6 +1,7 @@
 import { cancel, group, intro, log, note, outro, password, spinner, text } from '@clack/prompts';
 import { Pool } from 'pg';
 import color from 'picocolors';
+
 import { createAppAuth, PlatformRoles, withTransaction } from '../src/auth/index.ts';
 import { mustEnv, optionalEnv } from './env.js';
 

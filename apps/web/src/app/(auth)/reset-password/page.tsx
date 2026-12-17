@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+
 import { InvalidResetLink } from '@/components/auth/invalid-reset-link';
 import { PasswordResetConfirm } from '@/components/auth/password-reset-confirm';
 

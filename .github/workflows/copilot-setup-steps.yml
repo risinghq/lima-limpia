@@ -31,7 +31,6 @@ jobs:
         run: |
           echo "Mise version: $(mise --version)"
           echo "Bun version: $(bun --version)"
-          echo "Biome version: $(biome --version)"
           echo ""
           echo "Available tools:"
           mise list

@@ -25,9 +25,9 @@ export function scheduleSummary(schedules: PublicSchedule[]): string {
     byTime.set(start_time, [...(byTime.get(start_time) ?? []), day_of_week]);
   }
   return [...byTime.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .toSorted(([a], [b]) => a.localeCompare(b))
     .map(([time, days]) => {
-      const names = [...new Set(days)].sort((a, b) => WEEK_ORDER.indexOf(a) - WEEK_ORDER.indexOf(b));
+      const names = [...new Set(days)].toSorted((a, b) => WEEK_ORDER.indexOf(a) - WEEK_ORDER.indexOf(b));
       return `${names.map((day) => DAY_SHORT[day]).join(', ')} · ${time}`;
     })
     .join(' / ');
@@ -98,7 +98,7 @@ export function truckCount(count: number): string {
 }
 
 function fold(text: string): string {
-  return text.toLowerCase().normalize('NFD').replace(DIACRITICS, '');
+  return text.toLowerCase().normalize('NFD').replaceAll(DIACRITICS, '');
 }
 
 /** Routes whose name or district holds every word of the query, ignoring case and accents. */

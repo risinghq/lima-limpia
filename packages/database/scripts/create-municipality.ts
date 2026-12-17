@@ -2,6 +2,7 @@ import { cancel, group, intro, log, note, outro, password, spinner, text } from 
 import { createId } from '@paralleldrive/cuid2';
 import { Pool } from 'pg';
 import color from 'picocolors';
+
 import { createAppAuth, deleteUnusedUser, insertMember, withTransaction } from '../src/auth/index.ts';
 import { mustEnv, optionalEnv } from './env.js';
 

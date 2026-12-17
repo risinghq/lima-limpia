@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { admin, bearer, organization } from 'better-auth/plugins';
 import type { Pool } from 'pg';
+
 import {
   appAc,
   appPluginRoles,
@@ -27,7 +28,6 @@ export function createAppAuth(options: CreateAppAuthOptions) {
   return betterAuth({
     database: options.pool,
     secret: options.secret,
-    // biome-ignore lint/style/useNamingConvention: Better Auth requires baseURL.
     baseURL: options.baseURL,
     trustedOrigins: options.trustedOrigins,
     emailAndPassword: {

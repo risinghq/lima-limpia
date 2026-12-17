@@ -1,4 +1,5 @@
 import { boolean, index, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+
 import { organization } from './auth.ts';
 
 export const truck = pgTable(

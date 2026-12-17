@@ -1,8 +1,10 @@
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppRole } from '@lima-garbage/database';
 import type { MiddlewareHandler } from 'hono';
+
 import { createOpenApiRouter, jsonBody, jsonData, jsonError, validationFailed } from '@/internal/shared/utils/openapi';
 import { CommonSchemas } from '@/internal/shared/utils/validation';
+
 import { AssignmentWithDetailsSchema } from '../assignments/schemas';
 import type { StaffEnv } from '../auth/types';
 import { CreateDriverIssueSchema } from '../issues/schemas';

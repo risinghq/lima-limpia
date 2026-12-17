@@ -1,11 +1,73 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react"],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "jsx-a11y",
+    "import",
+    "nextjs",
+    "node",
+    "promise"
+  ],
+  "jsPlugins": ["./lint-plugins/lima.mts"],
   "categories": {
-    "correctness": "warn"
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error",
+    "pedantic": "error"
   },
   "rules": {
-    "eslint/no-unused-vars": "off"
+    "lima/no-concurrent-client-queries": "error",
+    "eslint/no-unused-vars": "error",
+    "eslint/no-nested-ternary": "error",
+    "import/no-default-export": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-non-null-assertion": "error",
+    "eslint/max-classes-per-file": "off",
+    "eslint/max-lines": "off",
+    "eslint/max-lines-per-function": "off",
+    "import/max-dependencies": "off",
+    "eslint/no-inline-comments": "off",
+    "eslint/require-await": "off",
+    "eslint/require-unicode-regexp": "off",
+    "eslint/no-underscore-dangle": "off",
+    "import/no-unassigned-import": "off",
+    "react/react-in-jsx-scope": "off",
+    "unicorn/prefer-top-level-await": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/no-array-callback-reference": "off",
+    "unicorn/prefer-number-coercion": "off"
   },
+  "overrides": [
+    {
+      "files": [
+        "**/internal/domains/**/service.ts",
+        "**/internal/domains/**/handler.ts"
+      ],
+      "rules": { "lima/no-service-database-access": "error" }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/tests/**",
+        "**/testing/**"
+      ],
+      "rules": { "unicorn/consistent-function-scoping": "off" }
+    },
+    {
+      "files": [
+        "apps/web/src/app/**/{page,layout,not-found,error,loading,opengraph-image,twitter-image,icon}.{ts,tsx}",
+        "**/*.config.{ts,mjs,js}",
+        "apps/api/src/cmd/server.ts",
+        "packages/email/templates/**/*.tsx",
+        "lint-plugins/*.mts"
+      ],
+      "rules": { "import/no-default-export": "off" }
+    }
+  ],
   "ignorePatterns": ["**/.next/**", "**/android/**", "**/dist/**", "**/ios/**"]
 }

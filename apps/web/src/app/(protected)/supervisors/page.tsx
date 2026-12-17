@@ -20,16 +20,16 @@ export default async function SupervisorsPage() {
         <CardContent>
           <div className="space-y-4">
             {supervisors.map((supervisor) => (
-              <div key={supervisor.id} className="bg-muted/30 flex items-center justify-between rounded-lg p-3">
+              <div key={supervisor.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-3">
                 <div className="flex-1">
                   <p className="font-medium">{supervisor.name}</p>
-                  <p className="text-muted-foreground text-xs">{supervisor.email}</p>
+                  <p className="text-xs text-muted-foreground">{supervisor.email}</p>
                 </div>
                 <SupervisorActions supervisor={supervisor} />
               </div>
             ))}
             {supervisors.length === 0 && (
-              <p className="text-muted-foreground text-center">No se encontraron supervisores.</p>
+              <p className="text-center text-muted-foreground">No se encontraron supervisores.</p>
             )}
           </div>
         </CardContent>

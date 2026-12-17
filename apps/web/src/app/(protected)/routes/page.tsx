@@ -20,15 +20,15 @@ export default async function RoutesPage() {
         <CardContent>
           <div className="space-y-4">
             {routes.map((route) => (
-              <div key={route.id} className="bg-muted/30 flex items-center justify-between rounded-lg p-3">
+              <div key={route.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-3">
                 <div>
                   <p className="font-medium">{route.name}</p>
-                  <p className="text-muted-foreground text-xs">{route.description}</p>
+                  <p className="text-xs text-muted-foreground">{route.description}</p>
                 </div>
                 <Badge>{route.status}</Badge>
               </div>
             ))}
-            {routes.length === 0 && <p className="text-muted-foreground text-center">No se encontraron rutas.</p>}
+            {routes.length === 0 && <p className="text-center text-muted-foreground">No se encontraron rutas.</p>}
           </div>
         </CardContent>
       </Card>

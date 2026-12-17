@@ -1,7 +1,9 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
+
 import { success } from '@/internal/shared/utils/response';
 import { validateJson, validateParam, validateQuery } from '@/internal/shared/utils/validation';
+
 import type { AdminService } from '../admin/service';
 import type { AuthEnv, StaffEnv } from '../auth/types';
 import { CitizenSearchSchema, ImpersonateSchema, RouteParamSchema } from './schemas';

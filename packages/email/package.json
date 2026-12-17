@@ -6,8 +6,8 @@
   "types": "src/index.ts",
   "scripts": {
     "dev": "email dev -p 3001 --dir templates",
-    "format": "biome format --write .",
-    "lint": "biome lint .",
+    "format": "oxfmt .",
+    "lint": "oxlint .",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
