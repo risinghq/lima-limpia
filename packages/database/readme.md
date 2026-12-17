@@ -61,16 +61,18 @@ bun --filter @lima-garbage/database setup:support
 bun --filter @lima-garbage/database setup:support --revoke support@example.com
 ```
 
-Load a municipality's district from a GeoJSON file of polygons. Citizen reports
-are routed by it, and loading again replaces it:
+Load a municipality's district, either one INEI district by its ubigeo or every
+polygon in a GeoJSON file. Citizen reports are routed by it, and loading again
+replaces it. [Setup](../../docs/setup.md#load-the-district) has the details:
 
 ```sh
+bun --filter @lima-garbage/database setup:boundary miraflores --district 150122
 bun --filter @lima-garbage/database setup:boundary miraflores ./miraflores.geojson
 ```
 
 The seed script fills the oldest municipality with sample users, trucks, a route
-with its schedule, and assignments, so run `setup:municipality` first. It draws
-a district around the route only when the municipality has none. Running it
+with its schedule, and assignments, so run `setup:municipality` first. It loads
+Cercado de Lima as the district only when the municipality has none. Running it
 again reuses the records it created.
 
 ```sh

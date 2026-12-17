@@ -1,3 +1,5 @@
+import { basename } from 'node:path';
+
 import { intro, log, outro, spinner } from '@clack/prompts';
 import { createId } from '@paralleldrive/cuid2';
 import { Pool, type PoolClient } from 'pg';
@@ -5,6 +7,7 @@ import color from 'picocolors';
 
 import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.ts';
 import { mustEnv, optionalEnv } from './env.js';
+import { ineiDistrictsFile, readDistrict } from './inei-districts.ts';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 const DEFAULT_START_HOUR = 8;
@@ -58,8 +61,8 @@ const seedData = {
   ],
   // Monday to Saturday, 0 being Sunday.
   scheduleDays: [1, 2, 3, 4, 5, 6],
-  // Stands in for the district until setup:boundary loads the real one.
-  boundaryBufferMeters: 1500,
+  // Cercado de Lima, which holds every waypoint above.
+  districtUbigeo: '150101',
 };
 
 /**
@@ -155,12 +158,18 @@ async function ensureRoute(dbClient: PoolClient, organizationId: string, supervi
 }
 
 /** A loaded district wins: the seed only fills one in when the municipality has none. */
-async function ensureBoundary(dbClient: PoolClient, organizationId: string, routeId: string) {
+export async function ensureBoundary(dbClient: PoolClient, organizationId: string) {
+  const { features } = await readDistrict(seedData.districtUbigeo);
   await dbClient.query(
     `INSERT INTO municipality_boundary (organization_id, area, source)
-     SELECT $1, ST_Multi(ST_Buffer(path::geography, $3)::geometry), 'seed' FROM route WHERE id = $2
+     SELECT $1, ST_Multi(ST_Union(ST_SetSRID(ST_GeomFromGeoJSON(geometry), 4326))), $3
+     FROM UNNEST($2::text[]) AS geometry
      ON CONFLICT (organization_id) DO NOTHING`,
-    [organizationId, routeId, seedData.boundaryBufferMeters],
+    [
+      organizationId,
+      features.map((feature) => JSON.stringify(feature.geometry)),
+      `${basename(ineiDistrictsFile)}#${seedData.districtUbigeo}`,
+    ],
   );
 }
 
@@ -223,7 +232,7 @@ async function seedDatabase(
   s.stop('Ruta lista.');
 
   s.start('Creando el distrito...');
-  await ensureBoundary(client, organizationId, routeId);
+  await ensureBoundary(client, organizationId);
   s.stop('Distrito listo.');
 
   s.start('Creando asignaciones...');
