@@ -25,20 +25,20 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import sh.rising.limalimpia.core.model.ApiCitizenIssuesGet200Response
-import sh.rising.limalimpia.core.model.ApiCitizenIssuesPostRequest
 import sh.rising.limalimpia.core.model.ApiDriverLocationPostRequest
 import sh.rising.limalimpia.core.model.ApiDriverLocationPostRequestPointsInner
 import sh.rising.limalimpia.core.model.ApiDriverRouteCurrentGet200Response
-import sh.rising.limalimpia.core.model.ApiPublicPositionsGet200Response
-import sh.rising.limalimpia.core.model.ApiPublicRoutesGet200Response
-import sh.rising.limalimpia.core.model.ApiPublicRoutesIdGet200Response
 import sh.rising.limalimpia.core.model.AssignmentWithDetails
 import sh.rising.limalimpia.core.model.CitizenIssueReport
+import sh.rising.limalimpia.core.model.GetPublicRoute200Response
+import sh.rising.limalimpia.core.model.ListCitizenIssues200Response
+import sh.rising.limalimpia.core.model.ListPublicPositions200Response
+import sh.rising.limalimpia.core.model.ListPublicRoutes200Response
 import sh.rising.limalimpia.core.model.Organization
 import sh.rising.limalimpia.core.model.PublicPosition
 import sh.rising.limalimpia.core.model.PublicRoute
 import sh.rising.limalimpia.core.model.PublicRouteDetail
+import sh.rising.limalimpia.core.model.ReportCitizenIssueRequest
 import sh.rising.limalimpia.core.model.SetActiveOrganizationRequest
 import sh.rising.limalimpia.core.model.SignInEmail200Response
 import sh.rising.limalimpia.core.model.SignInEmailRequest
@@ -52,7 +52,7 @@ class ApiException(val status: Int, message: String) : Exception(message) {
 }
 
 typealias LocationFix = ApiDriverLocationPostRequestPointsInner
-typealias IssueType = ApiCitizenIssuesPostRequest.Type
+typealias IssueType = ReportCitizenIssueRequest.Type
 
 /**
  * The calls the Android apps make to apps/api. Request and response types are
@@ -145,18 +145,18 @@ class LimaApi(
 
   /** Every active route with its weekly schedule. Needs no session. */
   suspend fun publicRoutes(): List<PublicRoute> =
-    ensureSuccess(client.get("api/public/routes")).body<ApiPublicRoutesGet200Response>().`data`
+    ensureSuccess(client.get("api/public/routes")).body<ListPublicRoutes200Response>().`data`
 
   /** One route with its path and stops, or null when it is unknown or inactive. */
   suspend fun publicRoute(id: String): PublicRouteDetail? {
     val response = client.get("api/public/routes/$id")
     if (response.status == HttpStatusCode.NotFound) return null
-    return ensureSuccess(response).body<ApiPublicRoutesIdGet200Response>().`data`
+    return ensureSuccess(response).body<GetPublicRoute200Response>().`data`
   }
 
   /** The last position of every truck on an active route. */
   suspend fun positions(): List<PublicPosition> =
-    ensureSuccess(client.get("api/public/positions")).body<ApiPublicPositionsGet200Response>().`data`
+    ensureSuccess(client.get("api/public/positions")).body<ListPublicPositions200Response>().`data`
 
   /** When a truck reaches the point, for each route passing it, nearest first. */
   suspend fun arrivals(lat: Double, lng: Double): List<Arrival> =
@@ -172,14 +172,14 @@ class LimaApi(
     ensureSuccess(
       client.post("api/citizen/issues") {
         authorize()
-        setBody(ApiCitizenIssuesPostRequest(type, lat, lng, description))
+        setBody(ReportCitizenIssueRequest(type, lat, lng, description))
       },
     )
   }
 
   /** The signed-in citizen's reports, newest first. */
   suspend fun myIssues(): List<CitizenIssueReport> =
-    ensureSuccess(client.get("api/citizen/issues") { authorize() }).body<ApiCitizenIssuesGet200Response>().`data`
+    ensureSuccess(client.get("api/citizen/issues") { authorize() }).body<ListCitizenIssues200Response>().`data`
 
   private suspend fun HttpRequestBuilder.authorize() {
     session.current()?.token?.let { bearerAuth(it) }

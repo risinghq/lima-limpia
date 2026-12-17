@@ -15,6 +15,7 @@ const POSITIONS_CACHE = 'public, max-age=5, s-maxage=5';
 const routes = createRoute({
   method: 'get',
   path: '/routes',
+  operationId: 'listPublicRoutes',
   tags: ['public'],
   summary: "Every municipality's active routes with their weekly schedule",
   security: [],
@@ -24,6 +25,7 @@ const routes = createRoute({
 const route = createRoute({
   method: 'get',
   path: '/routes/{id}',
+  operationId: 'getPublicRoute',
   tags: ['public'],
   summary: 'One active route with its path and stops',
   security: [],
@@ -37,6 +39,7 @@ const route = createRoute({
 const positions = createRoute({
   method: 'get',
   path: '/positions',
+  operationId: 'listPublicPositions',
   tags: ['public'],
   summary: 'Trucks on an active route with a fix from the last ten minutes',
   security: [],
@@ -46,6 +49,7 @@ const positions = createRoute({
 const arrivals = createRoute({
   method: 'get',
   path: '/arrivals',
+  operationId: 'listArrivals',
   tags: ['public'],
   summary: 'When a truck reaches a point, for each active route passing within 200 m',
   security: [],

@@ -1,0 +1,15 @@
+[tools]
+swift = "6.4.4"
+xcodegen = "2.49.1"
+
+[tasks.test]
+description = "Run the LimaKit tests (Linux or macOS)"
+dir = "LimaKit"
+run = "swift test"
+
+[tasks.build]
+description = "Generate the Xcode project and build the app for the iOS Simulator (macOS only)"
+run = [
+  "xcodegen generate",
+  "xcodebuild -project LimaLimpia.xcodeproj -scheme LimaLimpia -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build",
+]
