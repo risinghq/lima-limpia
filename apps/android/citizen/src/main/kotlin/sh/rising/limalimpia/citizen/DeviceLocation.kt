@@ -1,7 +1,9 @@
 package sh.rising.limalimpia.citizen
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
@@ -19,6 +21,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val FIX_TIMEOUT_MS = 15_000L
+
+val LOCATION_PERMISSIONS = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
+fun hasLocationPermission(context: Context): Boolean = LOCATION_PERMISSIONS.any {
+  ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+}
 
 /**
  * One fix of the phone's position, or null when location is off or no fix

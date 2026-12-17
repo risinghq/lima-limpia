@@ -55,6 +55,15 @@ fun dayAndTime(at: Instant, now: Instant): String {
   return "$day ~${target.format(clock)}"
 }
 
+// Spelled out because the JDK's Spanish short months carry a trailing dot on some phones.
+private val MONTH_SHORT = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic")
+
+/** "17 dic, 09:30" in Lima time: when a report was sent. */
+fun dateAndTime(at: Instant): String {
+  val local = at.atZone(LIMA)
+  return "${local.dayOfMonth} ${MONTH_SHORT[local.monthValue - 1]}, ${local.format(clock)}"
+}
+
 /** "hace 20 s", "hace 3 min": how old a truck's last position is. */
 fun age(recordedAt: String, now: Instant): String {
   val seconds = Duration.between(Instant.parse(recordedAt), now).seconds.coerceAtLeast(0)

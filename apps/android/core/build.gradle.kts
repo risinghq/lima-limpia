@@ -20,7 +20,11 @@ val apiModels = listOf(
   "_api_public_positions_get_200_response",
   "_api_public_routes__id__get_200_response",
   "_api_public_routes_get_200_response",
+  "_api_citizen_issues_get_200_response",
+  "_api_citizen_issues_post_request",
   "AssignmentWithDetails",
+  "AuthUser",
+  "CitizenIssueReport",
   "Organization",
   "PublicPosition",
   "PublicRoute",
@@ -30,7 +34,9 @@ val apiModels = listOf(
   "PublicRouteDetail_allOf_stops",
   "RouteWaypoint",
   "setActiveOrganization_request",
+  "signInEmail_200_response",
   "signInEmail_request",
+  "signUpEmail_request",
 )
 
 // The models come from the API's committed contract, so a change there that
@@ -52,7 +58,8 @@ val generateApiModels = tasks.register<GenerateTask>("generateApiModels") {
       "sourceFolder" to "src/main/kotlin",
     ),
   )
-  typeMappings.set(mapOf("number" to "kotlin.Double", "decimal" to "kotlin.Double"))
+  // A URI stays a string: java.net.URI would need a contextual serializer.
+  typeMappings.set(mapOf("number" to "kotlin.Double", "decimal" to "kotlin.Double", "URI" to "kotlin.String"))
 }
 
 android {

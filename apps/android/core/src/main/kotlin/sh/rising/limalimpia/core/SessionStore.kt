@@ -10,15 +10,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-data class Session(val token: String, val organizationId: String?)
+/**
+ * [name] and [email] are what the server returned at sign-in. The contract has
+ * no call to read them again, so they are kept with the token.
+ */
+data class Session(val token: String, val name: String, val email: String, val organizationId: String?)
 
-/** Holds the signed bearer token and the municipality the session acts in. */
+/** Holds the signed bearer token, its user and the municipality the session acts in. */
 interface SessionStore {
   val session: Flow<Session?>
 
   suspend fun current(): Session? = session.first()
 
-  suspend fun saveToken(token: String)
+  suspend fun saveSignIn(token: String, name: String, email: String)
 
   suspend fun saveOrganization(organizationId: String)
 
@@ -32,11 +36,22 @@ class DataStoreSessionStore(context: Context) : SessionStore {
 
   override val session: Flow<Session?> =
     store.data.map { prefs ->
-      prefs[TOKEN]?.let { Session(token = it, organizationId = prefs[ORGANIZATION_ID]) }
+      prefs[TOKEN]?.let {
+        Session(
+          token = it,
+          name = prefs[NAME].orEmpty(),
+          email = prefs[EMAIL].orEmpty(),
+          organizationId = prefs[ORGANIZATION_ID],
+        )
+      }
     }
 
-  override suspend fun saveToken(token: String) {
-    store.edit { it[TOKEN] = token }
+  override suspend fun saveSignIn(token: String, name: String, email: String) {
+    store.edit {
+      it[TOKEN] = token
+      it[NAME] = name
+      it[EMAIL] = email
+    }
   }
 
   override suspend fun saveOrganization(organizationId: String) {
@@ -49,6 +64,8 @@ class DataStoreSessionStore(context: Context) : SessionStore {
 
   private companion object {
     val TOKEN = stringPreferencesKey("token")
+    val NAME = stringPreferencesKey("name")
+    val EMAIL = stringPreferencesKey("email")
     val ORGANIZATION_ID = stringPreferencesKey("organization_id")
   }
 }
