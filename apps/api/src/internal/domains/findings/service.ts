@@ -1,4 +1,4 @@
-import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
+import type { DistrictsScope, OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
 
 import type { DayWindow, RouteRuns, RouteScore, Scorecard, ScorecardTotals } from './models';
@@ -23,7 +23,11 @@ export class ScorecardService {
     this.findingsRepo = findingsRepo;
   }
 
-  async getScorecard(scope: OrganizationScope, query: Partial<DayWindow>, now = new Date()): Promise<Scorecard> {
+  async getScorecard(
+    scope: OrganizationScope | DistrictsScope,
+    query: Partial<DayWindow>,
+    now = new Date(),
+  ): Promise<Scorecard> {
     const window = resolveWindow(query, now);
     const [routes, hotspots] = await Promise.all([
       this.findingsRepo.findRouteScores(scope, window, SERVED_COVERAGE),
@@ -65,7 +69,7 @@ function shiftDay(day: string, offset: number): string {
 }
 
 /** Sums the route rows. The mean coverage weighs each route by its completed runs. */
-function totalsOf(routes: RouteScore[]): ScorecardTotals {
+export function totalsOf(routes: RouteScore[]): ScorecardTotals {
   let planned = 0;
   let completed = 0;
   let served = 0;

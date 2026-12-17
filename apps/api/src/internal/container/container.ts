@@ -14,6 +14,9 @@ import { ScorecardService } from '@/internal/domains/findings/service';
 import { createHealthHandler } from '@/internal/domains/health/handler';
 import { IssueRepository } from '@/internal/domains/issues/repository';
 import { LocationRepository } from '@/internal/domains/locations/repository';
+import { createMetropolitanHandler } from '@/internal/domains/metropolitan/handler';
+import { MetropolitanRepository } from '@/internal/domains/metropolitan/repository';
+import { MetropolitanService } from '@/internal/domains/metropolitan/service';
 import { MunicipalityRepository } from '@/internal/domains/municipalities/repository';
 import { createPublicHandler } from '@/internal/domains/public/handler';
 import { PublicRepository } from '@/internal/domains/public/repository';
@@ -52,6 +55,7 @@ export function createContainer() {
   const supportRepo = new SupportRepository(db);
   const municipalityRepo = new MunicipalityRepository(db);
   const publicRepo = new PublicRepository(db);
+  const metropolitanRepo = new MetropolitanRepository(db);
 
   const emailService = new EmailService(config.email);
   const authService = new AuthService({ config, db, emailService });
@@ -61,6 +65,7 @@ export function createContainer() {
   const citizenService = new CitizenService({ issueRepo, municipalityRepo, profileRepo });
   const publicService = new PublicService({ publicRepo });
   const scorecardService = new ScorecardService({ findingsRepo });
+  const metropolitanService = new MetropolitanService({ metropolitanRepo, scorecardService, truckRepo });
 
   const corsMiddleware = createCorsMiddleware(config);
   const authMiddleware = createAuthMiddleware(authService, supportRepo);
@@ -82,6 +87,7 @@ export function createContainer() {
   const healthHandler = createHealthHandler();
   const publicHandler = createPublicHandler(publicService);
   const scorecardHandler = createScorecardHandler(scorecardService, permissionMiddleware);
+  const metropolitanHandler = createMetropolitanHandler(metropolitanService, permissionMiddleware);
 
   return {
     getHandlers: () => ({
@@ -90,6 +96,7 @@ export function createContainer() {
       citizen: citizenHandler,
       driver: driverHandler,
       health: healthHandler,
+      metropolitan: metropolitanHandler,
       public: publicHandler,
       scorecard: scorecardHandler,
       support: supportHandler,

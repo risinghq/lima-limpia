@@ -20,6 +20,7 @@ export const TruckSchema = z
   .openapi('Truck');
 
 export const TruckWithDetailsSchema = TruckSchema.extend({
+  organization_id: z.string().openapi({ description: 'The municipality that runs the truck' }),
   lat: z.number().nullish(),
   lng: z.number().nullish(),
   location_updated_at: z.iso.datetime().nullish(),

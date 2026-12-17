@@ -1,4 +1,4 @@
-import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
+import type { DistrictsScope, OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
 
 import type { DayWindow, Hotspot, RouteRuns, RouteScore } from './models';
@@ -17,7 +17,11 @@ export class FindingsRepository extends TenantRepository {
     });
   }
 
-  async findRouteScores(scope: OrganizationScope, window: DayWindow, servedCoverage: number): Promise<RouteScore[]> {
+  async findRouteScores(
+    scope: OrganizationScope | DistrictsScope,
+    window: DayWindow,
+    servedCoverage: number,
+  ): Promise<RouteScore[]> {
     const { rows } = await this.read<RouteScore>(scope, ScorecardQueries.findRouteScores, [
       window.from,
       window.to,
@@ -27,7 +31,7 @@ export class FindingsRepository extends TenantRepository {
   }
 
   async findHotspots(
-    scope: OrganizationScope,
+    scope: OrganizationScope | DistrictsScope,
     window: DayWindow,
     radiusMetres: number,
     minReports: number,

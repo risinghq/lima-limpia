@@ -12,6 +12,7 @@
     "setup:municipality": "bun --env-file=../../.env scripts/create-municipality.ts",
     "setup:boundary": "bun --env-file=../../.env scripts/load-boundary.ts",
     "setup:support": "bun --env-file=../../.env scripts/create-support.ts",
+    "setup:metropolitan": "bun --env-file=../../.env scripts/link-districts.ts",
     "db:seed": "bun --env-file=../../.env scripts/seed.ts",
     "db:migrate": "bun --env-file=../../.env drizzle-kit migrate --config ./drizzle.config.ts",
     "db:studio": "drizzle-kit studio",

@@ -40,20 +40,34 @@ export function bindScope(query: TenantQuery, scope: Scope, params: readonly unk
   const values = [...params];
   if (scope.kind === 'organization') {
     values.push(scope.organizationId);
+  } else if (scope.kind === 'districts') {
+    values.push(scope.organizationIds);
   }
 
   const text = query.text
     .replaceAll(new RegExp(SCOPE_MARKER, 'g'), (_marker, alias: string) => {
-      if (scope.kind === 'organization') {
-        return `${alias}.organization_id = ${organizationParam}`;
+      switch (scope.kind) {
+        case 'organization':
+          return `${alias}.organization_id = ${organizationParam}`;
+        case 'districts':
+          return `${alias}.organization_id = ANY(${organizationParam}::text[])`;
+        case 'all':
+          return 'TRUE';
+        case 'unassigned':
+          return `${alias}.organization_id IS NULL`;
       }
-      return scope.kind === 'all' ? 'TRUE' : `${alias}.organization_id IS NULL`;
     })
     .replaceAll(new RegExp(ORGANIZATION_ID_MARKER, 'g'), () => {
-      if (scope.kind === 'all') {
-        throw new Error('A row cannot be written into all organizations.');
+      switch (scope.kind) {
+        case 'organization':
+          return organizationParam;
+        case 'unassigned':
+          return 'NULL';
+        case 'all':
+          throw new Error('A row cannot be written into all organizations.');
+        case 'districts':
+          throw new Error('A row cannot be written into several districts at once.');
       }
-      return scope.kind === 'organization' ? organizationParam : 'NULL';
     });
 
   return { text, values };

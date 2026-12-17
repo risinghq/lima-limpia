@@ -1151,6 +1151,206 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/metropolitan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The districts this municipality oversees, empty when it oversees none */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The districts */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['District'][];
+            };
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/metropolitan/scorecard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** How well each overseen district served its routes over a window of days */
+    get: {
+      parameters: {
+        query?: {
+          /** @description First day, included. Defaults to six days before `to` */
+          from?: string;
+          /** @description Last day, included. Defaults to today in Lima */
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The scorecard by district */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['MetropolitanScorecard'];
+            };
+          };
+        };
+        /** @description The request does not match its schema */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ValidationError'];
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description This municipality oversees no districts */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/metropolitan/trucks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Active trucks across every overseen district, with their last position */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The trucks */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['TruckWithDetails'][];
+            };
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description This municipality oversees no districts */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/driver/route/current': {
     parameters: {
       query?: never;
@@ -1775,6 +1975,8 @@ export interface components {
       };
     };
     TruckWithDetails: components['schemas']['Truck'] & {
+      /** @description The municipality that runs the truck */
+      organization_id: string;
       lat?: number | null;
       lng?: number | null;
       /** Format: date-time */
@@ -1872,6 +2074,8 @@ export interface components {
     };
     RouteScore: {
       route_id: string;
+      /** @description The municipality that runs the route */
+      organization_id: string;
       name: string;
       /** @description Runs the schedule or an assignment called for */
       planned_runs: number;
@@ -1913,6 +2117,47 @@ export interface components {
     Coordinate: {
       lat: number;
       lng: number;
+    };
+    District: {
+      id: string;
+      name: string;
+      slug: string;
+    };
+    MetropolitanScorecard: {
+      /** @description First day of the window, YYYY-MM-DD */
+      from: string;
+      /** @description Last day of the window, YYYY-MM-DD */
+      to: string;
+      totals: {
+        /** @description Runs the schedule or an assignment called for */
+        planned_runs: number;
+        /** @description Runs completed and measured */
+        completed_runs: number;
+        /** @description Completed runs that covered at least 90% of the route */
+        served_runs: number;
+        /** @description Mean share of the route covered, 0 to 1 */
+        mean_coverage: number | null;
+        /** @description Stops the truck never reached on a completed run */
+        missed_stops: number;
+      };
+      /** @description Worst served first; districts with no run in the window last */
+      districts: components['schemas']['DistrictScore'][];
+      /** @description Clusters of citizen reports across every district */
+      hotspots: components['schemas']['Hotspot'][];
+    };
+    DistrictScore: components['schemas']['District'] & {
+      /** @description Routes that had a planned or completed run in the window */
+      routes: number;
+      /** @description Runs the schedule or an assignment called for */
+      planned_runs: number;
+      /** @description Runs completed and measured */
+      completed_runs: number;
+      /** @description Completed runs that covered at least 90% of the route */
+      served_runs: number;
+      /** @description Mean share of the route covered, 0 to 1 */
+      mean_coverage: number | null;
+      /** @description Stops the truck never reached on a completed run */
+      missed_stops: number;
     };
     AssignmentWithDetails: components['schemas']['RouteAssignment'] & {
       route_name: string;

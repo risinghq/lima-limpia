@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { allOrganizations, organizationScope, unassignedScope } from '@/internal/shared/tenancy/scope';
+import { allOrganizations, districtsScope, organizationScope, unassignedScope } from '@/internal/shared/tenancy/scope';
 import { bindScope, tenantQuery } from '@/internal/shared/tenancy/tenant-query';
 
 describe('tenantQuery', () => {
@@ -55,5 +55,23 @@ describe('bindScope', () => {
 
   test('an empty organization id never widens the query', () => {
     expect(() => organizationScope('')).toThrow();
+  });
+
+  test('a districts scope binds its organizations as one array parameter', () => {
+    const bound = bindScope(read, districtsScope(['org-1', 'org-2']), [true]);
+
+    expect(bound.text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND t.organization_id = ANY($2::text[])');
+    expect(bound.values).toEqual([true, ['org-1', 'org-2']]);
+  });
+
+  test('refuses to insert a row under a districts scope', () => {
+    const insert = tenantQuery('INSERT INTO truck (id, organization_id) VALUES ($1, {{organization_id}})');
+
+    expect(() => bindScope(insert, districtsScope(['org-1']), ['t'])).toThrow('several districts');
+  });
+
+  test('an empty district list never becomes a scope', () => {
+    expect(() => districtsScope([])).toThrow();
+    expect(() => districtsScope([''])).toThrow();
   });
 });

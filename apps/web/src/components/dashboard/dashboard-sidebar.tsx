@@ -3,6 +3,7 @@
 import type { AuthUser } from '@lima-garbage/api-types';
 import {
   Bell,
+  Building2,
   ClipboardCheck,
   LayoutDashboard,
   Leaf,
@@ -40,6 +41,8 @@ const navigation: NavItem[] = [
   { name: 'Vehículos', href: '/trucks', icon: Truck },
   { name: 'Cumplimiento', href: '/scorecard', icon: ClipboardCheck },
 ];
+
+const districtNavigation: NavItem = { name: 'Distritos', href: '/metropolitan', icon: Building2 };
 
 const adminNavigation: NavItem[] = [
   { name: 'Configuración', href: '/settings', icon: Settings, roles: ['admin', 'owner'] },
@@ -82,11 +85,12 @@ function UserInfo({ user }: { user: AuthUser }) {
 interface DashboardSidebarProps {
   user: AuthUser;
   memberRoles: string[];
+  showDistricts: boolean;
 }
 
-export function DashboardSidebar({ user, memberRoles }: DashboardSidebarProps) {
+export function DashboardSidebar({ user, memberRoles, showDistricts }: DashboardSidebarProps) {
   const pathname = usePathname();
-  const allNavItems = [...navigation, ...adminNavigation];
+  const allNavItems = [...navigation, ...(showDistricts ? [districtNavigation] : []), ...adminNavigation];
   const navItems = allNavItems.filter((item) => !item.roles || item.roles.some((role) => memberRoles.includes(role)));
 
   const sidebarContent = (

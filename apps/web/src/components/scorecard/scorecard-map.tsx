@@ -28,12 +28,15 @@ export interface ScorecardMapProps {
   path?: Coordinate[];
   missed?: Coordinate[][];
   hotspots?: Hotspot[];
+  /** Last known truck positions. */
+  trucks?: Coordinate[];
 }
 
 const FIT_PADDING = 48;
 const NO_PATH: Coordinate[] = [];
 const NO_SECTIONS: Coordinate[][] = [];
 const NO_HOTSPOTS: Hotspot[] = [];
+const NO_TRUCKS: Coordinate[] = [];
 
 function position({ lat, lng }: Coordinate): Position {
   return [lng, lat];
@@ -52,19 +55,19 @@ function lines(sections: Coordinate[][]): FeatureCollection {
   };
 }
 
-function points(hotspots: Hotspot[]): FeatureCollection {
+function points(spots: (Coordinate & { reports?: number })[]): FeatureCollection {
   return {
     type: 'FeatureCollection',
-    features: hotspots.map((hotspot) => ({
+    features: spots.map((spot) => ({
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: position(hotspot) },
-      properties: { reports: hotspot.reports },
+      geometry: { type: 'Point', coordinates: position(spot) },
+      properties: { reports: spot.reports ?? 0 },
     })),
   };
 }
 
 function addLayers(map: maplibregl.Map): void {
-  for (const source of ['path', 'missed', 'hotspots']) {
+  for (const source of ['path', 'missed', 'hotspots', 'trucks']) {
     map.addSource(source, { type: 'geojson', data: EMPTY });
   }
   map.addLayer({
@@ -94,6 +97,24 @@ function addLayers(map: maplibregl.Map): void {
       'circle-stroke-width': 2,
     },
   });
+  map.addLayer({
+    id: 'trucks',
+    type: 'circle',
+    source: 'trucks',
+    paint: {
+      'circle-radius': 6,
+      'circle-color': PRIMARY,
+      'circle-stroke-color': '#ffffff',
+      'circle-stroke-width': 2,
+    },
+  });
+}
+
+function draw(map: maplibregl.Map, data: Required<ScorecardMapProps>): void {
+  setData(map, 'path', lines([data.path]));
+  setData(map, 'missed', lines(data.missed));
+  setData(map, 'hotspots', points(data.hotspots));
+  setData(map, 'trucks', points(data.trucks));
 }
 
 function fit(map: maplibregl.Map, coordinates: Coordinate[]): void {
@@ -107,13 +128,18 @@ function fit(map: maplibregl.Map, coordinates: Coordinate[]): void {
   map.fitBounds(bounds, { padding: FIT_PADDING, maxZoom: STREET_ZOOM, duration: 0 });
 }
 
-export function ScorecardMap({ path = NO_PATH, missed = NO_SECTIONS, hotspots = NO_HOTSPOTS }: ScorecardMapProps) {
+export function ScorecardMap({
+  path = NO_PATH,
+  missed = NO_SECTIONS,
+  hotspots = NO_HOTSPOTS,
+  trucks = NO_TRUCKS,
+}: ScorecardMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   // The map is created once, so its style handler reads the latest data through this ref.
-  const latest = useRef({ path, missed, hotspots });
+  const latest = useRef({ path, missed, hotspots, trucks });
   useEffect(() => {
-    latest.current = { path, missed, hotspots };
+    latest.current = { path, missed, hotspots, trucks };
   });
 
   useEffect(() => {
@@ -128,14 +154,12 @@ export function ScorecardMap({ path = NO_PATH, missed = NO_SECTIONS, hotspots = 
       attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    const { path: route, hotspots: spots } = latest.current;
-    fit(map, route.length > 0 ? route : spots);
+    const { path: route, hotspots: spots, trucks: fleet } = latest.current;
+    fit(map, route.length > 0 ? route : [...spots, ...fleet]);
     map.on('style.load', () => {
       showSpanishLabels(map);
       addLayers(map);
-      setData(map, 'path', lines([latest.current.path]));
-      setData(map, 'missed', lines(latest.current.missed));
-      setData(map, 'hotspots', points(latest.current.hotspots));
+      draw(map, latest.current);
     });
     const stopFollowing = followColorScheme(map);
     mapRef.current = map;
@@ -149,11 +173,9 @@ export function ScorecardMap({ path = NO_PATH, missed = NO_SECTIONS, hotspots = 
   useEffect(() => {
     const map = mapRef.current;
     if (map?.isStyleLoaded()) {
-      setData(map, 'path', lines([path]));
-      setData(map, 'missed', lines(missed));
-      setData(map, 'hotspots', points(hotspots));
+      draw(map, { path, missed, hotspots, trucks });
     }
-  }, [path, missed, hotspots]);
+  }, [path, missed, hotspots, trucks]);
 
   return <div ref={container} className="h-full w-full" />;
 }

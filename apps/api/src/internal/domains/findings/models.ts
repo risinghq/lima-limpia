@@ -11,6 +11,7 @@ export interface DayWindow {
 
 export interface RouteScore {
   route_id: string;
+  organization_id: string;
   name: string;
   planned_runs: number;
   completed_runs: number;

@@ -14,7 +14,7 @@ const Window = {
   to: z.string().openapi({ description: 'Last day of the window, YYYY-MM-DD' }),
 };
 
-const Counts = {
+export const Counts = {
   planned_runs: z.number().int().openapi({ description: 'Runs the schedule or an assignment called for' }),
   completed_runs: z.number().int().openapi({ description: 'Runs completed and measured' }),
   served_runs: z.number().int().openapi({ description: 'Completed runs that covered at least 90% of the route' }),
@@ -25,6 +25,7 @@ const Counts = {
 export const RouteScoreSchema = z
   .object({
     route_id: z.string(),
+    organization_id: z.string().openapi({ description: 'The municipality that runs the route' }),
     name: z.string(),
     ...Counts,
     median_minutes_late: z
