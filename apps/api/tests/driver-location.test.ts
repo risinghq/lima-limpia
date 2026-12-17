@@ -4,6 +4,7 @@ import type { PoolClient } from 'pg';
 
 import { AssignmentRepository } from '@/internal/domains/assignments/repository';
 import { DriverService } from '@/internal/domains/driver/service';
+import { FindingsRepository } from '@/internal/domains/findings/repository';
 import { IssueRepository } from '@/internal/domains/issues/repository';
 import { LocationRepository } from '@/internal/domains/locations/repository';
 import { RouteRepository } from '@/internal/domains/routes/repository';
@@ -69,6 +70,7 @@ const driverService = new DriverService({
   routeRepo: new RouteRepository(db),
   issueRepo: new IssueRepository(db),
   locationRepo: new LocationRepository(db),
+  findingsRepo: new FindingsRepository(db),
 });
 
 const racingDb = new Database(loadConfig().database);
@@ -80,6 +82,7 @@ const racingService = new DriverService({
   routeRepo: new RouteRepository(racingDb),
   issueRepo: new IssueRepository(racingDb),
   locationRepo: new LocationRepository(racingDb),
+  findingsRepo: new FindingsRepository(racingDb),
 });
 
 const ORGANIZATION_ID = 'driver-location-organization';

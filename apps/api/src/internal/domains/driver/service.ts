@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
 
 import type { AssignmentWithDetails } from '../assignments/models';
 import type { AssignmentRepository } from '../assignments/repository';
+import type { FindingsRepository } from '../findings/repository';
 import type { CreateDriverIssueRequest } from '../issues/models';
 import type { IssueRepository } from '../issues/repository';
 import type { LocationFix } from '../locations/models';
@@ -15,6 +16,7 @@ interface DriverServiceDependencies {
   routeRepo: RouteRepository;
   issueRepo: IssueRepository;
   locationRepo: LocationRepository;
+  findingsRepo: FindingsRepository;
 }
 
 /** Every method acts for a driver inside the municipality of their active organization. */
@@ -23,13 +25,15 @@ export class DriverService extends BaseService {
   private readonly routeRepo: RouteRepository;
   private readonly issueRepo: IssueRepository;
   private readonly locationRepo: LocationRepository;
+  private readonly findingsRepo: FindingsRepository;
 
-  constructor({ assignmentRepo, routeRepo, issueRepo, locationRepo }: DriverServiceDependencies) {
+  constructor({ assignmentRepo, routeRepo, issueRepo, locationRepo, findingsRepo }: DriverServiceDependencies) {
     super();
     this.assignmentRepo = assignmentRepo;
     this.routeRepo = routeRepo;
     this.issueRepo = issueRepo;
     this.locationRepo = locationRepo;
+    this.findingsRepo = findingsRepo;
   }
 
   async getCurrentRoute(scope: OrganizationScope, driverId: string): Promise<AssignmentWithDetails> {
@@ -53,6 +57,12 @@ export class DriverService extends BaseService {
     const completed = await this.assignmentRepo.complete(scope, id, driverId);
     if (!completed) {
       throw new NotFoundError('Assignment not found or could not be completed');
+    }
+    // The run is already complete; a failed measurement must not tell the driver otherwise.
+    try {
+      await this.findingsRepo.measureRun(scope, id);
+    } catch (error) {
+      console.error(`Could not measure assignment ${id}`, error);
     }
   }
 

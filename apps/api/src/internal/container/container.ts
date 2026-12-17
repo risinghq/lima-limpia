@@ -8,6 +8,7 @@ import { CitizenProfileRepository } from '@/internal/domains/citizen/repository'
 import { CitizenService } from '@/internal/domains/citizen/service';
 import { createDriverHandler } from '@/internal/domains/driver/handler';
 import { DriverService } from '@/internal/domains/driver/service';
+import { FindingsRepository } from '@/internal/domains/findings/repository';
 import { createHealthHandler } from '@/internal/domains/health/handler';
 import { IssueRepository } from '@/internal/domains/issues/repository';
 import { LocationRepository } from '@/internal/domains/locations/repository';
@@ -44,6 +45,7 @@ export function createContainer() {
   const issueRepo = new IssueRepository(db);
   const userRepo = new UserRepository(db);
   const locationRepo = new LocationRepository(db);
+  const findingsRepo = new FindingsRepository(db);
   const profileRepo = new CitizenProfileRepository(db);
   const supportRepo = new SupportRepository(db);
   const municipalityRepo = new MunicipalityRepository(db);
@@ -53,7 +55,7 @@ export function createContainer() {
   const authService = new AuthService({ config, db, emailService });
   const supportService = new SupportService({ supportRepo, issueRepo, authService });
   const adminService = new AdminService({ truckRepo, routeRepo, assignmentRepo, issueRepo, userRepo, authService });
-  const driverService = new DriverService({ assignmentRepo, routeRepo, issueRepo, locationRepo });
+  const driverService = new DriverService({ assignmentRepo, routeRepo, issueRepo, locationRepo, findingsRepo });
   const citizenService = new CitizenService({ issueRepo, municipalityRepo, profileRepo });
   const publicService = new PublicService({ publicRepo });
 
