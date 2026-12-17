@@ -26,6 +26,7 @@ jobs:
       check: ${{ steps.paths.outputs.check }}
       android: ${{ steps.paths.outputs.android }}
       ios: ${{ steps.paths.outputs.ios }}
+      boot: ${{ steps.paths.outputs.boot }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,6 +73,7 @@ jobs:
             echo "check=$(grep -Evq '^apps/(android|ios)/' changed.txt && echo true || echo false)"
             echo "android=$(match "$shared|^mise\.toml$|^apps/api/openapi\.json$|^apps/android/")"
             if [ "$ios_contract" = true ]; then echo ios=true; else echo "ios=$(match "$shared|^\.github/scripts/openapi-slice\.mjs$|^apps/ios/")"; fi
+            echo "boot=$(match "$shared|^(Dockerfile|\.dockerignore|compose\.yaml|bun\.lock|mise\.toml)$|(^|/)package\.json$|^apps/web/next\.config\.ts$|^apps/api/src/(cmd|internal/shared)/|^packages/database/")"
           } | tee -a "$GITHUB_OUTPUT"
 
   check:
@@ -136,3 +138,24 @@ jobs:
       - run: swift test
         working-directory: apps/ios/LimaKit
       - run: mise run build
+
+  # Builds the self-hosting images and starts the stack from compose.yaml.
+  boot:
+    needs: changes
+    if: needs.changes.outputs.boot == 'true'
+    runs-on: ubuntu-latest
+
+    env:
+      BETTER_AUTH_SECRET: boot-check-secret-not-used-anywhere-else
+      RESEND_API_KEY: re_boot_check
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: docker compose up --build --detach --wait api web
+      - run: curl --fail --silent --show-error http://localhost:4000/api/health
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:3000/signin
+      - if: failure()
+        run: docker compose logs

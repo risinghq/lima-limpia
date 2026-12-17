@@ -19,7 +19,6 @@ export class Database implements DatabaseInterface {
   constructor(config: DatabaseConfig) {
     this.pool = new Pool({
       connectionString: config.url,
-      ssl: config.ssl ? { rejectUnauthorized: false } : false,
       max: config.maxConnections,
       idleTimeoutMillis: config.idleTimeoutMs,
       connectionTimeoutMillis: config.connectionTimeoutMs,

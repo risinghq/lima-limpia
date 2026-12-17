@@ -1,0 +1,102 @@
+# A complete deployment on one machine: PostGIS, migrations, the API and the web dashboard.
+# docs/self-hosting.md explains the variables and the first-run setup.
+
+name: lima-limpia
+
+x-api-build: &api-build
+  context: .
+  target: api
+
+x-database-url: &database-url ${HOSTED_DATABASE_URL:-postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres}
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    build: *api-build
+    image: lima-limpia-api
+    working_dir: /app/packages/database
+    command: ["bun", "run", "db:migrate"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: *api-build
+    image: lima-limpia-api
+    environment:
+      DATABASE_URL: *database-url
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: ${API_URL:-http://localhost:4000}
+      TRUSTED_ORIGINS: ${PUBLIC_URL:-http://localhost:3000},${API_URL:-http://localhost:4000}
+      CORS_ORIGINS: ${PUBLIC_URL:-http://localhost:3000},${API_URL:-http://localhost:4000}
+      RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY in .env}
+      EMAIL_FROM: ${EMAIL_FROM:-onboarding@resend.dev}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Lima Limpia}
+    ports:
+      - ${API_PORT:-4000}:4000
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch("http://localhost:4000/api/health").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+    image: lima-limpia-web
+    environment:
+      API_BASE_URL: http://api:4000
+    ports:
+      - ${WEB_PORT:-3000}:3000
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch("http://localhost:3000/signin").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # One-off commands against the same database: docker compose run --rm setup bun run setup:municipality
+  setup:
+    image: lima-limpia-api
+    profiles: [tools]
+    working_dir: /app/packages/database
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
