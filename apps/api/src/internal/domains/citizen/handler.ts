@@ -1,5 +1,6 @@
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { MiddlewareHandler } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 
 import { createOpenApiRouter, jsonBody, jsonData, jsonError, validationFailed } from '@/internal/shared/utils/openapi';
 
@@ -56,6 +57,63 @@ const listIssues = createRoute({
   },
 });
 
+// Clients shrink a photo to about 1280 px before upload, which lands near 200 KB.
+const MAX_PHOTO_BYTES = 1024 * 1024;
+
+const PhotoSchema = z.object({ id: z.uuid(), url: z.url() }).openapi('Photo');
+
+const uploadPhoto = createRoute({
+  method: 'post',
+  path: '/photos',
+  operationId: 'uploadCitizenPhoto',
+  tags: ['citizen'],
+  summary: 'Upload a JPEG photo for a report',
+  request: {
+    body: {
+      content: { 'image/jpeg': { schema: z.string().openapi({ type: 'string', format: 'binary' }) } },
+      required: true,
+    },
+  },
+  responses: {
+    201: jsonData(PhotoSchema, 'The photo is stored; send its url as photo_url'),
+    400: jsonError('The body is not a JPEG image'),
+    413: jsonError('The photo is larger than 1 MB'),
+    ...denied,
+  },
+});
+
+const PushTokenSchema = z.object({
+  token: z.string().min(1).max(4096),
+  device_type: z.enum(['ios', 'android']),
+});
+
+const registerPushToken = createRoute({
+  method: 'put',
+  path: '/push-token',
+  operationId: 'registerCitizenPushToken',
+  tags: ['citizen'],
+  summary: "Register this device's push token",
+  request: { body: jsonBody(PushTokenSchema) },
+  responses: {
+    200: jsonData(OkSchema, 'The token is stored'),
+    400: validationFailed,
+    ...denied,
+  },
+});
+
+const removePushToken = createRoute({
+  method: 'delete',
+  path: '/push-token/{token}',
+  operationId: 'removeCitizenPushToken',
+  tags: ['citizen'],
+  summary: 'Stop push alerts on this device, as at sign-out',
+  request: { params: z.object({ token: z.string().min(1) }) },
+  responses: {
+    200: jsonData(OkSchema, 'The token is removed'),
+    ...denied,
+  },
+});
+
 export function createCitizenHandler(
   citizenService: CitizenService,
   citizenOnlyMiddleware: MiddlewareHandler<AuthEnv>,
@@ -63,6 +121,13 @@ export function createCitizenHandler(
   const citizen = createOpenApiRouter<AuthEnv>();
 
   citizen.use('*', citizenOnlyMiddleware);
+  citizen.use(
+    '/photos',
+    bodyLimit({
+      maxSize: MAX_PHOTO_BYTES,
+      onError: (c) => c.json({ error: 'The photo is larger than 1 MB' }, 413),
+    }),
+  );
 
   citizen.openapi(updateLocation, async (c) => {
     const { lat, lng } = c.req.valid('json');
@@ -76,6 +141,22 @@ export function createCitizenHandler(
   });
 
   citizen.openapi(listIssues, async (c) => c.json({ data: await citizenService.getUserIssues(c.get('user').id) }, 200));
+
+  citizen.openapi(uploadPhoto, async (c) => {
+    const content = Buffer.from(await c.req.arrayBuffer());
+    return c.json({ data: await citizenService.savePhoto(c.get('user').id, content) }, 201);
+  });
+
+  citizen.openapi(registerPushToken, async (c) => {
+    const { token, device_type } = c.req.valid('json');
+    await citizenService.registerPushToken(c.get('user').id, token, device_type);
+    return c.json({ data: { success: true as const } }, 200);
+  });
+
+  citizen.openapi(removePushToken, async (c) => {
+    await citizenService.removePushToken(c.get('user').id, c.req.valid('param').token);
+    return c.json({ data: { success: true as const } }, 200);
+  });
 
   return citizen;
 }

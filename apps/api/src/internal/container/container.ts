@@ -1,5 +1,7 @@
 import { createAdminHandler } from '@/internal/domains/admin/handler';
 import { AdminService } from '@/internal/domains/admin/service';
+import { AlertRepository } from '@/internal/domains/alerts/repository';
+import { ArrivalAlertService } from '@/internal/domains/alerts/service';
 import { AssignmentRepository } from '@/internal/domains/assignments/repository';
 import { createAuthHandler } from '@/internal/domains/auth/handler';
 import { AuthService } from '@/internal/domains/auth/service';
@@ -43,6 +45,7 @@ import {
 import { createCorsMiddleware } from '@/internal/shared/middleware/cors';
 import { EmailService } from '@/internal/shared/services/email';
 import { OsrmClient } from '@/internal/shared/services/osrm';
+import { PushClient } from '@/internal/shared/services/push';
 
 export function createContainer() {
   const config = loadConfig();
@@ -61,13 +64,27 @@ export function createContainer() {
   const publicRepo = new PublicRepository(db);
   const metropolitanRepo = new MetropolitanRepository(db);
   const proposalRepo = new RouteProposalRepository(db);
+  const alertRepo = new AlertRepository(db);
 
   const emailService = new EmailService(config.email);
   const authService = new AuthService({ config, db, emailService });
   const supportService = new SupportService({ supportRepo, issueRepo, authService });
   const adminService = new AdminService({ truckRepo, routeRepo, assignmentRepo, issueRepo, userRepo, authService });
-  const driverService = new DriverService({ assignmentRepo, routeRepo, issueRepo, locationRepo, findingsRepo });
-  const citizenService = new CitizenService({ issueRepo, municipalityRepo, profileRepo });
+  const arrivalAlerts = new ArrivalAlertService({ alertRepo, profileRepo, push: new PushClient(config.push) });
+  const driverService = new DriverService({
+    assignmentRepo,
+    routeRepo,
+    issueRepo,
+    locationRepo,
+    findingsRepo,
+    arrivalAlerts,
+  });
+  const citizenService = new CitizenService({
+    issueRepo,
+    municipalityRepo,
+    profileRepo,
+    photoBaseUrl: `${config.auth.baseURL}/api/public/photos`,
+  });
   const publicService = new PublicService({ publicRepo });
   const scorecardService = new ScorecardService({ findingsRepo });
   const metropolitanService = new MetropolitanService({ metropolitanRepo, scorecardService, truckRepo });
@@ -91,7 +108,7 @@ export function createContainer() {
     impersonatedSessionMiddleware,
   );
   const healthHandler = createHealthHandler();
-  const publicHandler = createPublicHandler(publicService);
+  const publicHandler = createPublicHandler(publicService, citizenService);
   const scorecardHandler = createScorecardHandler(scorecardService, permissionMiddleware);
   const metropolitanHandler = createMetropolitanHandler(metropolitanService, permissionMiddleware);
   const routeProposalHandler = createRouteProposalHandler(proposalService, permissionMiddleware);

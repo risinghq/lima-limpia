@@ -18,6 +18,9 @@ export class Database {
   async clean(): Promise<void> {
     // clean in dependency order
     const tables = [
+      'arrival_alert',
+      'citizen_photo',
+      'push_notification_token',
       'truck_location_history',
       'truck_current_location',
       'driver_issue_report',

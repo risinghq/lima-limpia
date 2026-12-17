@@ -48,6 +48,7 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-onboarding@resend.dev}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Lima Limpia}
       OSRM_URL: ${OSRM_URL:-}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
     ports:
       - ${API_PORT:-4000}:4000
     healthcheck:

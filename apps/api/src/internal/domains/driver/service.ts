@@ -2,6 +2,7 @@ import { BaseService } from '@/internal/shared/services/base-service';
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
 
+import type { ArrivalAlertService } from '../alerts/service';
 import type { AssignmentWithDetails } from '../assignments/models';
 import type { AssignmentRepository } from '../assignments/repository';
 import type { FindingsRepository } from '../findings/repository';
@@ -17,6 +18,7 @@ interface DriverServiceDependencies {
   issueRepo: IssueRepository;
   locationRepo: LocationRepository;
   findingsRepo: FindingsRepository;
+  arrivalAlerts: Pick<ArrivalAlertService, 'notify'>;
 }
 
 /** Every method acts for a driver inside the municipality of their active organization. */
@@ -26,14 +28,23 @@ export class DriverService extends BaseService {
   private readonly issueRepo: IssueRepository;
   private readonly locationRepo: LocationRepository;
   private readonly findingsRepo: FindingsRepository;
+  private readonly arrivalAlerts: Pick<ArrivalAlertService, 'notify'>;
 
-  constructor({ assignmentRepo, routeRepo, issueRepo, locationRepo, findingsRepo }: DriverServiceDependencies) {
+  constructor({
+    assignmentRepo,
+    routeRepo,
+    issueRepo,
+    locationRepo,
+    findingsRepo,
+    arrivalAlerts,
+  }: DriverServiceDependencies) {
     super();
     this.assignmentRepo = assignmentRepo;
     this.routeRepo = routeRepo;
     this.issueRepo = issueRepo;
     this.locationRepo = locationRepo;
     this.findingsRepo = findingsRepo;
+    this.arrivalAlerts = arrivalAlerts;
   }
 
   async getCurrentRoute(scope: OrganizationScope, driverId: string): Promise<AssignmentWithDetails> {
@@ -67,9 +78,15 @@ export class DriverService extends BaseService {
   }
 
   async recordLocations(scope: OrganizationScope, driverId: string, fixes: LocationFix[]): Promise<void> {
-    const recorded = await this.locationRepo.recordDriverLocations(scope, driverId, fixes);
-    if (!recorded) {
+    const assignmentId = await this.locationRepo.recordDriverLocations(scope, driverId, fixes);
+    if (!assignmentId) {
       throw new ValidationError('No active assignment found for location update');
+    }
+    // The fixes are stored; a failed alert must not make the driver's app send them again.
+    try {
+      await this.arrivalAlerts.notify(scope, assignmentId);
+    } catch (error) {
+      console.error(`Could not send arrival alerts for assignment ${assignmentId}`, error);
     }
   }
 

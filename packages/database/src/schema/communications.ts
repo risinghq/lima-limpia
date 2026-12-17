@@ -1,6 +1,7 @@
-import { foreignKey, index, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { foreignKey, index, pgEnum, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 import { member, organization, user } from './auth.ts';
+import { routeAssignment } from './routes.ts';
 
 export const deviceTypeEnum = pgEnum('device_type', ['ios', 'android']);
 
@@ -46,4 +47,20 @@ export const pushNotificationToken = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (table) => [index('push_notification_token_user_idx').on(table.userId)],
+);
+
+// One row per citizen alerted for one run of a route. The primary key makes the alert fire once
+// per run however many fixes arrive inside the ten-minute window.
+export const arrivalAlert = pgTable(
+  'arrival_alert',
+  {
+    routeAssignmentId: text('route_assignment_id')
+      .notNull()
+      .references(() => routeAssignment.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    sentAt: timestamp('sent_at').defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.routeAssignmentId, table.userId] })],
 );
