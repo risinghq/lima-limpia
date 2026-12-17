@@ -1,10 +1,16 @@
 package sh.rising.limalimpia.citizen.ui
 
+import android.content.ActivityNotFoundException
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,19 +30,28 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.Instant
 import sh.rising.limalimpia.citizen.LOCATION_PERMISSIONS
+import sh.rising.limalimpia.citizen.cameraTarget
 import sh.rising.limalimpia.citizen.hasLocationPermission
 import sh.rising.limalimpia.core.IssueType
 import sh.rising.limalimpia.core.model.CitizenIssueReport
@@ -132,6 +149,7 @@ private fun ReportContent(state: ReportState, model: ReportViewModel, modifier: 
           minLines = 3,
           modifier = Modifier.fillMaxWidth(),
         )
+        PhotoField(state, model)
         Text("¿Dónde?", style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           FilterChip(
@@ -160,7 +178,7 @@ private fun ReportContent(state: ReportState, model: ReportViewModel, modifier: 
             focus.clearFocus()
             model.send()
           },
-          enabled = !state.sending && !state.locating && problem == null,
+          enabled = !state.sending && !state.locating && !state.preparingPhoto && problem == null,
           modifier = Modifier.fillMaxWidth(),
         ) {
           if (state.sending) {
@@ -189,6 +207,55 @@ private fun ReportContent(state: ReportState, model: ReportViewModel, modifier: 
       else -> items(reports, key = { it.id }) { ReportRow(it) }
     }
     item { Spacer(Modifier.height(16.dp)) }
+  }
+}
+
+@Composable
+private fun PhotoField(state: ReportState, model: ReportViewModel) {
+  val context = LocalContext.current
+  val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    if (uri != null) model.attachPhoto(uri)
+  }
+  var target by rememberSaveable { mutableStateOf<Uri?>(null) }
+  val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+    val uri = target
+    if (saved && uri != null) model.attachPhoto(uri)
+  }
+  val photo = state.photo
+  when {
+    state.preparingPhoto -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+      Text("Preparando la foto...", style = MaterialTheme.typography.bodyMedium)
+    }
+    photo != null -> {
+      val preview = remember(photo) { BitmapFactory.decodeByteArray(photo, 0, photo.size)?.asImageBitmap() }
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        preview?.let {
+          Image(
+            it,
+            contentDescription = "Foto del reporte",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(72.dp).clip(RoundedCornerShape(8.dp)),
+          )
+        }
+        Text("Foto lista", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        TextButton(onClick = model::removePhoto) { Text("Quitar") }
+      }
+    }
+    else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      OutlinedButton(onClick = {
+        gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+      }) { Text("Elegir foto") }
+      OutlinedButton(onClick = {
+        val uri = cameraTarget(context)
+        target = uri
+        try {
+          camera.launch(uri)
+        } catch (_: ActivityNotFoundException) {
+          model.cameraMissing()
+        }
+      }) { Text("Tomar foto") }
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 package sh.rising.limalimpia.citizen.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 import sh.rising.limalimpia.citizen.GeoPoint
 import sh.rising.limalimpia.citizen.citizenApp
 import sh.rising.limalimpia.citizen.currentLocation
+import sh.rising.limalimpia.citizen.preparePhoto
 import sh.rising.limalimpia.core.ApiException
 import sh.rising.limalimpia.core.IssueType
 import sh.rising.limalimpia.core.model.CitizenIssueReport
@@ -28,6 +30,9 @@ data class ReportState(
   val here: GeoPoint? = null,
   val place: ReportPlace = ReportPlace.PICKUP,
   val locating: Boolean = false,
+  /** The JPEG that goes with the report, already shrunk under the upload limit. */
+  val photo: ByteArray? = null,
+  val preparingPhoto: Boolean = false,
   val sending: Boolean = false,
   val error: String? = null,
   val notice: String? = null,
@@ -96,6 +101,21 @@ class ReportViewModel(app: Application) : AndroidViewModel(app) {
 
   fun dismissNotice() = _state.update { it.copy(notice = null) }
 
+  fun attachPhoto(uri: Uri) {
+    _state.update { it.copy(preparingPhoto = true, error = null) }
+    viewModelScope.launch {
+      val photo = runCatching { preparePhoto(getApplication(), uri) }.getOrNull()
+      _state.update {
+        if (photo != null) it.copy(photo = photo, preparingPhoto = false)
+        else it.copy(preparingPhoto = false, error = UNREADABLE_PHOTO)
+      }
+    }
+  }
+
+  fun removePhoto() = _state.update { it.copy(photo = null, error = null) }
+
+  fun cameraMissing() = _state.update { it.copy(error = "No encontramos una app de cámara. Elige una foto de la galería.") }
+
   /** Loads the citizen's reports; the screen calls it each time the tab opens, so status changes show. */
   fun load() {
     _state.update { it.copy(error = null) }
@@ -107,14 +127,19 @@ class ReportViewModel(app: Application) : AndroidViewModel(app) {
 
   fun send() {
     val current = _state.value
-    if (current.sending || current.problem != null) return
+    if (current.sending || current.preparingPhoto || current.problem != null) return
     val point = current.point ?: return
     _state.update { it.copy(sending = true, error = null) }
     viewModelScope.launch {
       val description = current.description.trim().ifEmpty { null }
-      val sent = call("No pudimos enviar tu reporte. Intenta de nuevo.") { api.reportIssue(current.type, description, point.lat, point.lng) } != null
+      // A 400 from the upload means the server could not read the JPEG.
+      val photoUrl = current.photo?.let { photo -> call(UNREADABLE_PHOTO) { api.uploadPhoto(photo) } }
+      val sent = (current.photo == null || photoUrl != null) &&
+        call("No pudimos enviar tu reporte. Intenta de nuevo.") {
+          api.reportIssue(current.type, description, point.lat, point.lng, photoUrl)
+        } != null
       _state.update {
-        if (sent) it.copy(sending = false, type = IssueType.MISSED_COLLECTION, description = "", notice = "Reporte enviado. Gracias por avisar.")
+        if (sent) it.copy(sending = false, type = IssueType.MISSED_COLLECTION, description = "", photo = null, notice = "Reporte enviado. Gracias por avisar.")
         else it.copy(sending = false)
       }
       if (sent) load()
@@ -132,11 +157,16 @@ class ReportViewModel(app: Application) : AndroidViewModel(app) {
     val message = when (e.status) {
       401 -> "Tu sesión venció. Inicia sesión de nuevo."
       403 -> "Esta cuenta no puede enviar reportes. Usa una cuenta de vecino."
+      413 -> "La foto pesa demasiado. Elige otra."
       429 -> "Demasiados intentos. Espera un momento."
       else -> failed
     }
     _state.update { it.copy(error = message) }
     if (e.status == 401) session.clear()
     null
+  }
+
+  private companion object {
+    const val UNREADABLE_PHOTO = "No pudimos leer la foto. Elige otra."
   }
 }
