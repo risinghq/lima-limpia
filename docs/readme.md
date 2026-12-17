@@ -11,6 +11,7 @@
    log.
 6. [Assignments and locations](assignments.md): the assignment lifecycle and
    when a truck location counts as live.
+7. [Self-hosting](self-hosting.md): run a whole deployment with Docker Compose.
 
 Each workspace has its own readme for running and building it:
 [`apps/api`](../apps/api/readme.md), [`apps/web`](../apps/web/readme.md),

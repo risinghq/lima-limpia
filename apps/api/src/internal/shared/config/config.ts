@@ -17,8 +17,9 @@ function parseCommaSeparatedEnv(key: string, defaultValue: string): string[] {
 }
 
 export interface DatabaseConfig {
+  // TLS follows the connection string's sslmode, so a hosted database sets sslmode=require
+  // and a database on the same private network needs none.
   url: string;
-  ssl: boolean;
   maxConnections: number;
   idleTimeoutMs: number;
   connectionTimeoutMs: number;
@@ -54,7 +55,6 @@ export function loadConfig(): Config {
   return {
     database: {
       url: mustGetEnv('DATABASE_URL'),
-      ssl: process.env.NODE_ENV === 'production',
       maxConnections: 20,
       idleTimeoutMs: 30_000,
       connectionTimeoutMs: 2000,

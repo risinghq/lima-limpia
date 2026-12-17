@@ -83,6 +83,21 @@ district, the municipality receives no citizen reports.
 
 The seed loads Cercado de Lima (150101) when the municipality has no district.
 
+## Link districts to a metropolitan municipality
+
+A metropolitan municipality reads the scorecards and service findings of the
+district municipalities under it. Create it like any municipality, then link
+each district by slug:
+
+```sh
+bun --filter @lima-garbage/database setup:metropolitan lima-metropolitana miraflores surco
+```
+
+Running it again with a district already under the same metropolitan
+municipality changes nothing. A district answers to one metropolitan
+municipality at most, so a district linked to another is refused, and nothing is
+linked unless every slug exists.
+
 ## Create a support account
 
 The platform support team reads every municipality and changes data only by
