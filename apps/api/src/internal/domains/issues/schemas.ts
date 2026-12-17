@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@hono/zod-openapi';
 import { CommonSchemas } from '@/internal/shared/utils/validation';
 
 const CitizenIssueTypeSchema = z.enum(['missed_collection', 'illegal_dumping', 'other']);
@@ -22,6 +22,20 @@ export const CreateAdminIssueSchema = z.object({
   description: CommonSchemas.description,
   ...CommonSchemas.location.shape,
 });
+
+export const CitizenIssueReportSchema = z
+  .object({
+    id: z.string(),
+    user_id: z.string(),
+    type: CitizenIssueTypeSchema,
+    status: z.enum(['open', 'in_progress', 'resolved']),
+    description: z.string().nullish(),
+    photo_url: z.string().nullish(),
+    lat: z.number(),
+    lng: z.number(),
+    created_at: z.iso.datetime(),
+  })
+  .openapi('CitizenIssueReport');
 
 export type CreateCitizenIssueRequest = z.infer<typeof CreateCitizenIssueSchema>;
 export type CreateDriverIssueRequest = z.infer<typeof CreateDriverIssueSchema>;

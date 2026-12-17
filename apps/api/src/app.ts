@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { logger } from 'hono/logger';
 
 import { secureHeaders } from 'hono/secure-headers';
@@ -12,7 +12,7 @@ import { error as errorResponse, notFound, validationError } from '@/internal/sh
 const container = createContainer();
 const handlers = container.getHandlers();
 
-const app = new Hono();
+const app = new OpenAPIHono();
 
 app.use(logger());
 app.use('*', container.getCorsMiddleware());
@@ -24,6 +24,11 @@ app.route('/api/admin', handlers.admin);
 app.route('/api/driver', handlers.driver);
 app.route('/api/citizen', handlers.citizen);
 app.route('/api/support', handlers.support);
+
+app.doc31('/api/openapi.json', {
+  openapi: '3.1.0',
+  info: { title: 'Lima Limpia API', version: '1.0.0' },
+});
 
 app.onError((err, c) => {
   if (err instanceof AppError) {

@@ -69,9 +69,12 @@ curl -b jar -H 'content-type: application/json' \
 | `409`  | The request conflicts with an existing database record.             |
 | `500`  | An unexpected server error occurred.                                |
 
-A request body that fails its Zod schema answers `400` with
-`{ "success": false, "error": { "name": "ZodError", "message": "..." } }`, where
-`message` is the JSON-encoded list of issues.
+A body, path parameter or query that fails its Zod schema answers `400` with
+`{ "error": "Validation failed", "formErrors": [...], "fieldErrors": { "lat": [...] } }`.
+
+`GET /api/openapi.json` serves an OpenAPI 3.1 document for the health, driver
+and citizen routes. The native apps generate their clients from it. Admin and
+support routes stay out of it because only the web dashboard calls them.
 
 ## Health
 
