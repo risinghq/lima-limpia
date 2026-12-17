@@ -1,9 +1,9 @@
 'use client';
 
+import type { TruckWithDetails as Truck } from '@lima-garbage/api-types';
 import type { FeatureCollection } from 'geojson';
 import { useEffect, useRef } from 'react';
 
-import type { Truck } from '@/lib/api-contract';
 import {
   basemapStyle,
   CITY_ZOOM,

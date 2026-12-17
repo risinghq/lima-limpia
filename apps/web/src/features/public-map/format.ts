@@ -1,4 +1,4 @@
-import type { Arrival, PublicRoute, PublicSchedule } from '@/lib/api-contract/public';
+import type { Arrival, PublicRoute, PublicSchedule } from '@lima-garbage/api-types';
 
 /** Schedules, ETAs and the API's `day_of_week` are all in Lima time. */
 const LIMA = 'America/Lima';

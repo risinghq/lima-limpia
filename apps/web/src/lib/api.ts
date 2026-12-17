@@ -1,12 +1,20 @@
 import 'server-only';
+import type {
+  AuthUser,
+  IssueReportSummary,
+  MemberRole,
+  Route,
+  RouteWithDetails,
+  Session,
+  TruckWithDetails,
+  UserWithRole,
+} from '@lima-garbage/api-types';
 import { cookies } from 'next/headers';
 
-import type { AuthContext } from '@/features/auth/lib';
 import { isMemberRoleAbsent } from '@/features/auth/roles';
 import type { CreateIssueSchema } from '@/features/issues/schemas';
 import type { CreateRouteSchema } from '@/features/routes/schemas';
 
-import type { Issue, MemberRole, Route, Truck, User } from './api-contract';
 import { ENV } from './env';
 
 const HTTP_NO_CONTENT = 204;
@@ -116,25 +124,31 @@ function post<T>(endpoint: string, body?: unknown, apiOptions?: { ignoreSetCooki
 }
 
 const admin = {
-  getDrivers: () => request<User[]>('/api/admin/drivers', {}, { ignoreSetCookie: true, revalidate: 60 }),
+  getDrivers: () => request<UserWithRole[]>('/api/admin/drivers', {}, { ignoreSetCookie: true, revalidate: 60 }),
   createDriver: (data: { name: string; email: string; password: string }) =>
-    post<User>('/api/admin/drivers', data, { ignoreSetCookie: true }),
+    post<UserWithRole>('/api/admin/drivers', data, { ignoreSetCookie: true }),
   createUser: (data: { name: string; email: string; password: string; role: 'admin' | 'supervisor' | 'driver' }) =>
-    post<User>('/api/admin/users', data, { ignoreSetCookie: true }),
+    post<UserWithRole>('/api/admin/users', data, { ignoreSetCookie: true }),
   updateUser: (id: string, data: { name: string; email: string; password?: string }) =>
-    request<User>(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) }, { ignoreSetCookie: true }),
+    request<UserWithRole>(
+      `/api/admin/users/${id}`,
+      { method: 'PATCH', body: JSON.stringify(data) },
+      { ignoreSetCookie: true },
+    ),
 
-  getSupervisors: () => request<User[]>('/api/admin/supervisors', {}, { ignoreSetCookie: true, revalidate: 60 }),
+  getSupervisors: () =>
+    request<UserWithRole[]>('/api/admin/supervisors', {}, { ignoreSetCookie: true, revalidate: 60 }),
 
-  getTrucks: () => request<Truck[]>('/api/admin/trucks', {}, { ignoreSetCookie: true }),
-  getRoutes: () => request<Route[]>('/api/admin/routes', {}, { ignoreSetCookie: true, revalidate: 60 }),
-  getOpenIssues: () => request<Issue[]>('/api/admin/issues', {}, { ignoreSetCookie: true }),
+  getTrucks: () => request<TruckWithDetails[]>('/api/admin/trucks', {}, { ignoreSetCookie: true }),
+  getRoutes: () => request<RouteWithDetails[]>('/api/admin/routes', {}, { ignoreSetCookie: true, revalidate: 60 }),
+  getOpenIssues: () => request<IssueReportSummary[]>('/api/admin/issues', {}, { ignoreSetCookie: true }),
   createRoute: (data: CreateRouteSchema) => post<Route>('/api/admin/routes', data, { ignoreSetCookie: true }),
-  createIssue: (data: CreateIssueSchema) => post<Issue>('/api/admin/issues', data, { ignoreSetCookie: true }),
+  createIssue: (data: CreateIssueSchema) =>
+    post<{ message: string }>('/api/admin/issues', data, { ignoreSetCookie: true }),
 };
 
 const auth = {
-  getSession: () => request<AuthContext | null>('/api/auth/get-session'),
+  getSession: () => request<{ user: AuthUser; session: Session } | null>('/api/auth/get-session'),
   /** Null for a user with no active member role (a citizen). Rethrows on any other failure. */
   getActiveMemberRole: async (): Promise<MemberRole | null> => {
     try {

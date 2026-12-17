@@ -1,11 +1,12 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { NextRequest } from 'next/server';
+import type { PublicRoute } from '@lima-garbage/api-types';
 
 import './fake-api';
+import { NextRequest } from 'next/server';
+
 import { arrivalText, scheduleSummary, searchRoutes } from '../src/features/public-map/format';
 import { mapViewQuery, parseMapView } from '../src/features/public-map/params';
-import type { PublicRoute } from '../src/lib/api-contract/public';
 
 const HTTP_OK = 200;
 const HTTP_NOT_FOUND = 404;

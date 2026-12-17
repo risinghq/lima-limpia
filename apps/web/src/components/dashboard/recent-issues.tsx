@@ -1,9 +1,9 @@
+import type { IssueReportSummary as Issue } from '@lima-garbage/api-types';
 import { AlertTriangle, User, Wrench } from 'lucide-react';
 
 import { AddIssueDialog } from '@/components/issues/add-issue-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { Issue } from '@/lib/api-contract';
 
 const sourceIcons: Record<Issue['source'], React.ElementType> = {
   citizen: User,

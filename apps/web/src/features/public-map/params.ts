@@ -1,4 +1,4 @@
-import type { LatLng } from '@/lib/api-contract/public';
+import type { LatLng } from '@lima-garbage/api-types';
 
 /** What a shared map link opens: one route, one pickup point, or both. */
 export interface MapView {

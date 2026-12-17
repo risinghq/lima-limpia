@@ -1,5 +1,6 @@
 import 'server-only';
-import type { PublicRoute } from '@/lib/api-contract/public';
+import type { PublicRoute } from '@lima-garbage/api-types';
+
 import { ENV } from '@/lib/env';
 
 // Routes change when a municipality edits them, so five minutes of staleness is fine.

@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { UserWithRole } from '@lima-garbage/api-types';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -18,10 +19,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { updateDriver } from '@/features/drivers/actions';
 import { type UpdateDriverSchema, updateDriverSchema } from '@/features/drivers/schemas';
-import type { User } from '@/lib/api-contract';
 
 interface EditDriverDialogProps {
-  driver: User;
+  driver: UserWithRole;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

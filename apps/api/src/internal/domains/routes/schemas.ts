@@ -37,3 +37,21 @@ export const RouteWaypointSchema = z
     lng: z.number(),
   })
   .openapi('RouteWaypoint');
+
+export const RouteSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string().nullish(),
+    start_lat: z.number(),
+    start_lng: z.number(),
+    estimated_duration_minutes: z.number().int(),
+    status: z.enum(['active', 'inactive', 'draft']),
+    created_by: z.string(),
+  })
+  .openapi('Route');
+
+export const RouteWithDetailsSchema = RouteSchema.extend({
+  created_by_name: z.string().nullish(),
+  waypoint_count: z.number().int(),
+}).openapi('RouteWithDetails');

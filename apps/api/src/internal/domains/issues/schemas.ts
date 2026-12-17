@@ -11,8 +11,11 @@ export const CreateCitizenIssueSchema = z.object({
   ...CommonSchemas.location.shape,
 });
 
+const DriverIssueTypeSchema = z.enum(['mechanical_failure', 'road_blocked', 'truck_full', 'other']);
+const IssueStatusSchema = z.enum(['open', 'in_progress', 'resolved']);
+
 export const CreateDriverIssueSchema = z.object({
-  type: z.enum(['mechanical_failure', 'road_blocked', 'truck_full', 'other']),
+  type: DriverIssueTypeSchema,
   notes: CommonSchemas.description,
   ...CommonSchemas.location.shape,
 });
@@ -29,7 +32,7 @@ export const CitizenIssueReportSchema = z
     id: z.string(),
     user_id: z.string(),
     type: CitizenIssueTypeSchema,
-    status: z.enum(['open', 'in_progress', 'resolved']),
+    status: IssueStatusSchema,
     description: z.string().nullish(),
     photo_url: z.string().nullish(),
     lat: z.number(),
@@ -37,6 +40,19 @@ export const CitizenIssueReportSchema = z
     created_at: z.iso.datetime(),
   })
   .openapi('CitizenIssueReport');
+
+export const IssueReportSummarySchema = z
+  .object({
+    source: z.enum(['driver', 'citizen']),
+    id: z.string(),
+    type: z.union([CitizenIssueTypeSchema, DriverIssueTypeSchema]),
+    status: IssueStatusSchema,
+    created_at: z.iso.datetime(),
+    description: z.string().nullish(),
+    lat: z.number(),
+    lng: z.number(),
+  })
+  .openapi('IssueReportSummary');
 
 export type CreateCitizenIssueRequest = z.infer<typeof CreateCitizenIssueSchema>;
 export type CreateDriverIssueRequest = z.infer<typeof CreateDriverIssueSchema>;

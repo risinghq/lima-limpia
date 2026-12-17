@@ -44,9 +44,18 @@ run = [
   "API_BASE_URL=http://localhost:4000 NEXT_PUBLIC_BASE_URL=http://localhost:3000 bun --filter @lima-garbage/web build",
 ]
 
+[tasks.contract]
+description = "Fail when openapi.json or the generated API types drift from the API routes"
+run = [
+  "bun --filter @lima-garbage/api openapi",
+  "bun --filter @lima-garbage/api-types generate",
+  "git diff --exit-code apps/api/openapi.json packages/api-types/src/schema.gen.ts",
+]
+
 [tasks.check]
 description = "Run every check"
 run = [
+  { task = "contract" },
   { task = "lint" },
   { task = "typecheck" },
   { task = "test" },

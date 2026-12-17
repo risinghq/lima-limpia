@@ -15,7 +15,7 @@ export const CreateAssignmentSchema = z.object({
 
 export const AssignmentStatusSchema = z.enum(['scheduled', 'active', 'completed', 'cancelled']);
 
-export const AssignmentWithDetailsSchema = z
+export const RouteAssignmentSchema = z
   .object({
     id: z.string(),
     route_id: z.string(),
@@ -29,12 +29,15 @@ export const AssignmentWithDetailsSchema = z
     actual_end_time: z.iso.datetime().nullish(),
     notes: z.string().nullish(),
     assigned_by: z.string(),
-    route_name: z.string(),
-    route_description: z.string().nullish(),
-    start_lat: z.number(),
-    start_lng: z.number(),
-    truck_name: z.string(),
-    license_plate: z.string(),
-    waypoints: z.array(RouteWaypointSchema),
   })
-  .openapi('AssignmentWithDetails');
+  .openapi('RouteAssignment');
+
+export const AssignmentWithDetailsSchema = RouteAssignmentSchema.extend({
+  route_name: z.string(),
+  route_description: z.string().nullish(),
+  start_lat: z.number(),
+  start_lng: z.number(),
+  truck_name: z.string(),
+  license_plate: z.string(),
+  waypoints: z.array(RouteWaypointSchema),
+}).openapi('AssignmentWithDetails');

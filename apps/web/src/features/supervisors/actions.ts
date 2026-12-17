@@ -1,10 +1,10 @@
 'use server';
 
+import type { UserWithRole } from '@lima-garbage/api-types';
 import { revalidatePath } from 'next/cache';
 
 import { requireProtectedRole } from '@/features/auth/lib';
 import { api } from '@/lib/api';
-import type { User } from '@/lib/api-contract';
 
 import {
   type CreateSupervisorSchema,
@@ -17,7 +17,7 @@ interface ActionResult {
   error?: string;
 }
 
-export async function getSupervisors(): Promise<User[]> {
+export async function getSupervisors(): Promise<UserWithRole[]> {
   await requireProtectedRole();
   return await api.admin.getSupervisors();
 }
