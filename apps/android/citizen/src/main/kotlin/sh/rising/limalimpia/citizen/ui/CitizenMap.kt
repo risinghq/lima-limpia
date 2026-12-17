@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
@@ -79,6 +80,7 @@ fun CitizenMap(
   positions: List<PublicPosition>,
   route: PublicRouteDetail?,
   pickup: GeoPoint?,
+  approachingTruckIds: Set<String>,
   picking: Boolean,
   routeColor: Color,
   topInset: Dp,
@@ -108,9 +110,6 @@ fun CitizenMap(
         // The sheet covers the bottom of the map, so the credits move up.
         setAttributionGravity(Gravity.TOP or Gravity.END)
         setLogoGravity(Gravity.TOP or Gravity.START)
-        setAttributionMargins(0, topPx, 16, 0)
-        setLogoMargins(16, topPx, 0, 0)
-        setCompassMargins(0, topPx + 48, 16, 0)
       }
       map.addOnMapClickListener { latLng ->
         if (currentPicking) {
@@ -130,6 +129,16 @@ fun CitizenMap(
   }
 
   val (map, style) = ready ?: (null to null)
+
+  // The status bar inset arrives after the first frame, so the margins follow it.
+  LaunchedEffect(map, topPx) {
+    map ?: return@LaunchedEffect
+    val gap = with(density) { 8.dp.roundToPx() }
+    map.uiSettings.apply {
+      setAttributionMargins(0, topPx + gap, gap * 2, 0)
+      setLogoMargins(gap * 2, topPx + gap, 0, 0)
+    }
+  }
 
   LaunchedEffect(style, route) {
     style ?: return@LaunchedEffect
@@ -158,17 +167,24 @@ fun CitizenMap(
     style.source(PICKUP).setGeoJson(FeatureCollection.fromFeatures(point))
   }
 
-  // Frame the selected route; with none, go to the pickup point.
-  LaunchedEffect(map, route?.id, pickup) {
+  // Frame the selected route; with none, the pickup point and the trucks
+  // heading to it. Keyed on the truck ids, not their positions, so a poll
+  // does not undo the user's panning; a settled sheet reframes.
+  LaunchedEffect(map, route?.path, pickup, approachingTruckIds, bottomPx) {
     map ?: return@LaunchedEffect
-    val path = route?.path.orEmpty()
-    when {
-      path.size >= 2 -> {
-        val bounds = LatLngBounds.Builder().includes(path.map { LatLng(it.lat, it.lng) }).build()
-        map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 64, topPx + 64, 64, bottomPx + 32))
+    val frame = when {
+      route != null -> route.path.map { LatLng(it.lat, it.lng) }
+      pickup != null -> listOf(LatLng(pickup.lat, pickup.lng)) +
+        positions.filter { it.truckId in approachingTruckIds }.map { LatLng(it.lat, it.lng) }
+      else -> emptyList()
+    }
+    when (frame.size) {
+      0 -> Unit
+      1 -> map.animateCamera(CameraUpdateFactory.newLatLngZoom(frame.single(), 15.0))
+      else -> {
+        val bounds = LatLngBounds.Builder().includes(frame).build()
+        map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 64, topPx + 64, 64, bottomPx + 64))
       }
-      route == null && pickup != null ->
-        map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(pickup.lat, pickup.lng), 15.0))
     }
   }
 
