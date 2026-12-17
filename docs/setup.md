@@ -7,8 +7,8 @@ with sample data.
 
 - [Bun](https://bun.sh) 1.4. [`mise.toml`](../mise.toml) pins the version, and
   `mise install` provides it.
-- A PostgreSQL database to run the API. A Supabase project works, and so does a
-  local container. The tests do not need one.
+- A PostgreSQL database with PostGIS to run the API: a local `postgis/postgis`
+  container or a Neon branch. The tests do not need one.
 
 ## Configure
 
@@ -44,7 +44,7 @@ bun --filter @lima-garbage/database db:migrate
 ```
 
 The database needs the PostGIS extension available: a migration runs
-`CREATE EXTENSION postgis`. Supabase provides it, and a local container needs an
+`CREATE EXTENSION postgis`. Neon provides it, and a local container needs an
 image that bundles it, such as `postgis/postgis`.
 
 ## Create a municipality

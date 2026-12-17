@@ -1,4 +1,5 @@
 {
   "outputDirectory": "dist",
+  "regions": ["gru1"],
   "ignoreCommand": "git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ../../packages/database ../../packages/email ../../bun.lock || exit 1"
 }
