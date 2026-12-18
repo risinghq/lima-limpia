@@ -1,29 +1,28 @@
 import SwiftUI
 import UIKit
 
-/// The citizen palette, shared with the Android app. Each colour has a light and a dark value.
+/// The web tokens in apps/web/src/app/globals.css as sRGB. Each colour has a light and a dark value.
 enum Palette {
-  static let primary = dynamic(0x1B6B3A, 0x9CD4A9)
-  static let onPrimary = dynamic(0xFFFFFF, 0x00391A)
-  static let primaryContainer = dynamic(0xB7F0C4, 0x005228)
-  static let onPrimaryContainer = dynamic(0x00210C, 0xB7F0C4)
-  static let secondaryContainer = dynamic(0xD2E8D4, 0x384B3C)
-  static let background = dynamic(0xF6FBF3, 0x0F1511)
-  static let onSurface = dynamic(0x171D18, 0xDFE4DC)
-  static let onSurfaceVariant = dynamic(0x414941, 0xC1C9BF)
-  static let surfaceHigh = dynamic(0xE5EAE2, 0x262B26)
-  static let outlineVariant = dynamic(0xC1C9BF, 0x414941)
-  static let error = dynamic(0xBA1A1A, 0xFFB4AB)
-  static let errorContainer = dynamic(0xFFDAD6, 0x93000A)
-  static let onErrorContainer = dynamic(0x410002, 0xFFDAD6)
+  static let primary = dynamic(0x1F53B8, 0x87B1FD)
+  static let onPrimary = dynamic(0xFCFCF9, 0x060F21)
+  static let primaryContainer = dynamic(0xD6E5FF, 0x1A3363)
+  static let onPrimaryContainer = dynamic(0x0A2559, 0xD0DFF9)
+  static let secondaryContainer = dynamic(0xDCE5F6, 0x232E42)
+  static let background = dynamic(0xF6F4EF, 0x0D0C09)
+  static let onSurface = dynamic(0x1C1B14, 0xF0EEEA)
+  static let onSurfaceVariant = dynamic(0x5A584F, 0xA19E96)
+  static let surfaceHigh = dynamic(0xE5E3DC, 0x1D1C18)
+  static let outlineVariant = dynamic(0xD3D1CA, 0x2F2E29)
+  static let error = dynamic(0xC92F33, 0xEA6A64)
+  static let errorContainer = dynamic(0xFFDEDB, 0x65201E)
+  static let onErrorContainer = dynamic(0x551112, 0xFEDBD7)
+  static let inProgress = dynamic(0xFAE2B0, 0x3B2B0D)
+  static let onInProgress = dynamic(0x513308, 0xF7DBA1)
 
   /// The map draws on a light basemap in both themes, so its colours do not switch.
-  static let brand = UIColor(hex: 0x1B6B3A)
-  static let pickup = UIColor(hex: 0xE8730C)
-  static let mutedTruck = UIColor(hex: 0x8A938C)
-
-  static let inProgress = Color(UIColor(hex: 0xFFE08A))
-  static let onInProgress = Color(UIColor(hex: 0x3D2E00))
+  static let brand = UIColor(hex: 0x1F53B8)
+  static let pickup = UIColor(hex: 0xA06604)
+  static let mutedTruck = UIColor(hex: 0x7C9EDD)
 
   private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
     Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })

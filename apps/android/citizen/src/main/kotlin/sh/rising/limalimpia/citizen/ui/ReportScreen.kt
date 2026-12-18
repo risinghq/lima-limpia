@@ -287,7 +287,7 @@ private fun ReportRow(report: CitizenIssueReport) {
 private fun StatusBadge(status: CitizenIssueReport.Status) {
   val (text, background, foreground) = when (status) {
     CitizenIssueReport.Status.OPEN -> Triple("Abierto", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
-    CitizenIssueReport.Status.IN_PROGRESS -> Triple("En proceso", Color(0xFFFFE08A), Color(0xFF3D2E00))
+    CitizenIssueReport.Status.IN_PROGRESS -> Triple("En proceso", Color(0xFFFAE2B0), Color(0xFF513308))
     CitizenIssueReport.Status.RESOLVED -> Triple("Resuelto", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
   }
   Surface(shape = CircleShape, color = background) {
