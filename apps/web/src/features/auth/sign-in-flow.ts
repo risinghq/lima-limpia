@@ -31,7 +31,10 @@ export async function performSignInRequest(
   return token;
 }
 
-/** Call after `setupOrganization`. A failed lookup is an outage, not an unauthorized user. */
+/**
+ * The API opens a session in the user's first municipality, so the role is readable right after
+ * sign-in. A failed lookup is an outage, not an unauthorized user.
+ */
 export async function validateStaffMembership(token: string, baseUrl: string = ENV.API_BASE_URL): Promise<void> {
   let memberRoleResponse: Response;
 
@@ -54,43 +57,5 @@ export async function validateStaffMembership(token: string, baseUrl: string = E
 
   if (!hasAnyRole(toRoleList(role), PROTECTED_ROLES)) {
     throw new Error('No tienes permiso para acceder a esta aplicación.');
-  }
-}
-
-/**
- * Makes the user's first organization active on the session. An empty 200 list means citizen and
- * leaves the session as it is. Setting the organization updates the session row, so the token stays valid.
- */
-export async function setupOrganization(token: string, baseUrl: string = ENV.API_BASE_URL): Promise<void> {
-  let orgListResponse: Response;
-
-  try {
-    orgListResponse = await fetch(`${baseUrl}/api/auth/organization/list`, {
-      headers: { ...bearerHeaders(token), Origin: baseUrl },
-    });
-  } catch (error) {
-    throw new Error(VERIFICATION_FAILED_MESSAGE, { cause: error });
-  }
-
-  if (!orgListResponse.ok) {
-    throw new Error(VERIFICATION_FAILED_MESSAGE);
-  }
-
-  const organizations = await orgListResponse.json();
-
-  if (!organizations || organizations.length === 0) {
-    return;
-  }
-
-  const [firstOrg] = organizations;
-
-  const setActiveResponse = await fetch(`${baseUrl}/api/auth/organization/set-active`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...bearerHeaders(token), Origin: baseUrl },
-    body: JSON.stringify({ organizationId: firstOrg.id }),
-  });
-
-  if (!setActiveResponse.ok) {
-    throw new Error('No se pudo establecer la organización activa');
   }
 }

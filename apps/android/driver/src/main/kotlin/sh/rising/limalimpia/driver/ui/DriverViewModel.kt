@@ -102,7 +102,9 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
   private suspend fun showMunicipalities() {
     val organizations = app.api.organizations()
     if (organizations.size == 1) {
-      app.api.setActiveOrganization(organizations.single().id)
+      // The server opens every session in the user's first municipality, so with one there is
+      // nothing to set.
+      app.session.saveOrganization(organizations.single().id)
       showRoute()
     } else {
       show(Screen.ChooseMunicipality(organizations))

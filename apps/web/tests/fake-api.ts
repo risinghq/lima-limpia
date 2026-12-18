@@ -5,9 +5,7 @@
  */
 
 const HTTP_BAD_REQUEST = 400;
-const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_FOUND = 404;
-const HTTP_INTERNAL_SERVER_ERROR = 500;
 const HTTP_SERVICE_UNAVAILABLE = 503;
 const BEARER_PREFIX = 'Bearer ';
 const TRAILING_SLASH_PATTERN = /\/$/u;
@@ -37,22 +35,6 @@ const server = Bun.serve({
       }
       // Anything else simulates the lookup itself failing (API down, database down, ...).
       return new Response('internal error', { status: HTTP_SERVICE_UNAVAILABLE });
-    }
-
-    if (url.pathname === '/api/auth/organization/list') {
-      if (token === 'citizen-token') {
-        return Response.json([]);
-      }
-      if (token === 'member-token') {
-        return Response.json([{ id: 'org-1', name: 'Lima Garbage' }]);
-      }
-      return new Response('internal error', { status: HTTP_INTERNAL_SERVER_ERROR });
-    }
-
-    if (url.pathname === '/api/auth/organization/set-active') {
-      return token === 'member-token'
-        ? Response.json({ id: 'org-1' })
-        : new Response('unauthorized', { status: HTTP_UNAUTHORIZED });
     }
 
     if (url.pathname === '/api/auth/sign-in/email') {

@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { requireProtectedRole } from '@/features/auth/lib';
-import { performSignInRequest, setupOrganization, validateStaffMembership } from '@/features/auth/sign-in-flow';
+import { performSignInRequest, validateStaffMembership } from '@/features/auth/sign-in-flow';
 import { api } from '@/lib/api';
 import { ENV } from '@/lib/env';
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from '@/lib/session';
@@ -45,7 +45,6 @@ export async function signIn(data: SignInSchema): Promise<ActionResult> {
 
   try {
     const token = await performSignInRequest(validatedFields.data);
-    await setupOrganization(token);
     await validateStaffMembership(token);
 
     await storeSessionToken(token);

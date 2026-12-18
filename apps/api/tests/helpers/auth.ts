@@ -31,12 +31,7 @@ export class Auth {
       throw new Error(`Login failed for ${email}: ${signInRes.status}`);
     }
 
-    let cookie = this.extractCookie(signInRes.headers);
-
-    const userConfig = this.getUserConfig(email);
-    if (userConfig?.role !== 'citizen') {
-      cookie = await this.setupOrganization(cookie);
-    }
+    const cookie = this.extractCookie(signInRes.headers);
 
     const sessionRes = await this.client.get<{ user: User; session: { activeOrganizationId?: string } }>(
       '/auth/get-session',
@@ -120,31 +115,6 @@ export class Auth {
     const [cookie] = cookieHeader.split(';');
     if (!cookie) {
       throw new Error('Invalid cookie format');
-    }
-
-    return cookie;
-  }
-
-  private async setupOrganization(cookie: string): Promise<string> {
-    const orgRes = await this.client.get<Array<{ id: string }>>('/auth/organization/list', { Cookie: cookie });
-    const org = orgRes.data?.[0];
-
-    if (!org) {
-      return cookie;
-    }
-
-    const setActiveRes = await this.client.post(
-      '/auth/organization/set-active',
-      { organizationId: org.id },
-      { Cookie: cookie },
-    );
-
-    const newCookieHeader = setActiveRes.headers.get('set-cookie');
-    if (newCookieHeader) {
-      const [newCookie] = newCookieHeader.split(';');
-      if (newCookie) {
-        return newCookie;
-      }
     }
 
     return cookie;

@@ -3,27 +3,31 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import type * as SignInFlow from '../src/features/auth/sign-in-flow';
 import { FAKE_API_BASE_URL, SIGNED_SESSION_TOKEN } from './fake-api';
 
-describe('setupOrganization', () => {
-  let setupOrganization: (typeof SignInFlow)['setupOrganization'];
+describe('validateStaffMembership', () => {
+  let validateStaffMembership: (typeof SignInFlow)['validateStaffMembership'];
   let VERIFICATION_FAILED_MESSAGE: string;
 
   beforeAll(async () => {
     // `lib/env.ts` reads API_BASE_URL at import time, so `sign-in-flow.ts` must load only after
     // `fake-api.ts` has pointed it at the shared fake API. The tests still pass the URL
     // explicitly so they target the fake regardless of what `env.ts` cached.
-    ({ setupOrganization, VERIFICATION_FAILED_MESSAGE } = await import('../src/features/auth/sign-in-flow'));
+    ({ validateStaffMembership, VERIFICATION_FAILED_MESSAGE } = await import('../src/features/auth/sign-in-flow'));
   });
 
-  test('an organization-list outage fails sign-in instead of falling through as no organization', async () => {
-    await expect(setupOrganization('outage-token', FAKE_API_BASE_URL)).rejects.toThrow(VERIFICATION_FAILED_MESSAGE);
+  test('a lookup outage fails sign-in instead of reading as an unauthorized user', async () => {
+    await expect(validateStaffMembership('outage-token', FAKE_API_BASE_URL)).rejects.toThrow(
+      VERIFICATION_FAILED_MESSAGE,
+    );
   });
 
-  test('a real citizen (empty organization list) passes without an active organization', async () => {
-    await expect(setupOrganization('citizen-token', FAKE_API_BASE_URL)).resolves.toBeUndefined();
+  test('a user with no municipality is refused', async () => {
+    await expect(validateStaffMembership('non-member-token', FAKE_API_BASE_URL)).rejects.toThrow(
+      'No tienes permiso para acceder a esta aplicación.',
+    );
   });
 
-  test('a real member gets the first organization set active', async () => {
-    await expect(setupOrganization('member-token', FAKE_API_BASE_URL)).resolves.toBeUndefined();
+  test('an owner passes', async () => {
+    await expect(validateStaffMembership('owner-token', FAKE_API_BASE_URL)).resolves.toBeUndefined();
   });
 });
 
