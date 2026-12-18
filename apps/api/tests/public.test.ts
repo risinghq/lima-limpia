@@ -23,7 +23,11 @@ let scheduledRouteId: string;
 const EVERY_DAY_AT_SIX = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day_of_week: day, start_time: '06:00' }));
 const DAY_MS = 86_400_000;
 
-const routeEnd = (center: { lat: number; lng: number }) => ({ lat: center.lat - 0.005, lng: center.lng + 0.005 });
+const roundCoordinate = (degrees: number) => Number(degrees.toFixed(6));
+const routeEnd = (center: { lat: number; lng: number }) => ({
+  lat: roundCoordinate(center.lat - 0.005),
+  lng: roundCoordinate(center.lng + 0.005),
+});
 // North of A's own route, far enough to pass none of the fixture's routes.
 const scheduledStart = () => ({ lat: fx.a.center.lat + 0.02, lng: fx.a.center.lng });
 const unscheduledStart = () => ({ lat: fx.a.center.lat + 0.01, lng: fx.a.center.lng - 0.01 });
@@ -84,7 +88,7 @@ describe('public routes', () => {
     expect(response.data.data.path).toEqual([center, center, routeEnd(center)]);
     expect(response.data.data.stops).toMatchObject([
       { sequence_order: 1, ...center },
-      { sequence_order: 2, ...routeEnd(center) },
+      { sequence_order: 2, lat: center.lat - 0.005, lng: center.lng + 0.005 },
     ]);
   });
 
@@ -95,7 +99,8 @@ describe('public routes', () => {
     expect(response.status).toBe(HTTP_STATUS.OK);
     expect(response.headers.get('cache-control')).toContain('s-maxage=300');
     const own = response.data.data.find((route) => route.id === fx.a.routeId);
-    expect(own?.path).toEqual([fx.a.center, fx.a.center, routeEnd(fx.a.center)]);
+    // The overview path drops the repeated start point.
+    expect(own?.path).toEqual([fx.a.center, routeEnd(fx.a.center)]);
     expect(own?.stops).toHaveLength(2);
     expect(response.data.data.map((route) => route.id)).toContain(fx.b.routeId);
   });

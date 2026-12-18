@@ -16,6 +16,9 @@ const SCHEDULES = sql`COALESCE(
 
 const PATH = points('r.path');
 
+/** The whole network is drawn at city scale, so points closer than about 2 m to a straight line add nothing. */
+const OVERVIEW_PATH = points('ST_Simplify(r.path, 0.00002)');
+
 const STOPS = sql`COALESCE(
         (SELECT json_agg(json_build_object('sequence_order', rw.sequence_order, 'lat', rw.lat, 'lng', rw.lng,
             'street_name', rw.street_name) ORDER BY rw.sequence_order)
@@ -25,7 +28,7 @@ const STOPS = sql`COALESCE(
 export const PublicQueries = {
   findNetwork: (t: Tenant) => sql<PublicRouteDetail>`
     SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
-      ${SCHEDULES} AS schedules, ${PATH} AS path, ${STOPS} AS stops
+      ${SCHEDULES} AS schedules, ${OVERVIEW_PATH} AS path, ${STOPS} AS stops
     FROM route r
     JOIN organization o ON o.id = r.organization_id
     WHERE r.status = 'active' AND ${t.filter('r')}
