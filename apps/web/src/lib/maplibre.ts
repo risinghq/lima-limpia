@@ -21,8 +21,8 @@ export const STREET_ZOOM = 15;
 
 // MapLibre paint cannot read CSS variables: these are the sRGB values of the
 // light-theme --primary, a lighter step of it, --warning and --destructive in globals.css.
-export const PRIMARY = '#007277';
-export const PRIMARY_IDLE = '#6ba4a7';
+export const PRIMARY = '#1f53b8';
+export const PRIMARY_IDLE = '#7c9edd';
 export const PICKUP = '#a06604';
 export const MISSED = '#c92f33';
 

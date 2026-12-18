@@ -1,5 +1,5 @@
 import type { IssueReportSummary as Issue } from '@lima-garbage/api-types';
-import { CircleCheck } from 'lucide-react';
+import { IconCircleCheck } from '@tabler/icons-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { AddIssueDialog } from '@/components/issues/add-issue-dialog';
@@ -20,7 +20,10 @@ const reportedAt = new Intl.DateTimeFormat('es-PE', {
 
 export function RecentIssues({ issues }: { issues: Issue[] }) {
   return (
-    <section id="incidencias" className="flex h-full flex-col rounded-lg bg-card shadow-raised">
+    <section
+      id="incidencias"
+      className="flex min-h-0 flex-col overflow-hidden rounded-xl bg-card/90 shadow-overlay backdrop-blur"
+    >
       <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
         <h2 className="text-sm font-medium">Incidencias recientes</h2>
         <AddIssueDialog />
@@ -48,7 +51,7 @@ export function RecentIssues({ issues }: { issues: Issue[] }) {
       ) : (
         <div className="flex flex-1 items-center justify-center p-4">
           <EmptyState
-            icon={CircleCheck}
+            icon={IconCircleCheck}
             title="Sin incidencias recientes"
             description="Los reportes de vecinos y choferes aparecerán aquí."
           />

@@ -2,32 +2,33 @@
 @import "tw-animate-css";
 
 /*
- * One token set for the whole app. Neutrals share hue 265 so they read cool,
- * teal (hue 200) is the only accent, and success, warning and danger are kept
- * for route status: on time, late and missed. Dark mode follows the OS, the
- * same media query Tailwind's dark: variant uses, and flips these values.
+ * One token set for the whole app. Neutrals share hue 95 so they read as warm
+ * paper, cobalt (hue 262) is the only accent, and success, warning and danger
+ * are kept for route status: on time, late and missed. The accent is not green
+ * so it never reads as "on time". Dark mode follows the OS, the same media
+ * query Tailwind's dark: variant uses, and flips these values.
  */
 :root {
-  --background: oklch(0.975 0.003 265);
-  --foreground: oklch(0.24 0.012 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.27 0.01 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.27 0.01 265);
-  --primary: oklch(0.5 0.09 200);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.965 0.003 265);
-  --secondary-foreground: oklch(0.27 0.01 265);
-  --muted: oklch(0.955 0.004 265);
-  --muted-foreground: oklch(0.47 0.012 265);
-  --accent: oklch(0.965 0.003 265);
-  --accent-foreground: oklch(0.27 0.01 265);
+  --background: oklch(0.968 0.008 95);
+  --foreground: oklch(0.22 0.012 95);
+  --card: oklch(0.99 0.004 95);
+  --card-foreground: oklch(0.25 0.012 95);
+  --popover: oklch(0.99 0.004 95);
+  --popover-foreground: oklch(0.25 0.012 95);
+  --primary: oklch(0.47 0.17 262);
+  --primary-foreground: oklch(0.99 0.004 95);
+  --secondary: oklch(0.935 0.009 95);
+  --secondary-foreground: oklch(0.25 0.012 95);
+  --muted: oklch(0.935 0.009 95);
+  --muted-foreground: oklch(0.46 0.014 95);
+  --accent: oklch(0.935 0.009 95);
+  --accent-foreground: oklch(0.25 0.012 95);
   --destructive: oklch(0.55 0.19 25);
   --success: oklch(0.52 0.13 150);
   --warning: oklch(0.56 0.12 70);
-  --border: oklch(0.24 0.012 265 / 9%);
-  --input: oklch(0.86 0.005 265);
-  --ring: oklch(0.6 0.1 200);
+  --border: oklch(0.22 0.012 95 / 11%);
+  --input: oklch(0.84 0.01 95);
+  --ring: oklch(0.6 0.15 262);
   --elevation-raised:
     0 0 0 1px oklch(0 0 0 / 6%), 0 1px 2px oklch(0 0 0 / 5%),
     0 4px 10px -4px oklch(0 0 0 / 5%);
@@ -41,26 +42,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.15 0.006 265);
-    --foreground: oklch(0.95 0.003 265);
-    --card: oklch(0.185 0.006 265);
-    --card-foreground: oklch(0.95 0.003 265);
-    --popover: oklch(0.22 0.006 265);
-    --popover-foreground: oklch(0.95 0.003 265);
-    --primary: oklch(0.74 0.1 200);
-    --primary-foreground: oklch(0.17 0.02 210);
-    --secondary: oklch(0.26 0.006 265);
-    --secondary-foreground: oklch(0.95 0.003 265);
-    --muted: oklch(0.22 0.007 265);
-    --muted-foreground: oklch(0.7 0.01 265);
-    --accent: oklch(0.26 0.006 265);
-    --accent-foreground: oklch(0.95 0.003 265);
+    --background: oklch(0.155 0.007 95);
+    --foreground: oklch(0.95 0.006 95);
+    --card: oklch(0.19 0.007 95);
+    --card-foreground: oklch(0.95 0.006 95);
+    --popover: oklch(0.225 0.007 95);
+    --popover-foreground: oklch(0.95 0.006 95);
+    --primary: oklch(0.76 0.12 262);
+    --primary-foreground: oklch(0.17 0.04 262);
+    --secondary: oklch(0.26 0.008 95);
+    --secondary-foreground: oklch(0.95 0.006 95);
+    --muted: oklch(0.225 0.008 95);
+    --muted-foreground: oklch(0.7 0.012 95);
+    --accent: oklch(0.26 0.008 95);
+    --accent-foreground: oklch(0.95 0.006 95);
     --destructive: oklch(0.68 0.16 25);
     --success: oklch(0.72 0.14 150);
     --warning: oklch(0.8 0.13 80);
     --border: oklch(1 0 0 / 8%);
     --input: oklch(1 0 0 / 16%);
-    --ring: oklch(0.74 0.1 200);
+    --ring: oklch(0.76 0.12 262);
     --elevation-raised: 0 0 0 1px oklch(1 0 0 / 9%);
     --elevation-raised-hover: 0 0 0 1px oklch(1 0 0 / 14%);
     --elevation-overlay:
@@ -69,7 +70,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -93,8 +95,8 @@
   --shadow-raised: var(--elevation-raised);
   --shadow-raised-hover: var(--elevation-raised-hover);
   --shadow-overlay: var(--elevation-overlay);
-  --radius-sm: 5px;
-  --radius-md: 6px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
   --radius-lg: 8px;
   --radius-xl: 12px;
   --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);

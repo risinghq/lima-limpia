@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MailIcon, UserIcon } from 'lucide-react';
+import { IconMail, IconUser } from '@tabler/icons-react';
 import { useState, useTransition } from 'react';
 import { type Control, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -27,7 +27,7 @@ function AddUserFormFields({ control, isPending }: { control: Control<SignUpSche
           <FormItem>
             <FormLabel>Nombre completo</FormLabel>
             <FormControl>
-              <InputStartIcon icon={UserIcon}>
+              <InputStartIcon icon={IconUser}>
                 <Input
                   className={cn('peer ps-9', fieldState.error && 'border-destructive')}
                   disabled={isPending}
@@ -46,7 +46,7 @@ function AddUserFormFields({ control, isPending }: { control: Control<SignUpSche
           <FormItem>
             <FormLabel>Correo electrónico</FormLabel>
             <FormControl>
-              <InputStartIcon icon={MailIcon}>
+              <InputStartIcon icon={IconMail}>
                 <Input
                   type="email"
                   className={cn('peer ps-9', fieldState.error && 'border-destructive')}

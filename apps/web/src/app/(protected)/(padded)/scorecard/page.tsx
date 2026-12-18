@@ -1,5 +1,5 @@
 import type { Hotspot, RouteScore } from '@lima-garbage/api-types';
-import { ClipboardCheck, MapPinOff } from 'lucide-react';
+import { IconClipboardCheck, IconMapPinOff } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
@@ -32,7 +32,7 @@ export default async function ScorecardPage({ searchParams }: { searchParams: Se
         <Card>
           <CardContent>
             <EmptyState
-              icon={ClipboardCheck}
+              icon={IconClipboardCheck}
               title="No hubo recorridos programados en este periodo"
               description="Asigna rutas a los camiones para medir su cumplimiento, o elige un periodo más largo."
             />
@@ -109,7 +109,7 @@ function Hotspots({ hotspots }: { hotspots: Hotspot[] }) {
       <CardContent>
         {hotspots.length === 0 ? (
           <EmptyState
-            icon={MapPinOff}
+            icon={IconMapPinOff}
             title="Sin reportes en este periodo"
             description="Los reportes de los vecinos aparecerán aquí agrupados por zona."
           />

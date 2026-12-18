@@ -1,4 +1,4 @@
-import { Truck } from 'lucide-react';
+import { IconTruck } from '@tabler/icons-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { EmptyPanel, ListPanel, ListRow } from '@/components/shared/list-panel';
@@ -16,7 +16,7 @@ export default async function TrucksPage() {
       {trucks.length === 0 ? (
         <EmptyPanel>
           <EmptyState
-            icon={Truck}
+            icon={IconTruck}
             title="Aún no hay vehículos"
             description="Los camiones de la flota aparecerán aquí cuando se registren."
           />

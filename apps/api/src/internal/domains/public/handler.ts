@@ -15,6 +15,8 @@ import type { PublicService } from './service';
 // Positions move every few seconds; a short shared cache lets a CDN absorb many viewers of one map.
 const POSITIONS_CACHE = 'public, max-age=5, s-maxage=5';
 
+const NETWORK_CACHE = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600';
+
 const routes = createRoute({
   method: 'get',
   path: '/routes',
@@ -23,6 +25,16 @@ const routes = createRoute({
   summary: "Every municipality's active routes with their weekly schedule",
   security: [],
   responses: { 200: jsonData(z.array(PublicRouteSchema), 'The routes') },
+});
+
+const network = createRoute({
+  method: 'get',
+  path: '/network',
+  operationId: 'getPublicNetwork',
+  tags: ['public'],
+  summary: 'Every active route with its path, stops and schedule, for drawing the whole map at once',
+  security: [],
+  responses: { 200: jsonData(z.array(PublicRouteDetailSchema), 'The routes') },
 });
 
 const route = createRoute({
@@ -98,6 +110,12 @@ export function createPublicHandler(
   });
 
   router.openapi(routes, async (c) => c.json({ data: await publicService.getRoutes() }, 200));
+
+  // Routes change when an admin edits one, so a few minutes of shared cache is safe.
+  router.openapi(network, async (c) => {
+    c.header('Cache-Control', NETWORK_CACHE);
+    return c.json({ data: await publicService.getNetwork() }, 200);
+  });
 
   router.openapi(route, async (c) => c.json({ data: await publicService.getRoute(c.req.valid('param').id) }, 200));
 

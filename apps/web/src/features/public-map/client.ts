@@ -1,4 +1,4 @@
-import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
+import type { Arrival, LatLng, PublicPosition } from '@lima-garbage/api-types';
 
 // Same-origin paths, served by app/api/public/[...path]/route.ts.
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
@@ -12,6 +12,5 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export const publicApi = {
   positions: (signal?: AbortSignal) => get<PublicPosition[]>('/positions', signal),
-  route: (id: string, signal?: AbortSignal) => get<PublicRouteDetail>(`/routes/${encodeURIComponent(id)}`, signal),
   arrivals: ({ lat, lng }: LatLng, signal?: AbortSignal) => get<Arrival[]>(`/arrivals?lat=${lat}&lng=${lng}`, signal),
 };

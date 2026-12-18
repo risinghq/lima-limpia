@@ -1,8 +1,8 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { IconArrowLeft } from '@tabler/icons-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -66,7 +66,7 @@ function RequestForm({ form, onSubmit, isPending }: RequestFormProps) {
               href="/signin"
               className="inline-flex min-h-6 items-center text-sm text-muted-foreground underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:underline"
             >
-              <ArrowLeft className="mr-1 inline h-3 w-3" />
+              <IconArrowLeft className="mr-1 inline h-3 w-3" />
               Volver a iniciar sesión
             </Link>
           </div>
@@ -86,7 +86,7 @@ function EmailSent() {
     >
       <Link href="/signin" className="mt-8 inline-block">
         <Button variant="outline" className="transition-colors duration-200 ease-out">
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <IconArrowLeft className="mr-2 h-4 w-4" />
           Volver a iniciar sesión
         </Button>
       </Link>

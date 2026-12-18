@@ -2,18 +2,18 @@
 
 import type { AuthUser } from '@lima-garbage/api-types';
 import {
-  Building2,
-  ChevronsUpDown,
-  ClipboardCheck,
-  LayoutDashboard,
-  LogOut,
-  type LucideIcon,
-  MapPin,
-  Menu,
-  Settings,
-  Truck,
-  Users,
-} from 'lucide-react';
+  IconBuilding,
+  IconClipboardCheck,
+  IconLayoutDashboard,
+  IconLogout,
+  IconMapPin,
+  IconMenu2,
+  IconSelector,
+  IconSettings,
+  IconTruck,
+  IconUsers,
+  type Icon as TablerIcon,
+} from '@tabler/icons-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -34,22 +34,22 @@ import { cn } from '@/lib/utils';
 interface NavItem {
   name: string;
   href: string;
-  icon: LucideIcon;
+  icon: TablerIcon;
   roles?: ('admin' | 'owner')[];
 }
 
 const operations: NavItem[] = [
-  { name: 'Inicio', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Rutas', href: '/routes', icon: MapPin },
-  { name: 'Vehículos', href: '/trucks', icon: Truck },
-  { name: 'Conductores', href: '/drivers', icon: Users },
+  { name: 'Inicio', href: '/dashboard', icon: IconLayoutDashboard },
+  { name: 'Rutas', href: '/routes', icon: IconMapPin },
+  { name: 'Vehículos', href: '/trucks', icon: IconTruck },
+  { name: 'Conductores', href: '/drivers', icon: IconUsers },
 ];
 
-const oversight: NavItem[] = [{ name: 'Cumplimiento', href: '/scorecard', icon: ClipboardCheck }];
+const oversight: NavItem[] = [{ name: 'Cumplimiento', href: '/scorecard', icon: IconClipboardCheck }];
 
-const districtItem: NavItem = { name: 'Distritos', href: '/metropolitan', icon: Building2 };
+const districtItem: NavItem = { name: 'Distritos', href: '/metropolitan', icon: IconBuilding };
 
-const admin: NavItem[] = [{ name: 'Configuración', href: '/settings', icon: Settings, roles: ['admin', 'owner'] }];
+const admin: NavItem[] = [{ name: 'Configuración', href: '/settings', icon: IconSettings, roles: ['admin', 'owner'] }];
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -112,13 +112,13 @@ function UserMenu({ user }: { user: AuthUser }) {
           <span className="block truncate text-[13px] font-medium">{user.name}</span>
           <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
         </span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <IconSelector className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-56">
         <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => signOut()}>
-          <LogOut className="size-4" aria-hidden="true" />
+          <IconLogout className="size-4" aria-hidden="true" />
           Cerrar sesión
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -173,7 +173,7 @@ export function DashboardSidebar({ user, memberRoles, showDistricts }: Dashboard
             aria-label="Abrir menú"
             className="flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
           >
-            <Menu className="size-5" aria-hidden="true" />
+            <IconMenu2 className="size-5" aria-hidden="true" />
           </SheetTrigger>
           <SheetContent side="left" className="w-64 bg-muted p-0">
             <SheetTitle className="sr-only">Menú</SheetTitle>

@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus, Trash2 } from 'lucide-react';
+import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { useTransition } from 'react';
 import { type SubmitHandler, type UseFormProps, useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -55,7 +55,7 @@ export function AddRouteDialog() {
       description="Las rutas de recolección son las rutas que los conductores seguirán para recoger la basura. Es necesario asignar un conductor a cada ruta"
       trigger={
         <Button className="cursor-pointer" size="sm">
-          <Plus className="me-2 size-4" />
+          <IconPlus className="me-2 size-4" />
           Añadir ruta
         </Button>
       }
@@ -220,7 +220,7 @@ export function AddRouteDialog() {
                   onClick={() => remove(index)}
                   disabled={isPending || fields.length === 1}
                 >
-                  <Trash2 className="size-4" />
+                  <IconTrash className="size-4" />
                 </Button>
               </div>
             ))}
@@ -238,7 +238,7 @@ export function AddRouteDialog() {
               }
               disabled={isPending}
             >
-              <Plus className="me-2 size-4" />
+              <IconPlus className="me-2 size-4" />
               Añadir nuevo punto
             </Button>
           </div>

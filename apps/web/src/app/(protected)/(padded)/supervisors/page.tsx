@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { IconShieldCheck } from '@tabler/icons-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { EmptyPanel, ListPanel, ListRow } from '@/components/shared/list-panel';
@@ -21,7 +21,7 @@ export default async function SupervisorsPage() {
       {supervisors.length === 0 ? (
         <EmptyPanel>
           <EmptyState
-            icon={ShieldCheck}
+            icon={IconShieldCheck}
             title="Aún no hay supervisores"
             description="Registra a los supervisores con «Añadir supervisor» para que gestionen la flota."
           />

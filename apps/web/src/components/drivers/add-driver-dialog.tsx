@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus } from 'lucide-react';
+import { IconPlus } from '@tabler/icons-react';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -44,7 +44,7 @@ export function AddDriverDialog() {
       description="El conductor podrá usar estas credenciales para iniciar sesión en la app móvil disponible solo para conductores"
       trigger={
         <Button size="sm" className="cursor-pointer">
-          <Plus className="me-2 size-4" />
+          <IconPlus className="me-2 size-4" />
           Añadir chofer
         </Button>
       }

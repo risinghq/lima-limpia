@@ -1,5 +1,5 @@
 import type { RouteWithDetails } from '@lima-garbage/api-types';
-import { MapPinned } from 'lucide-react';
+import { IconMapPin } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
@@ -29,7 +29,7 @@ export default async function RoutesPage() {
       {routes.length === 0 ? (
         <EmptyPanel>
           <EmptyState
-            icon={MapPinned}
+            icon={IconMapPin}
             title="Aún no hay rutas"
             description="Crea una ruta con «Añadir ruta» con sus puntos de recorrido."
           />

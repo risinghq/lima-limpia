@@ -88,6 +88,18 @@ describe('public routes', () => {
     ]);
   });
 
+  test('the network carries every route with its path and stops, cached', async () => {
+    const response =
+      await client.get<SuccessResponse<Array<{ id: string; path: unknown[]; stops: unknown[] }>>>('/public/network');
+
+    expect(response.status).toBe(HTTP_STATUS.OK);
+    expect(response.headers.get('cache-control')).toContain('s-maxage=300');
+    const own = response.data.data.find((route) => route.id === fx.a.routeId);
+    expect(own?.path).toEqual([fx.a.center, fx.a.center, routeEnd(fx.a.center)]);
+    expect(own?.stops).toHaveLength(2);
+    expect(response.data.data.map((route) => route.id)).toContain(fx.b.routeId);
+  });
+
   test('an unknown route is not found', async () => {
     const response = await client.get(`/public/routes/${crypto.randomUUID()}`);
 

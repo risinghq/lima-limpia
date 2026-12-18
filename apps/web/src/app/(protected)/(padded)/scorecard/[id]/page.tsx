@@ -1,4 +1,4 @@
-import { ArrowLeft, Route } from 'lucide-react';
+import { IconArrowLeft, IconRoute } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
@@ -28,7 +28,7 @@ export default async function RouteScorecardPage({ params, searchParams }: Route
     <div className="space-y-6">
       <Button asChild={true} variant="ghost" size="sm" className="-ms-3">
         <Link href={`/scorecard?dias=${span}`}>
-          <ArrowLeft aria-hidden={true} />
+          <IconArrowLeft aria-hidden={true} />
           Cumplimiento
         </Link>
       </Button>
@@ -43,7 +43,7 @@ export default async function RouteScorecardPage({ params, searchParams }: Route
         <Card>
           <CardContent>
             <EmptyState
-              icon={Route}
+              icon={IconRoute}
               title="Esta ruta no tuvo recorridos en este periodo"
               description="Elige un periodo más largo o revisa las asignaciones de la ruta."
             />

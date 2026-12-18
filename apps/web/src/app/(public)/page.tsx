@@ -1,4 +1,4 @@
-import { ChartColumn, Globe, MapPin, Route, Smartphone, Users } from 'lucide-react';
+import { IconChartBar, IconDeviceMobile, IconMapPin, IconRoute, IconUsers, IconWorld } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import { Logo } from '@/components/common/logo';
@@ -8,32 +8,32 @@ import { PageWrapper } from '@/components/shared/page-wrapper';
 
 const FEATURES = [
   {
-    icon: MapPin,
+    icon: IconMapPin,
     title: 'Seguimiento en vivo',
     body: 'Cada camión reporta su posición. Ves quién avanza por la ruta y quién se quedó atrás.',
   },
   {
-    icon: Route,
+    icon: IconRoute,
     title: 'Rutas con datos',
     body: 'Compara lo planeado con lo recorrido y corrige los paraderos que no se atienden.',
   },
   {
-    icon: ChartColumn,
+    icon: IconChartBar,
     title: 'Cobertura medible',
     body: 'Una ficha por ruta con cobertura, retraso y paraderos pendientes.',
   },
   {
-    icon: Users,
+    icon: IconUsers,
     title: 'Choferes y supervisores',
     body: 'Cada rol ve lo que necesita. El chofer, su ruta. El supervisor, su zona.',
   },
   {
-    icon: Smartphone,
+    icon: IconDeviceMobile,
     title: 'App para ciudadanos',
     body: 'Los vecinos ven cuándo pasa el camión y reportan incidencias desde el celular.',
   },
   {
-    icon: Globe,
+    icon: IconWorld,
     title: 'Abierto y propio',
     body: 'Código abierto. Una municipalidad puede desplegar su propia instancia.',
   },

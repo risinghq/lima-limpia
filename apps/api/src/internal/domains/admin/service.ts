@@ -2,8 +2,16 @@ import { type AppRole, canManageRole, createStaffUser, toRoleList } from '@lima-
 import { APIError } from 'better-auth/api';
 
 import { BaseService } from '@/internal/shared/services/base-service';
+import type { DrivenRoute, OsrmClient } from '@/internal/shared/services/osrm';
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnavailableError,
+  UpstreamError,
+  ValidationError,
+} from '@/internal/shared/utils/errors';
 import { HttpStatus } from '@/internal/shared/utils/http-status';
 
 import type { CreateAssignmentRequest, RouteAssignment } from '../assignments/models';
@@ -25,6 +33,7 @@ interface AdminServiceDependencies {
   issueRepo: IssueRepository;
   userRepo: UserRepository;
   authService: AuthService;
+  osrm: OsrmClient;
 }
 
 export class AdminService extends BaseService {
@@ -34,9 +43,19 @@ export class AdminService extends BaseService {
   private readonly issueRepo: IssueRepository;
   private readonly userRepo: UserRepository;
   private readonly authService: AuthService;
+  private readonly osrm: OsrmClient;
 
-  constructor({ truckRepo, routeRepo, assignmentRepo, issueRepo, userRepo, authService }: AdminServiceDependencies) {
+  constructor({
+    truckRepo,
+    routeRepo,
+    assignmentRepo,
+    issueRepo,
+    userRepo,
+    authService,
+    osrm,
+  }: AdminServiceDependencies) {
     super();
+    this.osrm = osrm;
     this.truckRepo = truckRepo;
     this.routeRepo = routeRepo;
     this.assignmentRepo = assignmentRepo;
@@ -148,8 +167,22 @@ export class AdminService extends BaseService {
     return this.routeRepo.findAllActive(scope);
   }
 
-  createRoute(scope: OrganizationScope, data: CreateRouteRequest, createdBy: string): Promise<Route> {
-    return this.routeRepo.create(scope, data, createdBy);
+  async createRoute(scope: OrganizationScope, data: CreateRouteRequest, createdBy: string): Promise<Route> {
+    return this.routeRepo.create(scope, data, createdBy, await this.streetPath(data));
+  }
+
+  /** The route along the streets, or null when routing is unavailable, so routing never refuses a route. */
+  private async streetPath(data: CreateRouteRequest): Promise<DrivenRoute['geometry'] | null> {
+    const stops = data.waypoints.toSorted((a, b) => a.sequence_order - b.sequence_order);
+    try {
+      const driven = await this.osrm.route([{ lat: data.start_lat, lng: data.start_lng }, ...stops]);
+      return driven.geometry;
+    } catch (error) {
+      if (error instanceof UnavailableError || error instanceof UpstreamError) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   async getRouteWaypoints(scope: OrganizationScope, routeId: string): Promise<RouteWaypoint[]> {

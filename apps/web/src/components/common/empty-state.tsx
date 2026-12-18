@@ -1,7 +1,7 @@
-import type { LucideIcon } from 'lucide-react';
+import type { Icon as TablerIcon } from '@tabler/icons-react';
 
 interface EmptyStateProps {
-  icon: LucideIcon;
+  icon: TablerIcon;
   title: string;
   description: string;
 }

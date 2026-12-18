@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        default: 'bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/18%)] hover:bg-primary/90',
         // primary-foreground flips with the theme, as the destructive fill does.
         destructive: 'bg-destructive text-primary-foreground hover:bg-destructive/90 focus-visible:ring-destructive/30',
         outline: 'bg-background shadow-raised hover:shadow-raised-hover',

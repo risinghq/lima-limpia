@@ -4214,6 +4214,35 @@
         }
       }
     },
+    "/api/public/network": {
+      "get": {
+        "operationId": "getPublicNetwork",
+        "tags": ["public"],
+        "summary": "Every active route with its path, stops and schedule, for drawing the whole map at once",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The routes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicRouteDetail"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/routes/{id}": {
       "get": {
         "operationId": "getPublicRoute",

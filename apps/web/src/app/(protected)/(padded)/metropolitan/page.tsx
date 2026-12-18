@@ -1,5 +1,5 @@
 import type { DistrictScore, Hotspot, TruckWithDetails } from '@lima-garbage/api-types';
-import { ClipboardCheck } from 'lucide-react';
+import { IconClipboardCheck } from '@tabler/icons-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorBoundary } from '@/components/common/error-boundary';
@@ -31,7 +31,7 @@ export default async function MetropolitanPage({ searchParams }: { searchParams:
         <Card>
           <CardContent>
             <EmptyState
-              icon={ClipboardCheck}
+              icon={IconClipboardCheck}
               title="Ningún distrito programó recorridos en este periodo"
               description="Elige un periodo más largo o pide a los distritos que asignen sus rutas."
             />

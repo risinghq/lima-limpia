@@ -14,7 +14,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
       <div className="min-h-screen bg-background">
         <DashboardSidebar user={user} memberRoles={auth?.roles ?? []} showDistricts={districts.length > 0} />
         <div className="lg:pl-56">
-          <main className="mx-auto max-w-[1400px] px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+          <main>{children}</main>
         </div>
       </div>
     </>
