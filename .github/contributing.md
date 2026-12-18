@@ -1,14 +1,15 @@
 # Contributing
 
-Read [the architecture](ARCHITECTURE.md) before changing the API or database.
-Write code, identifiers, and code comments in English. Write user-facing copy in
-Spanish. [AGENTS.md](AGENTS.md) lists the rules a change must follow.
+Read [the architecture](../docs/architecture.md) before changing the API or
+database. Write code, identifiers, and code comments in English. Write
+user-facing copy in Spanish. [AGENTS.md](../AGENTS.md) lists the rules a change
+must follow.
 
 ## Setup
 
-Follow [Setup](docs/setup.md). [mise](https://mise.jdx.dev) installs the tools
-that [`mise.toml`](mise.toml) pins: Bun, Node, uv, and Ruff. The checks run on a
-host with no database.
+Follow [Setup](../docs/setup.md). [mise](https://mise.jdx.dev) installs the
+tools that [`mise.toml`](../mise.toml) pins: Bun, Node, uv, and Ruff. The checks
+run on a host with no database.
 
 ## Checks
 
@@ -22,14 +23,14 @@ mise run check
 
 `mise run fix` applies safe formatting and lint fixes. `mise run lint`,
 `mise run typecheck`, `mise run test`, and `mise run build` run each part of the
-check separately. The tasks live in [`mise.toml`](mise.toml). oxfmt formats
+check separately. The tasks live in [`mise.toml`](../mise.toml). oxfmt formats
 every file. oxlint lints the code, including the React Compiler rules in the
-citizen app and the project's own rules in [`lint-plugins`](lint-plugins). Ruff
-checks the notebooks in `datasets`.
+citizen app and the project's own rules in [`lint-plugins`](../lint-plugins).
+Ruff checks the notebooks in `datasets`.
 
 `mise run check` runs the same checks as CI: format, lint, typecheck, the API
 and web builds, and the API, database, and web tests. The tests bring their own
-database, as [Setup](docs/setup.md#run-the-tests) describes.
+database, as [Tests](../docs/tests.md#test-database) describes.
 
 CI runs a job only when its paths change. The Android job runs for
 `apps/android`, the iOS job on macOS for `apps/ios`, and both for the API

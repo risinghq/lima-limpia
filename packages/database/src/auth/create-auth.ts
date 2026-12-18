@@ -22,7 +22,7 @@ export interface CreateAppAuthOptions {
  * The one Better Auth configuration every user-creating entry point uses: the API server, the
  * seed script, and the operator's setup scripts. `admin`'s `roles` is `platformAdminPluginRoles`
  * everywhere: only the support role holds a grant there, and only the API's support routes call
- * the plugin with a caller's session (see ARCHITECTURE.md).
+ * the plugin with a caller's session.
  */
 export function createAppAuth(options: CreateAppAuthOptions) {
   return betterAuth({

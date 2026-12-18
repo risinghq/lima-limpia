@@ -4,7 +4,6 @@ import process from 'node:process';
 import { createMiddleware } from 'hono/factory';
 import type { Pool, PoolClient } from 'pg';
 
-/** `conn` is the wait for a pool client, `db` the time a client is held, `auth` the session and role lookup. */
 type Metric = 'auth' | 'conn' | 'db';
 
 interface Span {
@@ -38,14 +37,6 @@ export async function measure<T>(metric: Metric, work: () => Promise<T>): Promis
   }
 }
 
-/**
- * Charge each pool checkout to the request that asked for it.
- *
- * pg runs its callbacks in the async context of the socket, which belongs to whichever request
- * opened the connection. The request's timings are therefore captured when `connect` is called,
- * not read when the client comes back. `pool.query` and Better Auth's Kysely dialect both go
- * through `connect`, so every query is counted.
- */
 export function instrumentPool(pool: Pool): void {
   const connect = pool.connect.bind(pool);
   const held = new WeakMap<PoolClient, { timings: Timings | undefined; start: number }>();
@@ -87,10 +78,6 @@ function format(metric: string, ms: number, description?: string): string {
   return `${metric};dur=${ms.toFixed(1)}${desc}`;
 }
 
-/**
- * Report where each request spent its time in a `Server-Timing` header. `boot` appears on the
- * first request an instance serves and holds the process uptime, which covers the cold start.
- */
 export function serverTiming() {
   return createMiddleware(async (c, next) => {
     const timings: Timings = new Map();

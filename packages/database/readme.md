@@ -63,7 +63,7 @@ bun --filter @lima-garbage/database setup:support --revoke support@example.com
 
 Load a municipality's district, either one INEI district by its ubigeo or every
 polygon in a GeoJSON file. Citizen reports are routed by it, and loading again
-replaces it. [Setup](../../docs/setup.md#load-the-district) has the details:
+replaces it. [Database](../../docs/database.md#load-a-district) has the details:
 
 ```sh
 bun --filter @lima-garbage/database setup:boundary miraflores --district 150122
@@ -97,7 +97,7 @@ setup and seed script tests share that database and truncate its tables in
 migration test builds its own database from the earlier migration files.
 `@lima-garbage/database/testing` exports
 [`testing/database.ts`](testing/database.ts) to the API's test runner.
-[Setup](../../docs/setup.md#run-the-tests) says where the database comes from.
+[Tests](../../docs/tests.md) says where the database comes from.
 
 ## Migrations
 

@@ -79,10 +79,6 @@ const seedData = {
   districtUbigeo: '150101',
 };
 
-/**
- * The seed fills the oldest municipality: every non-citizen seed user joins it and every seeded
- * truck, route and assignment belongs to it. A citizen never has one, same as a self-registered citizen.
- */
 export async function getOrganizationId(): Promise<string> {
   const { rows } = await db.query('SELECT id FROM organization ORDER BY "createdAt", id LIMIT 1');
   const organizationId = rows[0]?.id;

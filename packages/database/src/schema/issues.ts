@@ -77,7 +77,6 @@ export const citizenIssueReport = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    // Null until a municipality receives the report; see the citizen report routing in ARCHITECTURE.md.
     organizationId: text('organization_id').references(() => organization.id, { onDelete: 'restrict' }),
     type: text('type').notNull(),
     status: issueStatusEnum('status').default('open').notNull(),

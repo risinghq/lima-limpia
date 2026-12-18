@@ -11,9 +11,9 @@ The dashboard shows open citizen issues and where the trucks are.
 ![Dashboard with the truck map and recent issues](docs/screenshots/dashboard.webp)
 
 Cumplimiento ranks routes by how many runs covered at least 90% of the route. It
-also maps the places where citizens report the most problems.
+maps the places where citizens report the most problems.
 
-![Compliance page with the route table and hotspot map](docs/screenshots/scorecard.webp)
+![Compliance page with totals and the route table](docs/screenshots/scorecard.webp)
 
 A route page draws one run on the map. Red marks the segments the truck missed.
 

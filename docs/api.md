@@ -222,8 +222,8 @@ A report takes `type`, `lat`, and `lng`, plus an optional `description` and
 `photo_url`. The types are `missed_collection`, `illegal_dumping`, and `other`.
 
 A report goes to the municipality whose district contains its coordinates; see
-[Load the district](setup.md#load-the-district). Outside every district it stays
-unassigned: no staff member sees it, and only its author lists it.
+[Load the district](database.md#load-a-district). Outside every district it
+stays unassigned: no staff member sees it, and only its author lists it.
 
 ## Public
 
