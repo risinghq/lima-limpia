@@ -75,8 +75,11 @@ with its schedule, and assignments, so run `setup:municipality` first. It loads
 Cercado de Lima as the district only when the municipality has none. It also
 creates the other 42 district municipalities of Lima province, each with its
 INEI district, and links them under that municipality. INEI's file has no shape
-for Santa Anita, so that municipality gets no district. Running the seed again
-reuses the records it created.
+for Santa Anita, so its district comes from
+[`santa-anita.geojson`](../../datasets/src/public/geojson/santa-anita.geojson),
+an OpenStreetMap boundary (ODbL 1.0, © OpenStreetMap contributors). INEI draws
+Ate and El Agustino over that land, so the seed cuts Santa Anita out of them.
+Running the seed again reuses the records it created.
 
 ```sh
 bun --filter @lima-garbage/database db:seed

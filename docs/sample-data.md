@@ -15,8 +15,8 @@ The seed fills the oldest municipality:
   for the reports and the scorecard.
 - A district boundary, Cercado de Lima (150101), when the municipality has none.
 - The other 42 district municipalities of Lima province, with their INEI
-  districts, linked under the oldest municipality. Santa Anita gets no district:
-  INEI's file has no shape for it.
+  districts, linked under the oldest municipality. INEI's file has no shape for
+  Santa Anita, so its district is an OpenStreetMap boundary.
 - The users below.
 
 Routes follow streets when `OSRM_URL` is set. Without it, they are straight
