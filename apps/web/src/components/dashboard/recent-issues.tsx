@@ -1,20 +1,14 @@
 import type { IssueReportSummary as Issue } from '@lima-garbage/api-types';
-import { CircleCheck, User, Wrench } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { AddIssueDialog } from '@/components/issues/add-issue-dialog';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { issueSourceLabels, issueTypeLabels } from '@/features/issues/labels';
+import { cn } from '@/lib/utils';
 
-const sourceIcons: Record<Issue['source'], React.ElementType> = {
-  citizen: User,
-  driver: Wrench,
-};
-
-const sourceColors: Record<Issue['source'], string> = {
-  citizen: 'bg-primary/10 text-primary',
-  driver: 'bg-warning/10 text-warning',
+const sourceDot: Record<Issue['source'], string> = {
+  citizen: 'bg-primary',
+  driver: 'bg-warning',
 };
 
 /** Staff read report times in Lima, whatever zone the server renders in. */
@@ -26,49 +20,40 @@ const reportedAt = new Intl.DateTimeFormat('es-PE', {
 
 export function RecentIssues({ issues }: { issues: Issue[] }) {
   return (
-    <Card className="h-full">
-      <CardHeader className="mb-4 flex flex-row items-center justify-between">
-        <CardTitle>Incidencias recientes</CardTitle>
+    <section id="incidencias" className="flex h-full flex-col rounded-lg bg-card shadow-raised">
+      <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <h2 className="text-sm font-medium">Incidencias recientes</h2>
         <AddIssueDialog />
-      </CardHeader>
-      <CardContent>
-        {issues.length > 0 ? (
-          <div className="space-y-4">
-            {issues.map((issue) => {
-              const Icon = sourceIcons[issue.source];
-              return (
-                <div key={issue.id} className="flex items-start gap-4">
-                  <div
-                    className={`mt-1 flex size-8 shrink-0 items-center justify-center rounded-full ${sourceColors[issue.source]}`}
-                  >
-                    <Icon className="size-5" aria-hidden={true} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-medium">{issueTypeLabels[issue.type]}</p>
-                      <Badge variant="secondary" className="text-xs">
-                        {issueSourceLabels[issue.source]}
-                      </Badge>
-                    </div>
-                    <p className="text-sm break-words text-muted-foreground">
-                      {issue.description || 'Sin descripción'}
-                    </p>
-                    <p className="pt-1 text-xs text-muted-foreground tabular-nums">
-                      {reportedAt.format(new Date(issue.created_at))}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
+      </header>
+      {issues.length > 0 ? (
+        <ul className="flex-1 divide-y overflow-y-auto">
+          {issues.map((issue) => (
+            <li key={issue.id} className="px-4 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-[13px] font-medium">
+                  <span className={cn('size-1.5 shrink-0 rounded-full', sourceDot[issue.source])} aria-hidden="true" />
+                  {issueTypeLabels[issue.type]}
+                </p>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {reportedAt.format(new Date(issue.created_at))}
+                </span>
+              </div>
+              <p className="mt-1 line-clamp-2 text-[13px] break-words text-muted-foreground">
+                {issue.description || 'Sin descripción'}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{issueSourceLabels[issue.source]}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="flex flex-1 items-center justify-center p-4">
           <EmptyState
             icon={CircleCheck}
             title="Sin incidencias recientes"
             description="Los reportes de vecinos y choferes aparecerán aquí."
           />
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+    </section>
   );
 }

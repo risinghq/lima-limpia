@@ -2,28 +2,32 @@
 
 import type { AuthUser } from '@lima-garbage/api-types';
 import {
-  Bell,
   Building2,
+  ChevronsUpDown,
   ClipboardCheck,
   LayoutDashboard,
-  Leaf,
   LogOut,
   type LucideIcon,
   MapPin,
+  Menu,
   Settings,
   Truck,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/common/logo';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { signOut } from '@/features/auth/actions';
 import { cn } from '@/lib/utils';
 
@@ -34,51 +38,91 @@ interface NavItem {
   roles?: ('admin' | 'owner')[];
 }
 
-const navigation: NavItem[] = [
+const operations: NavItem[] = [
   { name: 'Inicio', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Conductores', href: '/drivers', icon: Users },
   { name: 'Rutas', href: '/routes', icon: MapPin },
   { name: 'Vehículos', href: '/trucks', icon: Truck },
-  { name: 'Cumplimiento', href: '/scorecard', icon: ClipboardCheck },
+  { name: 'Conductores', href: '/drivers', icon: Users },
 ];
 
-const districtNavigation: NavItem = { name: 'Distritos', href: '/metropolitan', icon: Building2 };
+const oversight: NavItem[] = [{ name: 'Cumplimiento', href: '/scorecard', icon: ClipboardCheck }];
 
-const adminNavigation: NavItem[] = [
-  { name: 'Configuración', href: '/settings', icon: Settings, roles: ['admin', 'owner'] },
-];
+const districtItem: NavItem = { name: 'Distritos', href: '/metropolitan', icon: Building2 };
 
-function UserInfo({ user }: { user: AuthUser }) {
+const admin: NavItem[] = [{ name: 'Configuración', href: '/settings', icon: Settings, roles: ['admin', 'owner'] }];
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavGroup({
+  label,
+  items,
+  pathname,
+  onNavigate,
+}: {
+  label: string;
+  items: NavItem[];
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-0.5">
+      <p className="px-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
+      {items.map((item) => {
+        const active = isActive(pathname, item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] font-medium transition-colors',
+              active
+                ? 'bg-card text-foreground shadow-raised'
+                : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground',
+            )}
+          >
+            <item.icon className={cn('size-4', active && 'text-primary')} aria-hidden="true" />
+            {item.name}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function UserMenu({ user }: { user: AuthUser }) {
   if (!user) {
     return null;
   }
 
   return (
-    <div className="flex items-center justify-between">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild={true}>
-          <Button variant="ghost" className="flex h-auto cursor-pointer items-center justify-start space-x-3 p-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-              <span className="font-medium text-primary">{user.name?.[0].toUpperCase()}</span>
-            </div>
-            <div className="min-w-0 flex-1 text-left">
-              <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            </div>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuItem onClick={() => signOut()} className="text-destructive focus:text-destructive">
-            <LogOut className="mr-2 h-4 w-4" />
-            Cerrar sesión
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <Button variant="ghost" size="icon" className="relative h-8 w-8 shrink-0 cursor-pointer">
-        <Bell className="h-5 w-5" />
-      </Button>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger className="flex w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left transition-colors outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary">
+          {user.name?.[0]?.toUpperCase()}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-medium">{user.name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+        </span>
+        <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" side="top" className="w-56">
+        <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => signOut()}>
+          <LogOut className="size-4" aria-hidden="true" />
+          Cerrar sesión
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -90,45 +134,56 @@ interface DashboardSidebarProps {
 
 export function DashboardSidebar({ user, memberRoles, showDistricts }: DashboardSidebarProps) {
   const pathname = usePathname();
-  const allNavItems = [...navigation, ...(showDistricts ? [districtNavigation] : []), ...adminNavigation];
-  const navItems = allNavItems.filter((item) => !item.roles || item.roles.some((role) => memberRoles.includes(role)));
+  const [open, setOpen] = useState(false);
 
-  const sidebarContent = (
+  const allowed = (items: NavItem[]) =>
+    items.filter((item) => !item.roles || item.roles.some((role) => memberRoles.includes(role)));
+  const groups = [
+    { label: 'Operación', items: operations },
+    { label: 'Supervisión', items: [...oversight, ...(showDistricts ? [districtItem] : [])] },
+    { label: 'Cuenta', items: allowed(admin) },
+  ];
+
+  const content = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col">
-      <div className="border-b px-6 py-4">
-        <Link href="/dashboard" className="flex items-center space-x-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-            <Leaf className="h-5 w-5 text-primary" />
-          </div>
-          <h1 className="text-lg font-bold">Lima Limpia</h1>
+      <div className="flex h-12 shrink-0 items-center px-4">
+        <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2">
+          <Logo className="size-5" />
+          <span className="text-sm font-semibold tracking-tight">Lima Limpia</span>
         </Link>
       </div>
-
-      <nav className="flex-1 space-y-1 px-4 py-4">
-        {navItems.map((item) => (
-          <Link
-            key={item.name}
-            href={item.href}
-            className={cn(
-              'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              pathname === item.href || pathname.startsWith(`${item.href}/`)
-                ? 'bg-primary/10 text-primary'
-                : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
-            )}
-          >
-            <item.icon className="mr-3 h-5 w-5" />
-            {item.name}
-          </Link>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-3" aria-label="Principal">
+        {groups.map((group) => (
+          <NavGroup key={group.label} {...group} pathname={pathname} onNavigate={onNavigate} />
         ))}
       </nav>
-
-      <div className="border-t p-4">
-        <UserInfo user={user} />
+      <div className="border-t p-2">
+        <UserMenu user={user} />
       </div>
     </div>
   );
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r bg-background lg:block">{sidebarContent}</aside>
+    <>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 border-r bg-muted lg:block">{content()}</aside>
+
+      <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur lg:hidden">
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger
+            aria-label="Abrir menú"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+          >
+            <Menu className="size-5" aria-hidden="true" />
+          </SheetTrigger>
+          <SheetContent side="left" className="w-64 bg-muted p-0">
+            <SheetTitle className="sr-only">Menú</SheetTitle>
+            <SheetDescription className="sr-only">Navegación principal</SheetDescription>
+            {content(() => setOpen(false))}
+          </SheetContent>
+        </Sheet>
+        <Logo className="size-5" />
+        <span className="text-sm font-semibold tracking-tight">Lima Limpia</span>
+      </header>
+    </>
   );
 }
