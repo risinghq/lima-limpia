@@ -133,6 +133,33 @@ describe('Route proposals', () => {
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
+  test('places, clears and validates the depot of an existing route', async () => {
+    const { client, auth } = baseTest.ctx;
+    await auth.loginAs('admin');
+    const routeId = await createRoute('Ruta sin relleno', [1, 3, 2, 4]);
+    const setDepot = (id: string, body: object) =>
+      client.patch<SuccessResponse<{ depot_lat: number | null; depot_lng: number | null }>>(
+        `/admin/routes/${id}/depot`,
+        body,
+        auth.getHeaders('admin'),
+      );
+
+    const placed = await setDepot(routeId, { depot_lat: -12.11, depot_lng: START.lng });
+    expect(placed.status).toBe(HTTP_STATUS.OK);
+    expect(placed.data.data).toMatchObject({ depot_lat: -12.11, depot_lng: START.lng });
+    const proposal = (await propose(routeId)).data.data;
+    expect(proposal.proposed_path.at(-1)?.lat).toBeCloseTo(-12.11, 3);
+
+    const cleared = await setDepot(routeId, { depot_lat: null, depot_lng: null });
+    expect(cleared.status).toBe(HTTP_STATUS.OK);
+    expect(cleared.data.data).toMatchObject({ depot_lat: null, depot_lng: null });
+
+    expect((await setDepot(routeId, { depot_lat: -12.1, depot_lng: null })).status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect((await setDepot(crypto.randomUUID(), { depot_lat: -12.1, depot_lng: -77 })).status).toBe(
+      HTTP_STATUS.NOT_FOUND,
+    );
+  });
+
   test('proposes nothing for a route already in its fastest order', async () => {
     await baseTest.ctx.auth.loginAs('admin');
     const routeId = await createRoute('Ruta recta', [1, 2, 3, 4]);

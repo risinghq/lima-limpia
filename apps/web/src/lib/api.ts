@@ -108,6 +108,10 @@ function post<T>(endpoint: string, body?: unknown): Promise<T> {
   });
 }
 
+function patch<T>(endpoint: string, body: unknown): Promise<T> {
+  return request<T>(endpoint, { method: 'PATCH', body: JSON.stringify(body) });
+}
+
 /** Lima calendar days, YYYY-MM-DD, both included. */
 export interface DayWindow {
   from: string;
@@ -133,6 +137,11 @@ const admin = {
   getRoutes: () => request<RouteWithDetails[]>('/api/admin/routes', {}, { revalidate: 60 }),
   getOpenIssues: () => request<IssueReportSummary[]>('/api/admin/issues'),
   createRoute: (data: CreateRouteSchema) => post<Route>('/api/admin/routes', data),
+  setRouteDepot: (routeId: string, depot: { depot_lat: number; depot_lng: number } | null) =>
+    patch<Route>(
+      `/api/admin/routes/${encodeURIComponent(routeId)}/depot`,
+      depot ?? { depot_lat: null, depot_lng: null },
+    ),
   createIssue: (data: CreateIssueSchema) => post<{ message: string }>('/api/admin/issues', data),
 
   getScorecard: (window: DayWindow) => request<Scorecard>(`/api/admin/scorecard?${windowQuery(window)}`),

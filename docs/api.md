@@ -180,6 +180,10 @@ Route creation takes `name`, `start_lat`, `start_lng`,
 }
 ```
 
+`PATCH /api/admin/routes/:id/depot` places or clears the depot of an existing
+route. Send `depot_lat` and `depot_lng` together, or both as `null` to clear it.
+The route's street path is recomputed. It needs the `route:update` permission.
+
 Assignment creation takes `route_id`, `truck_id`, `driver_id`,
 `scheduled_start_time`, and `scheduled_end_time`. The server sets
 `assigned_date` from the current date. The new assignment starts as `scheduled`;

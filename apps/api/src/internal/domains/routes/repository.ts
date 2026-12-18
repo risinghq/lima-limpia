@@ -45,6 +45,23 @@ export class RouteRepository extends TenantRepository {
     });
   }
 
+  async findStart(scope: Scope, id: string): Promise<{ start_lat: number; start_lng: number } | null> {
+    const { rows } = await this.read(scope, (t) => RouteQueries.findStart(t, id));
+    return rows[0] ?? null;
+  }
+
+  async setDepot(
+    scope: OrganizationScope,
+    id: string,
+    depot: { lat: number; lng: number } | null,
+    path: DrivenRoute['geometry'] | null,
+  ): Promise<Route | null> {
+    return this.transaction(scope, async (tx) => {
+      const { rows } = await tx.write((t) => RouteQueries.setDepot(t, id, depot, path && JSON.stringify(path)));
+      return rows[0] ?? null;
+    });
+  }
+
   async findWaypointsByRouteId(scope: Scope, routeId: string): Promise<RouteWaypoint[]> {
     const { rows } = await this.read(scope, (t) => RouteQueries.findWaypointsByRouteId(t, routeId));
     return rows;

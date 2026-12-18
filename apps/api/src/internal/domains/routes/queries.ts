@@ -46,6 +46,28 @@ export const RouteQueries = {
     FROM point
     RETURNING ${ROUTE_COLUMNS}
   `,
+  findStart: (t: Tenant, id: string) => sql<{ start_lat: number; start_lng: number }>`
+    SELECT r.start_lat, r.start_lng FROM route r WHERE r.id = ${id} AND ${t.filter('r')}
+  `,
+  // Replaces the depot and the path together, so the stored path always ends where the depot is.
+  // Without a street path the path joins start, waypoints and depot in straight lines.
+  setDepot: (t: Tenant, id: string, depot: { lat: number; lng: number } | null, path: string | null) => sql<Route>`
+    WITH point AS (
+      SELECT 0 AS ord, r.start_lng AS lng, r.start_lat AS lat FROM route r WHERE r.id = ${id} AND ${t.filter('r')}
+      UNION ALL
+      SELECT w.sequence_order, w.lng, w.lat FROM route_waypoint w WHERE w.route_id = ${id} AND ${t.filter('w')}
+      UNION ALL
+      SELECT 1000000, ${depot?.lng ?? null}::double precision, ${depot?.lat ?? null}::double precision WHERE ${depot !== null}
+    )
+    UPDATE route AS r
+    SET depot_lat = ${depot?.lat ?? null}, depot_lng = ${depot?.lng ?? null}, updated_at = now(),
+      path = COALESCE(
+        ST_SetSRID(ST_GeomFromGeoJSON(${path}::text), 4326),
+        (SELECT ST_MakeLine(array_agg(ST_SetSRID(ST_MakePoint(lng, lat), 4326) ORDER BY ord)) FROM point)
+      )
+    WHERE r.id = ${id} AND ${t.filter('r')}
+    RETURNING ${ROUTE_COLUMNS}
+  `,
   findWaypointsByRouteId: (t: Tenant, routeId: string) => sql<RouteWaypoint>`
     SELECT rw.* FROM route_waypoint rw
     WHERE rw.route_id = ${routeId} AND ${t.filter('rw')}

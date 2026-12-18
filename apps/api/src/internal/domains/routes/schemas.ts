@@ -35,6 +35,17 @@ export const CreateRouteSchema = z
     path: ['depot_lat'],
   });
 
+/** Both coordinates place the depot; both null clear it. */
+export const SetDepotSchema = z
+  .object({
+    depot_lat: z.number().min(-90).max(90).nullable(),
+    depot_lng: z.number().min(-180).max(180).nullable(),
+  })
+  .refine((depot) => (depot.depot_lat === null) === (depot.depot_lng === null), {
+    message: 'Send depot_lat and depot_lng together',
+    path: ['depot_lat'],
+  });
+
 export const RouteWaypointSchema = z
   .object({
     id: z.string(),

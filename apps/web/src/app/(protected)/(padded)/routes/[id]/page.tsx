@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorBoundary } from '@/components/common/error-boundary';
+import { DepotForm } from '@/components/routes/depot-form';
 import { DecideProposalButtons, ProposeRouteButton } from '@/components/routes/route-proposal-actions';
 import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrapper';
 import { PageHeader } from '@/components/shared/page-header';
@@ -121,6 +122,21 @@ export default async function RoutePage({ params }: RoutePageProps) {
             </p>
           </div>
         </div>
+      )}
+
+      {pending === null && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Punto final</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              El camión termina aquí, por ejemplo en la estación de transferencia. Déjalo vacío si la ruta no termina en
+              un punto fijo.
+            </p>
+            <DepotForm routeId={route.id} depotLat={route.depot_lat} depotLng={route.depot_lng} />
+          </CardContent>
+        </Card>
       )}
     </div>
   );

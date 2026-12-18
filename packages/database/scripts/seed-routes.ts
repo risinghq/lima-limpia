@@ -7,6 +7,8 @@ export type SeedRoute = {
   days: readonly number[];
   startHour: number;
   durationMinutes: number;
+  /** Where the truck ends the route, such as a transfer station. */
+  depot?: readonly [lat: number, lng: number];
 };
 
 const MON_SAT = [1, 2, 3, 4, 5, 6];
