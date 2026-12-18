@@ -133,16 +133,25 @@ export async function ensureRoute(
     organizationId,
     route.name,
   ]);
-  if (rows.length > 0) {
-    return rows[0].id;
-  }
-
   const [start] = route.stops;
   if (!start) {
     throw new Error(`La ruta ${route.name} no tiene paradas.`);
   }
   const points = route.stops.map(([lat, lng]) => ({ lat, lng }));
-  const path = (await snap(points)) ?? straightPath(points);
+  const snapped = await snap(points);
+
+  if (rows.length > 0) {
+    // A route stored while OSRM was down keeps its straight line until a run reaches OSRM.
+    if (snapped) {
+      await dbClient.query('UPDATE route SET path = ST_SetSRID(ST_GeomFromGeoJSON($2::text),4326) WHERE id = $1', [
+        rows[0].id,
+        JSON.stringify(snapped),
+      ]);
+    }
+    return rows[0].id;
+  }
+
+  const path = snapped ?? straightPath(points);
 
   const routeId = createId();
   await dbClient.query(
