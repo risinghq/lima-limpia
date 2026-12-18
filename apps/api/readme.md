@@ -29,10 +29,12 @@ suite clears every table when it starts.
 ## Deploy
 
 The Vercel project `waste-api` deploys the API from its Git integration:
-`master` goes to production at `https://lima-api.vercel.app`, and every other
-branch gets a preview. [`vercel.json`](vercel.json) skips a build when nothing
-under `apps/api`, `packages/database`, `packages/email` or `bun.lock` changed,
-and runs the functions in São Paulo (`gru1`), next to the database.
+`master` goes to production at `https://lima-api.vercel.app`. Other branches get
+no deployment: each one, even a skipped build, counts toward the team's 100
+deployments a day, and CI already tests the API. [`vercel.json`](vercel.json)
+skips a master build when nothing under `apps/api`, `packages/database`,
+`packages/email` or `bun.lock` changed, and runs the functions in São Paulo
+(`gru1`), next to the database.
 
 The database is a Neon project in São Paulo, attached through the Vercel
 Marketplace. The integration sets `DATABASE_URL`, which goes through Neon's
