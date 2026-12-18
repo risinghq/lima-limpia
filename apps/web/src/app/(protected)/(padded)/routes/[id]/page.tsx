@@ -8,6 +8,7 @@ import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrappe
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getPublicRoute } from '@/features/public-map/server';
 import { getRouteProposalPage } from '@/features/route-proposals/actions';
 import { formatDecision, formatDistance, formatDuration, formatSavings } from '@/features/route-proposals/format';
 
@@ -17,7 +18,7 @@ interface RoutePageProps {
 
 export default async function RoutePage({ params }: RoutePageProps) {
   const { id } = await params;
-  const { route, proposal } = await getRouteProposalPage(id);
+  const [{ route, proposal }, published] = await Promise.all([getRouteProposalPage(id), getPublicRoute(id)]);
   const pending = proposal?.status === 'pending' ? proposal : null;
   const decision = proposal === null ? null : formatDecision(proposal);
 
@@ -47,19 +48,32 @@ export default async function RoutePage({ params }: RoutePageProps) {
       />
 
       {pending === null ? (
-        <Card>
-          <CardContent>
-            <EmptyState
-              icon={IconRoute}
-              title="No hay una propuesta pendiente"
-              description={
-                decision === null
-                  ? 'Calcula un orden más corto. Lo revisas en el mapa antes de aplicarlo.'
-                  : `La última propuesta fue ${decision.toLowerCase()}. Calcula otra si cambiaron los puntos.`
-              }
-            />
-          </CardContent>
-        </Card>
+        <div className="space-y-2">
+          <div className="isolate h-[500px] w-full overflow-hidden rounded-lg border">
+            {published === null ? (
+              <EmptyState
+                icon={IconRoute}
+                title="Esta ruta no está publicada"
+                description="Activa la ruta para verla en el mapa y calcular un orden más corto."
+              />
+            ) : (
+              <ErrorBoundary
+                fallback={
+                  <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                    No se pudo cargar el mapa. Recarga la página.
+                  </div>
+                }
+              >
+                <ScorecardMapWrapper path={published.path} />
+              </ErrorBoundary>
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {decision === null
+              ? 'Calcula un orden más corto. Lo revisas en el mapa antes de aplicarlo.'
+              : `La última propuesta fue ${decision.toLowerCase()}. Calcula otra si cambiaron los puntos.`}
+          </p>
+        </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:order-last">

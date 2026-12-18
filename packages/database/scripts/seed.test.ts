@@ -1,9 +1,12 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
+import { ensureRunHistory } from './seed-history.ts';
+import { routeDistricts } from './seed-routes.ts';
 import {
   auth,
   db,
   ensureBoundary,
+  ensureDistrictRoutes,
   ensureLimaDistricts,
   ensureRoute,
   ensureUser,
@@ -209,5 +212,145 @@ describe('seeding the routes', () => {
     const id = await store(async () => null);
 
     expect(await storedPath(id)).toEqual(route.stops.map(([lat, lng]) => [lng, lat]));
+  });
+});
+
+describe('seeding the run history', () => {
+  const setup = async () => {
+    const supervisor = await ensureUser(organizationId, {
+      role: 'supervisor',
+      name: 'History Supervisor',
+      email: `history-${Date.now()}@test.com`,
+    });
+    const driver = await ensureUser(organizationId, {
+      role: 'driver',
+      name: 'History Driver',
+      email: `history-driver-${Date.now()}@test.com`,
+    });
+    const { rows } = await db.query<{ id: string }>(
+      `INSERT INTO truck (id, name, license_plate, organization_id) VALUES (gen_random_uuid()::text, 'T', 'HIS-001', $1) RETURNING id`,
+      [organizationId],
+    );
+    const client = await db.connect();
+    for (const route of seedRoutes.slice(0, 8)) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- the routes share one client.
+      await ensureRoute(client, organizationId, supervisor.id, route, async () => null);
+    }
+    return {
+      client,
+      supervisorId: supervisor.id,
+      // oxlint-disable-next-line typescript/no-non-null-assertion -- the insert above returns one row.
+      teams: [{ organizationId, driverIds: [driver.id], truckIds: [rows[0]!.id] }],
+    };
+  };
+
+  const count = async (table: string) => {
+    const { rows } = await db.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM ${table} WHERE organization_id = $1`,
+      [organizationId],
+    );
+    return rows[0]?.n;
+  };
+
+  test('gives each completed run a service report and stop visits', async () => {
+    const input = await setup();
+    try {
+      const runs = await ensureRunHistory(input);
+
+      expect(runs).toBeGreaterThan(0);
+      expect(await count('assignment_service_report')).toBe(runs);
+      expect(await count('assignment_stop_visit')).toBeGreaterThan(runs);
+      const { rows } = await db.query('SELECT DISTINCT status FROM route_assignment WHERE organization_id = $1', [
+        organizationId,
+      ]);
+      expect(rows).toEqual([{ status: 'completed' }]);
+    } finally {
+      input.client.release();
+    }
+  });
+
+  test('replaces its runs on a second pass instead of adding more', async () => {
+    const input = await setup();
+    try {
+      const first = await ensureRunHistory(input);
+      const second = await ensureRunHistory(input);
+
+      expect(second).toBe(first);
+      expect(await count('route_assignment')).toBe(first);
+      expect(await count('assignment_service_report')).toBe(first);
+    } finally {
+      input.client.release();
+    }
+  });
+});
+
+describe('seeding the district routes', () => {
+  const seedDistricts = async () => {
+    const supervisor = await ensureUser(organizationId, {
+      role: 'supervisor',
+      name: 'District Supervisor',
+      email: `district-${Date.now()}@test.com`,
+    });
+    const driver = await ensureUser(organizationId, {
+      role: 'driver',
+      name: 'District Driver',
+      email: `district-driver-${Date.now()}@test.com`,
+    });
+    const client = await db.connect();
+    await ensureLimaDistricts(client, organizationId);
+    const teams = await ensureDistrictRoutes(client, organizationId, supervisor.id, driver.id, async () => null);
+    return { client, supervisor, driver, teams };
+  };
+
+  test('puts each route under its district with a truck and a driver who belong there', async () => {
+    const { client, supervisor, driver, teams } = await seedDistricts();
+    try {
+      const runs = await ensureRunHistory({ client, supervisorId: supervisor.id, teams });
+
+      expect(runs).toBeGreaterThan(0);
+      const { rows } = await db.query<{ slug: string; routes: number; runs: number }>(
+        `SELECT o.slug, count(DISTINCT r.id)::int AS routes, count(DISTINCT a.id)::int AS runs
+           FROM organization o
+           JOIN route r ON r.organization_id = o.id
+           LEFT JOIN route_assignment a ON a.route_id = r.id
+          WHERE o.id <> $1
+          GROUP BY o.slug`,
+        [organizationId],
+      );
+      expect(rows.length).toBe(new Set(Object.values(routeDistricts)).size);
+      expect(rows.every((row) => row.routes > 0 && row.runs > 0)).toBe(true);
+      const { rows: members } = await db.query(
+        `SELECT 1 FROM member WHERE "userId" = $1 AND "organizationId" = ANY($2::text[])`,
+        [driver.id, teams.map((team) => team.organizationId)],
+      );
+      expect(members.length).toBe(teams.length);
+    } finally {
+      client.release();
+    }
+  });
+
+  test('keeps no copy of a district route in the seeded municipality after a rerun', async () => {
+    const first = await seedDistricts();
+    // An earlier seed kept every route in the seeded municipality.
+    const oldCopy = seedRoutes.find((route) => route.name in routeDistricts);
+    expect(oldCopy).toBeDefined();
+    // oxlint-disable-next-line typescript/no-non-null-assertion -- asserted above.
+    await ensureRoute(first.client, organizationId, first.supervisor.id, oldCopy!, async () => null);
+    first.client.release();
+    const second = await seedDistricts();
+    try {
+      const { rows } = await db.query<{ n: number }>(
+        'SELECT count(*)::int AS n FROM route WHERE organization_id = $1 AND name = ANY($2::text[])',
+        [organizationId, Object.keys(routeDistricts)],
+      );
+      expect(rows[0]?.n).toBe(0);
+      const { rows: all } = await db.query<{ n: number }>(
+        'SELECT count(*)::int AS n FROM route WHERE name = ANY($1::text[])',
+        [Object.keys(routeDistricts)],
+      );
+      expect(all[0]?.n).toBe(Object.keys(routeDistricts).length);
+    } finally {
+      second.client.release();
+    }
   });
 });

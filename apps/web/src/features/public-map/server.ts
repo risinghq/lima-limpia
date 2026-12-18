@@ -21,3 +21,19 @@ export async function getPublicRoutes(): Promise<PublicRouteDetail[] | null> {
     return null;
   }
 }
+
+/** One active route with its path, or null when it is not published or the API cannot answer. */
+export async function getPublicRoute(id: string): Promise<PublicRouteDetail | null> {
+  try {
+    const response = await fetch(`${ENV.API_BASE_URL}/api/public/routes/${encodeURIComponent(id)}`, {
+      next: { revalidate: ROUTES_REVALIDATE_SECONDS },
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const body: { data: PublicRouteDetail } = await response.json();
+    return body.data;
+  } catch {
+    return null;
+  }
+}

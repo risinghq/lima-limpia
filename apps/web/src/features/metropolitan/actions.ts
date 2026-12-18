@@ -12,10 +12,14 @@ const HTTP_NOT_FOUND = 404;
 
 /** The districts the active municipality oversees. Empty for a district or a role that cannot read scorecards. */
 export const getDistricts = cache(async (): Promise<District[]> => {
+  // The list is fetched while the roles resolve, so a staff render pays one round trip, not two.
+  const districts = api.admin.getDistricts();
+  districts.catch(() => {});
+
   if (!hasAnyRole(await getUserRoles(), PROTECTED_ROLES)) {
     return [];
   }
-  return await api.admin.getDistricts();
+  return await districts;
 });
 
 async function orNotFound<T>(call: () => Promise<T>): Promise<T> {
