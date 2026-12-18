@@ -22,6 +22,7 @@ import type { CreateIssueSchema } from '@/features/issues/schemas';
 import type { CreateRouteSchema } from '@/features/routes/schemas';
 
 import { ENV } from './env';
+import { bearerHeaders, SESSION_COOKIE } from './session';
 
 const HTTP_NO_CONTENT = 204;
 const HTTP_SERVICE_UNAVAILABLE = 503;
@@ -38,28 +39,15 @@ export class ApiError extends Error {
   }
 }
 
-async function handleSessionCookie(response: Response): Promise<void> {
-  const setCookieHeader = response.headers.get('Set-Cookie');
-  if (!setCookieHeader) {
-    return;
-  }
-
-  const [, tokenValue] = setCookieHeader.split(';')[0].split('=');
-  (await cookies()).set('better-auth.session_token', tokenValue, {
-    httpOnly: true,
-    path: '/',
-    secure: ENV.NODE_ENV === 'production',
-    sameSite: 'lax',
-  });
-}
-
 function buildRequestHeaders(options: RequestInit, sessionToken: string | undefined): Headers {
   const headers = new Headers(options.headers);
   if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
   if (sessionToken) {
-    headers.set('Cookie', `better-auth.session_token=${sessionToken}`);
+    for (const [name, value] of Object.entries(bearerHeaders(sessionToken))) {
+      headers.set(name, value);
+    }
   }
   return headers;
 }
@@ -92,20 +80,15 @@ async function parseResponseBody<T>(response: Response): Promise<T> {
 async function request<T>(
   endpoint: string,
   options: RequestInit = {},
-  apiOptions: { ignoreSetCookie?: boolean; revalidate?: number } = {},
+  apiOptions: { revalidate?: number } = {},
 ): Promise<T> {
   const url = `${ENV.API_BASE_URL}${endpoint}`;
-  const sessionToken = (await cookies()).get('better-auth.session_token')?.value;
+  const sessionToken = (await cookies()).get(SESSION_COOKIE)?.value;
   const headers = buildRequestHeaders(options, sessionToken);
   const config: RequestInit = { ...options, headers, ...resolveCacheConfig(apiOptions.revalidate) };
 
   try {
     const response = await fetch(url, config);
-
-    if (!apiOptions.ignoreSetCookie) {
-      await handleSessionCookie(response);
-    }
-
     await assertOk(response);
     return await parseResponseBody<T>(response);
   } catch (error) {
@@ -118,15 +101,11 @@ async function request<T>(
   }
 }
 
-function post<T>(endpoint: string, body?: unknown, apiOptions?: { ignoreSetCookie?: boolean }): Promise<T> {
-  return request<T>(
-    endpoint,
-    {
-      method: 'POST',
-      body: body ? JSON.stringify(body) : undefined,
-    },
-    apiOptions,
-  );
+function post<T>(endpoint: string, body?: unknown): Promise<T> {
+  return request<T>(endpoint, {
+    method: 'POST',
+    body: body ? JSON.stringify(body) : undefined,
+  });
 }
 
 /** Lima calendar days, YYYY-MM-DD, both included. */
@@ -140,61 +119,39 @@ function windowQuery({ from, to }: DayWindow): string {
 }
 
 const admin = {
-  getDrivers: () => request<UserWithRole[]>('/api/admin/drivers', {}, { ignoreSetCookie: true, revalidate: 60 }),
+  getDrivers: () => request<UserWithRole[]>('/api/admin/drivers', {}, { revalidate: 60 }),
   createDriver: (data: { name: string; email: string; password: string }) =>
-    post<UserWithRole>('/api/admin/drivers', data, { ignoreSetCookie: true }),
+    post<UserWithRole>('/api/admin/drivers', data),
   createUser: (data: { name: string; email: string; password: string; role: 'admin' | 'supervisor' | 'driver' }) =>
-    post<UserWithRole>('/api/admin/users', data, { ignoreSetCookie: true }),
+    post<UserWithRole>('/api/admin/users', data),
   updateUser: (id: string, data: { name: string; email: string; password?: string }) =>
-    request<UserWithRole>(
-      `/api/admin/users/${id}`,
-      { method: 'PATCH', body: JSON.stringify(data) },
-      { ignoreSetCookie: true },
-    ),
+    request<UserWithRole>(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
 
-  getSupervisors: () =>
-    request<UserWithRole[]>('/api/admin/supervisors', {}, { ignoreSetCookie: true, revalidate: 60 }),
+  getSupervisors: () => request<UserWithRole[]>('/api/admin/supervisors', {}, { revalidate: 60 }),
 
-  getTrucks: () => request<TruckWithDetails[]>('/api/admin/trucks', {}, { ignoreSetCookie: true }),
-  getRoutes: () => request<RouteWithDetails[]>('/api/admin/routes', {}, { ignoreSetCookie: true, revalidate: 60 }),
-  getOpenIssues: () => request<IssueReportSummary[]>('/api/admin/issues', {}, { ignoreSetCookie: true }),
-  createRoute: (data: CreateRouteSchema) => post<Route>('/api/admin/routes', data, { ignoreSetCookie: true }),
-  createIssue: (data: CreateIssueSchema) =>
-    post<{ message: string }>('/api/admin/issues', data, { ignoreSetCookie: true }),
+  getTrucks: () => request<TruckWithDetails[]>('/api/admin/trucks'),
+  getRoutes: () => request<RouteWithDetails[]>('/api/admin/routes', {}, { revalidate: 60 }),
+  getOpenIssues: () => request<IssueReportSummary[]>('/api/admin/issues'),
+  createRoute: (data: CreateRouteSchema) => post<Route>('/api/admin/routes', data),
+  createIssue: (data: CreateIssueSchema) => post<{ message: string }>('/api/admin/issues', data),
 
-  getScorecard: (window: DayWindow) =>
-    request<Scorecard>(`/api/admin/scorecard?${windowQuery(window)}`, {}, { ignoreSetCookie: true }),
+  getScorecard: (window: DayWindow) => request<Scorecard>(`/api/admin/scorecard?${windowQuery(window)}`),
   getRouteRuns: (routeId: string, window: DayWindow) =>
-    request<RouteRuns>(
-      `/api/admin/scorecard/routes/${encodeURIComponent(routeId)}?${windowQuery(window)}`,
-      {},
-      { ignoreSetCookie: true },
-    ),
+    request<RouteRuns>(`/api/admin/scorecard/routes/${encodeURIComponent(routeId)}?${windowQuery(window)}`),
 
-  getDistricts: () => request<District[]>('/api/admin/metropolitan', {}, { ignoreSetCookie: true }),
+  getDistricts: () => request<District[]>('/api/admin/metropolitan'),
   getMetropolitanScorecard: (window: DayWindow) =>
-    request<MetropolitanScorecard>(
-      `/api/admin/metropolitan/scorecard?${windowQuery(window)}`,
-      {},
-      { ignoreSetCookie: true },
-    ),
+    request<MetropolitanScorecard>(`/api/admin/metropolitan/scorecard?${windowQuery(window)}`),
   getRouteProposals: (routeId: string) =>
     request<RouteProposalSummary[]>(
       `/api/admin/route-proposals?${new URLSearchParams({ route_id: routeId }).toString()}`,
-      {},
-      { ignoreSetCookie: true },
     ),
-  getRouteProposal: (id: string) =>
-    request<RouteProposal>(`/api/admin/route-proposals/${encodeURIComponent(id)}`, {}, { ignoreSetCookie: true }),
-  proposeRoute: (routeId: string) =>
-    post<RouteProposal>('/api/admin/route-proposals', { route_id: routeId }, { ignoreSetCookie: true }),
+  getRouteProposal: (id: string) => request<RouteProposal>(`/api/admin/route-proposals/${encodeURIComponent(id)}`),
+  proposeRoute: (routeId: string) => post<RouteProposal>('/api/admin/route-proposals', { route_id: routeId }),
   decideRouteProposal: (id: string, decision: 'approve' | 'reject') =>
-    post<RouteProposal>(`/api/admin/route-proposals/${encodeURIComponent(id)}/${decision}`, undefined, {
-      ignoreSetCookie: true,
-    }),
+    post<RouteProposal>(`/api/admin/route-proposals/${encodeURIComponent(id)}/${decision}`),
 
-  getMetropolitanTrucks: () =>
-    request<TruckWithDetails[]>('/api/admin/metropolitan/trucks', {}, { ignoreSetCookie: true }),
+  getMetropolitanTrucks: () => request<TruckWithDetails[]>('/api/admin/metropolitan/trucks'),
 };
 
 const auth = {

@@ -8,6 +8,7 @@ import { requireProtectedRole } from '@/features/auth/lib';
 import { performSignInRequest, setupOrganization, validateStaffMembership } from '@/features/auth/sign-in-flow';
 import { api } from '@/lib/api';
 import { ENV } from '@/lib/env';
+import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from '@/lib/session';
 
 import {
   type RequestPasswordResetSchema,
@@ -26,13 +27,13 @@ interface ActionResult {
   message?: string;
 }
 
-async function setSessionCookie(sessionCookie: string): Promise<void> {
-  const [, tokenValue] = sessionCookie.split(';')[0].split('=');
-  (await cookies()).set('better-auth.session_token', tokenValue, {
+async function storeSessionToken(token: string): Promise<void> {
+  (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     path: '/',
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
+    maxAge: SESSION_MAX_AGE_SECONDS,
   });
 }
 
@@ -43,11 +44,11 @@ export async function signIn(data: SignInSchema): Promise<ActionResult> {
   }
 
   try {
-    let { sessionCookie } = await performSignInRequest(validatedFields.data);
-    sessionCookie = await setupOrganization(sessionCookie);
-    await validateStaffMembership(sessionCookie);
+    const token = await performSignInRequest(validatedFields.data);
+    await setupOrganization(token);
+    await validateStaffMembership(token);
 
-    await setSessionCookie(sessionCookie);
+    await storeSessionToken(token);
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Oops. Ha habido un problema. Inténtalo de nuevo.' };
   }
@@ -81,9 +82,10 @@ export async function createUser(data: SignUpSchema): Promise<ActionResult> {
 }
 
 export async function signOut() {
-  (await cookies()).delete('better-auth.session_token');
-  // Backend sign-out is best effort. Local cookie deletion must still finish.
-  api.post('/api/auth/sign-out').catch(() => {});
+  // Revoke the session on the API while the token is still in the cookie. Revocation is best
+  // effort; the local sign-out must finish even when the API is down.
+  await api.post('/api/auth/sign-out').catch(() => {});
+  (await cookies()).delete(SESSION_COOKIE);
   redirect('/signin');
 }
 

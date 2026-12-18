@@ -5,17 +5,17 @@
  */
 
 const HTTP_BAD_REQUEST = 400;
+const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_FOUND = 404;
 const HTTP_INTERNAL_SERVER_ERROR = 500;
 const HTTP_SERVICE_UNAVAILABLE = 503;
-const SESSION_TOKEN_COOKIE_PATTERN = /better-auth\.session_token=([^;]+)/;
+const BEARER_PREFIX = 'Bearer ';
 const TRAILING_SLASH_PATTERN = /\/$/u;
 
-export const SET_SESSION_COOKIE = 'better-auth.session_token=fake-session; Path=/; HttpOnly';
+export const SIGNED_SESSION_TOKEN = 'signed-session.signature';
 
 function scenario(request: Request): string {
-  const cookie = request.headers.get('cookie') ?? '';
-  return cookie.match(SESSION_TOKEN_COOKIE_PATTERN)?.[1] ?? cookie;
+  return request.headers.get('authorization')?.slice(BEARER_PREFIX.length) ?? '';
 }
 
 const server = Bun.serve({
@@ -50,7 +50,22 @@ const server = Bun.serve({
     }
 
     if (url.pathname === '/api/auth/organization/set-active') {
-      return new Response(null, { headers: { 'Set-Cookie': SET_SESSION_COOKIE } });
+      return token === 'member-token'
+        ? Response.json({ id: 'org-1' })
+        : new Response('unauthorized', { status: HTTP_UNAUTHORIZED });
+    }
+
+    if (url.pathname === '/api/auth/sign-in/email') {
+      // The bearer plugin sends the signed token in a header; the cookie is for browsers on the API origin.
+      return Response.json(
+        { redirect: false },
+        {
+          headers: {
+            'set-auth-token': SIGNED_SESSION_TOKEN,
+            'Set-Cookie': '__Secure-better-auth.session_token=raw; Path=/; HttpOnly; Secure',
+          },
+        },
+      );
     }
 
     if (url.pathname === '/api/public/positions') {

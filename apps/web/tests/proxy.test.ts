@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { NextRequest } from 'next/server';
 
+import { SESSION_COOKIE } from '../src/lib/session';
 import './fake-api';
 
 const HTTP_OK = 200;
@@ -19,7 +20,7 @@ describe('proxy', () => {
 
   function requestDashboard(sessionToken: string): Promise<Response> {
     const request = new NextRequest('http://localhost:3100/dashboard');
-    request.cookies.set('better-auth.session_token', sessionToken);
+    request.cookies.set(SESSION_COOKIE, sessionToken);
     return proxy(request);
   }
 
@@ -28,7 +29,7 @@ describe('proxy', () => {
 
     expect(response.status).toBe(HTTP_TEMPORARY_REDIRECT);
     expect(response.headers.get('location')).toContain('/signin');
-    expect(response.headers.get('set-cookie')).toContain('better-auth.session_token=;');
+    expect(response.headers.get('set-cookie')).toContain(`${SESSION_COOKIE}=;`);
   });
 
   test('a member-role lookup failure fails the request but keeps the session cookie', async () => {

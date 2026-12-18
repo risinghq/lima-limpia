@@ -1,15 +1,17 @@
 import { hasAnyRole, isMemberRoleAbsent, PROTECTED_ROLES, toRoleList } from '@/features/auth/roles';
 import { ENV } from '@/lib/env';
+import { bearerHeaders } from '@/lib/session';
 
 import type { SignInSchema } from './schemas';
 
 /** Shared with every step below so an outage reports the same message regardless of which fetch failed. */
 export const VERIFICATION_FAILED_MESSAGE = 'No se pudo verificar el acceso. Inténtalo de nuevo.';
 
+/** Returns the signed bearer token the API's bearer plugin sends in `set-auth-token`. */
 export async function performSignInRequest(
   credentials: SignInSchema,
   baseUrl: string = ENV.API_BASE_URL,
-): Promise<{ sessionCookie: string }> {
+): Promise<string> {
   const signInResponse = await fetch(`${baseUrl}/api/auth/sign-in/email`, {
     method: 'POST',
     // Node's fetch sends `Sec-Fetch-Mode`, which makes better-auth reject the request without an Origin.
@@ -21,24 +23,21 @@ export async function performSignInRequest(
     throw new Error('Correo o contraseña inválidos.');
   }
 
-  const sessionCookie = signInResponse.headers.get('Set-Cookie');
-  if (!sessionCookie) {
+  const token = signInResponse.headers.get('set-auth-token');
+  if (!token) {
     throw new Error('No se recibió un token de sesión');
   }
 
-  return { sessionCookie };
+  return token;
 }
 
 /** Call after `setupOrganization`. A failed lookup is an outage, not an unauthorized user. */
-export async function validateStaffMembership(
-  sessionCookie: string,
-  baseUrl: string = ENV.API_BASE_URL,
-): Promise<void> {
+export async function validateStaffMembership(token: string, baseUrl: string = ENV.API_BASE_URL): Promise<void> {
   let memberRoleResponse: Response;
 
   try {
     memberRoleResponse = await fetch(`${baseUrl}/api/auth/organization/get-active-member-role`, {
-      headers: { Cookie: sessionCookie, Origin: baseUrl },
+      headers: { ...bearerHeaders(token), Origin: baseUrl },
     });
   } catch (error) {
     throw new Error(VERIFICATION_FAILED_MESSAGE, { cause: error });
@@ -58,16 +57,16 @@ export async function validateStaffMembership(
   }
 }
 
-/** An empty 200 response means citizen. A non-OK response means the lookup failed. */
-export async function setupOrganization(sessionCookie: string, baseUrl: string = ENV.API_BASE_URL): Promise<string> {
+/**
+ * Makes the user's first organization active on the session. An empty 200 list means citizen and
+ * leaves the session as it is. Setting the organization updates the session row, so the token stays valid.
+ */
+export async function setupOrganization(token: string, baseUrl: string = ENV.API_BASE_URL): Promise<void> {
   let orgListResponse: Response;
 
   try {
     orgListResponse = await fetch(`${baseUrl}/api/auth/organization/list`, {
-      headers: {
-        Cookie: sessionCookie,
-        Origin: baseUrl,
-      },
+      headers: { ...bearerHeaders(token), Origin: baseUrl },
     });
   } catch (error) {
     throw new Error(VERIFICATION_FAILED_MESSAGE, { cause: error });
@@ -80,32 +79,18 @@ export async function setupOrganization(sessionCookie: string, baseUrl: string =
   const organizations = await orgListResponse.json();
 
   if (!organizations || organizations.length === 0) {
-    return sessionCookie;
+    return;
   }
 
   const [firstOrg] = organizations;
 
   const setActiveResponse = await fetch(`${baseUrl}/api/auth/organization/set-active`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Cookie: sessionCookie,
-      Origin: baseUrl,
-    },
+    headers: { 'Content-Type': 'application/json', ...bearerHeaders(token), Origin: baseUrl },
     body: JSON.stringify({ organizationId: firstOrg.id }),
   });
 
   if (!setActiveResponse.ok) {
     throw new Error('No se pudo establecer la organización activa');
   }
-
-  const newSessionCookie = setActiveResponse.headers.get('Set-Cookie');
-  if (newSessionCookie) {
-    const [newCookie] = newSessionCookie.split(';');
-    if (newCookie) {
-      return newCookie;
-    }
-  }
-
-  return sessionCookie;
 }

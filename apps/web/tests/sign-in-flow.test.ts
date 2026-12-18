@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import type * as SignInFlow from '../src/features/auth/sign-in-flow';
-import { FAKE_API_BASE_URL, SET_SESSION_COOKIE } from './fake-api';
+import { FAKE_API_BASE_URL, SIGNED_SESSION_TOKEN } from './fake-api';
 
 describe('setupOrganization', () => {
   let setupOrganization: (typeof SignInFlow)['setupOrganization'];
@@ -18,11 +18,20 @@ describe('setupOrganization', () => {
     await expect(setupOrganization('outage-token', FAKE_API_BASE_URL)).rejects.toThrow(VERIFICATION_FAILED_MESSAGE);
   });
 
-  test('a real citizen (empty organization list) passes the session cookie through unchanged', async () => {
-    await expect(setupOrganization('citizen-token', FAKE_API_BASE_URL)).resolves.toBe('citizen-token');
+  test('a real citizen (empty organization list) passes without an active organization', async () => {
+    await expect(setupOrganization('citizen-token', FAKE_API_BASE_URL)).resolves.toBeUndefined();
   });
 
   test('a real member gets the first organization set active', async () => {
-    await expect(setupOrganization('member-token', FAKE_API_BASE_URL)).resolves.toBe(SET_SESSION_COOKIE.split(';')[0]);
+    await expect(setupOrganization('member-token', FAKE_API_BASE_URL)).resolves.toBeUndefined();
+  });
+});
+
+describe('performSignInRequest', () => {
+  test('returns the signed bearer token, not the cookie meant for the API origin', async () => {
+    const { performSignInRequest } = await import('../src/features/auth/sign-in-flow');
+    const credentials = { email: 'owner@example.com', password: 'secret-password' };
+
+    await expect(performSignInRequest(credentials, FAKE_API_BASE_URL)).resolves.toBe(SIGNED_SESSION_TOKEN);
   });
 });
