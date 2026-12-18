@@ -54,6 +54,8 @@ foreground service that records a fix every 5 seconds into a local queue. Every
 the points when the network fails. "Terminar ruta" sends what is left before it
 completes the assignment, so the last stretch of the route reaches the map.
 
+<img src="docs/screenshots/driver-route.webp" width="270" alt="Driver app sharing its location during a route">
+
 ## Citizen app
 
 The map needs no account. The app opens on a map of Lima with every truck on a
@@ -67,10 +69,14 @@ or a tap on the map. The app keeps that point on the phone and asks
 way gives minutes, otherwise the next scheduled pass. Below that is the list of
 routes, filtered by route or district name.
 
+<img src="docs/screenshots/citizen-home.webp" width="270" alt="Citizen app map of Lima with a truck on its route"> <img src="docs/screenshots/citizen-pickup.webp" width="270" alt="Pickup sheet with the next truck in 6 minutes and the route list">
+
 A route, opened from the list, an arrival or a truck on the map, shows three
 tabs. "Llegadas" holds its arrival at the resident's point and its trucks.
 "Calles" lists its streets in the order the truck covers them and marks the ones
 behind the furthest truck. "Horarios" shows its week.
+
+<img src="docs/screenshots/citizen-route.webp" width="270" alt="Route page with the route line, the truck and the Llegadas tab">
 
 Reporting a problem needs an account. "Reportar" takes a kind, an optional note,
 an optional photo from the gallery or the camera, and the resident's point or
