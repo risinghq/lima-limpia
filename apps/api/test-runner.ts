@@ -59,7 +59,7 @@ try {
     ...testEnvironment(database.url),
     ...apiEnvironment(port),
     RESEND_BASE_URL: emailSender.url.origin,
-    OSRM_URL: osrm.url.origin,
+    ...osrm.env,
     ...push.env,
   };
 
@@ -79,7 +79,7 @@ try {
 } finally {
   server?.kill();
   emailSender.stop(true);
-  osrm.stop(true);
+  osrm.server.stop(true);
   push.server.stop(true);
   await database?.stop();
 }

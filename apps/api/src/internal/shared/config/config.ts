@@ -46,6 +46,8 @@ export interface ServerConfig {
 export interface RoutingConfig {
   // An OSRM server built from a road extract. Without one, route proposals answer 503.
   osrmUrl: string | undefined;
+  // Sent with every OSRM request, such as the service-token headers of an access proxy.
+  osrmHeaders: Record<string, string>;
 }
 
 /** A Firebase service account key. FCM delivers to Android and, through the APNs key uploaded
@@ -71,6 +73,22 @@ export interface Config {
   routing: RoutingConfig;
   push: PushConfig;
   nodeEnv: string;
+}
+
+function parseHeaders(name: string, raw: string | undefined): Record<string, string> {
+  if (!raw) {
+    return {};
+  }
+  const parsed: unknown = JSON.parse(raw);
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new TypeError(`${name} must be a JSON object of header names to values`);
+  }
+  for (const [header, value] of Object.entries(parsed)) {
+    if (typeof value !== 'string') {
+      throw new TypeError(`${name} header ${header} must be a string`);
+    }
+  }
+  return parsed as Record<string, string>;
 }
 
 function parseServiceAccount(raw: string | undefined): FcmServiceAccount | undefined {
@@ -118,6 +136,7 @@ export function loadConfig(): Config {
     },
     routing: {
       osrmUrl: process.env.OSRM_URL || undefined,
+      osrmHeaders: parseHeaders('OSRM_HEADERS', process.env.OSRM_HEADERS),
     },
     push: {
       serviceAccount: parseServiceAccount(process.env.FCM_SERVICE_ACCOUNT),
