@@ -103,6 +103,24 @@ describe('seeding the Lima districts', () => {
     );
     expect(rows).toEqual([{ name: 'Municipalidad de Miraflores', source: 'distrital.geojson#150122' }]);
   });
+
+  test('draws Santa Anita from the gap file and cuts it out of the INEI shapes that cover it', async () => {
+    await seedDistricts();
+    await seedDistricts();
+
+    const { rows } = await db.query<{ name: string; source: string }>(
+      `SELECT o.name, b.source FROM municipality_boundary b JOIN organization o ON o.id = b.organization_id
+       WHERE ST_Covers(b.area, ST_SetSRID(ST_MakePoint(-76.9715, -12.0435), 4326))`,
+    );
+    expect(rows).toEqual([{ name: 'Municipalidad de Santa Anita', source: 'santa-anita.geojson#150137' }]);
+
+    const { rows: overlaps } = await db.query<{ square_metres: number }>(
+      `SELECT ST_Area(ST_Intersection(a.area, b.area)::geography) AS square_metres
+       FROM municipality_boundary a JOIN municipality_boundary b ON a.organization_id < b.organization_id
+       WHERE ST_Overlaps(a.area, b.area) AND ST_Area(ST_Intersection(a.area, b.area)::geography) > 1000`,
+    );
+    expect(overlaps).toEqual([]);
+  });
 });
 
 describe('creating a user', () => {

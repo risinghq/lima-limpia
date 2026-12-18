@@ -8,7 +8,7 @@ import color from 'picocolors';
 
 import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.ts';
 import { mustEnv, optionalEnv } from './env.js';
-import { districtOf, ineiDistrictsFile, readDistrict } from './inei-districts.ts';
+import { districtGapsFile, ineiDistrictsFile, limitsOf, readDistrict } from './inei-districts.ts';
 import { limaDistricts, slugOf } from './lima-districts.ts';
 import { clearRunHistory, ensureRunHistory, type HistoryTeam } from './seed-history.ts';
 import { extraRoutes, routeDistricts, type SeedRoute } from './seed-routes.ts';
@@ -232,20 +232,15 @@ export async function ensureLimaDistricts(dbClient: PoolClient, metropolitanOrga
     [limaDistricts.map(() => createId()), limaDistricts.map((district) => `Municipalidad de ${district.name}`), slugs],
   );
 
-  // INEI's file carries Santa Anita (150137) with a null geometry, so that district gets no boundary.
-  const features = limaDistricts.flatMap((district, index) =>
-    districtOf(document, district.ubigeo).features.flatMap((feature) =>
-      feature.geometry === null
-        ? []
-        : [
-            {
-              slug: slugs[index],
-              source: `${basename(ineiDistrictsFile)}#${district.ubigeo}`,
-              geometry: JSON.stringify(feature.geometry),
-            },
-          ],
-    ),
-  );
+  const gaps: unknown = JSON.parse(await readFile(districtGapsFile, 'utf8'));
+  const features = limaDistricts.flatMap((district, index) => {
+    const limits = limitsOf(document, gaps, district.ubigeo);
+    return limits.features.map((feature) => ({
+      slug: slugs[index],
+      source: limits.source,
+      geometry: JSON.stringify(feature.geometry),
+    }));
+  });
   await dbClient.query(
     `INSERT INTO municipality_boundary (organization_id, area, source)
      SELECT o.id, ST_Multi(ST_Union(ST_SetSRID(ST_GeomFromGeoJSON(f.geometry), 4326))), f.source
@@ -260,6 +255,16 @@ export async function ensureLimaDistricts(dbClient: PoolClient, metropolitanOrga
       features.map((feature) => feature.geometry),
       metropolitanOrganizationId,
     ],
+  );
+
+  // INEI draws the neighbours of Santa Anita over its land. A report must match one district, so
+  // the gap file's shape is cut out of every INEI shape it overlaps. Cutting twice changes nothing.
+  await dbClient.query(
+    `UPDATE municipality_boundary inei
+     SET area = ST_Multi(ST_CollectionExtract(ST_Difference(inei.area, gap.area), 3))
+     FROM municipality_boundary gap
+     WHERE gap.source LIKE $1 AND inei.source LIKE $2 AND ST_Overlaps(inei.area, gap.area)`,
+    [`${basename(districtGapsFile)}#%`, `${basename(ineiDistrictsFile)}#%`],
   );
 
   await dbClient.query(
