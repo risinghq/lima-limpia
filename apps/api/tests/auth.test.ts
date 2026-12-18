@@ -62,16 +62,8 @@ describe('Authentication', () => {
       return token as string;
     }
 
-    test('a driver signs in, picks the municipality and reads the route', async () => {
+    test('a driver signs in and reads the route with no municipality step', async () => {
       const token = await signInDriver();
-
-      const organizations = (await (await call('/auth/organization/list', { token })).json()) as Array<{ id: string }>;
-      const setActive = await call('/auth/organization/set-active', {
-        method: 'POST',
-        token,
-        body: { organizationId: organizations[0]?.id },
-      });
-      expect(setActive.status).toBe(200);
 
       // The driver has no route today: the 404 comes from the handler, past the driver role check.
       const route = await call('/driver/route/current', { token });
