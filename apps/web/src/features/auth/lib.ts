@@ -16,6 +16,11 @@ export interface AuthContext {
 
 /** A failed role lookup must fail the request, not masquerade as an unauthenticated user. */
 export const getAuth = cache(async (): Promise<AuthContext | null> => {
+  // Both calls read the same cookie, so they run together. A role lookup that fails
+  // must still fail the request, so it is awaited outside the session's catch.
+  const memberRolePromise = api.auth.getActiveMemberRole();
+  memberRolePromise.catch(() => {});
+
   let session: Awaited<ReturnType<typeof api.auth.getSession>>;
 
   try {
@@ -28,7 +33,7 @@ export const getAuth = cache(async (): Promise<AuthContext | null> => {
     return null;
   }
 
-  const memberRole = await api.auth.getActiveMemberRole();
+  const memberRole = await memberRolePromise;
 
   return { user: session.user, session: session.session, roles: toRoleList(memberRole?.role) };
 });

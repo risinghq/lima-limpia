@@ -10,7 +10,8 @@ import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.
 import { mustEnv, optionalEnv } from './env.js';
 import { districtOf, ineiDistrictsFile, readDistrict } from './inei-districts.ts';
 import { limaDistricts, slugOf } from './lima-districts.ts';
-import { extraRoutes, type SeedRoute } from './seed-routes.ts';
+import { clearRunHistory, ensureRunHistory, type HistoryTeam } from './seed-history.ts';
+import { extraRoutes, routeDistricts, type SeedRoute } from './seed-routes.ts';
 import { snapToStreets, straightPath } from './street-path.ts';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -41,6 +42,10 @@ export const auth = createAppAuth({
 const seedUsers: Array<{ role: AppRole; name: string; email: string }> = [
   { role: 'supervisor', name: 'Juan Díaz', email: 'supervisor@example.com' },
   { role: 'driver', name: 'Luis Martínez', email: 'driver@example.com' },
+  { role: 'driver', name: 'Carlos Quispe', email: 'driver2@example.com' },
+  { role: 'driver', name: 'Rosa Huamán', email: 'driver3@example.com' },
+  { role: 'driver', name: 'Jorge Salazar', email: 'driver4@example.com' },
+  { role: 'driver', name: 'Elena Rojas', email: 'driver5@example.com' },
   { role: 'citizen', name: 'María Pérez', email: 'citizen@example.com' },
 ];
 
@@ -48,6 +53,11 @@ const seedData = {
   trucks: [
     { name: 'Recolector Miraflores', licensePlate: 'MIR-001' },
     { name: 'Recolector San Isidro', licensePlate: 'SID-002' },
+    { name: 'Recolector Barranco', licensePlate: 'BAR-003' },
+    { name: 'Recolector Surco', licensePlate: 'SUR-004' },
+    { name: 'Recolector Jesús María', licensePlate: 'JMA-005' },
+    { name: 'Recolector Lince', licensePlate: 'LIN-006' },
+    { name: 'Recolector Magdalena', licensePlate: 'MAG-007' },
   ],
   route: {
     name: 'Ruta Centro Lima',
@@ -264,6 +274,54 @@ export async function ensureLimaDistricts(dbClient: PoolClient, metropolitanOrga
   );
 }
 
+/**
+ * Puts each route of `routeDistricts` under its own district municipality, which needs a truck
+ * and a driver who is a member there: an assignment's keys reach both through the organization.
+ * The copy a earlier seed left in the seeded municipality is removed, with the runs that use it.
+ * Returns the team of each district that now has routes.
+ */
+export async function ensureDistrictRoutes(
+  dbClient: PoolClient,
+  metropolitanOrganizationId: string,
+  supervisorId: string,
+  driverId: string,
+  snap: typeof snapToStreets = snapToStreets,
+): Promise<HistoryTeam[]> {
+  await clearRunHistory(dbClient);
+  await dbClient.query('DELETE FROM route WHERE organization_id = $1 AND name = ANY($2::text[])', [
+    metropolitanOrganizationId,
+    Object.keys(routeDistricts),
+  ]);
+
+  const { rows: organizations } = await dbClient.query<{ id: string; slug: string; name: string }>(
+    'SELECT id, slug, name FROM organization WHERE slug = ANY($1::text[])',
+    [Object.values(routeDistricts)],
+  );
+  const bySlug = new Map(organizations.map((organization) => [organization.slug, organization]));
+
+  const teams = new Map<string, HistoryTeam>();
+  for (const [index, route] of seedRoutes.filter((r) => r.name in routeDistricts).entries()) {
+    const organization = bySlug.get(routeDistricts[route.name] ?? '');
+    if (!organization) {
+      throw new Error(`No existe la municipalidad de la ruta ${route.name}.`);
+    }
+    /* oxlint-disable eslint/no-await-in-loop -- the queries share one transaction client. */
+    await dbClient.query(
+      `INSERT INTO member (id, "userId", "organizationId", role) VALUES ($1, $2, $3, 'driver')
+       ON CONFLICT ("userId", "organizationId") DO NOTHING`,
+      [createId(), driverId, organization.id],
+    );
+    const truckId = await ensureTruck(dbClient, organization.id, {
+      name: `Recolector ${organization.name.replace('Municipalidad de ', '')}`,
+      licensePlate: `DIS-${String(index + 1).padStart(3, '0')}`,
+    });
+    await ensureRoute(dbClient, organization.id, supervisorId, route, snap);
+    /* oxlint-enable eslint/no-await-in-loop */
+    teams.set(organization.id, { organizationId: organization.id, driverIds: [driverId], truckIds: [truckId] });
+  }
+  return [...teams.values()];
+}
+
 async function ensureAssignment({
   dbClient,
   organizationId,
@@ -307,6 +365,8 @@ async function seedDatabase(
   organizationId: string,
   supervisor: { id: string },
   driver: { id: string },
+  extraDrivers: Array<{ id: string }>,
+  districtDriver: { id: string },
 ) {
   const s = spinner();
 
@@ -318,23 +378,24 @@ async function seedDatabase(
   }
   s.stop('Camiones listos.');
 
+  s.start('Creando los distritos de Lima...');
+  await ensureLimaDistricts(client, organizationId);
+  s.stop('Distritos de Lima listos.');
+
   s.start('Creando rutas y waypoints...');
+  const districtTeams = await ensureDistrictRoutes(client, organizationId, supervisor.id, districtDriver.id);
   const routeIds: string[] = [];
-  for (const route of seedRoutes) {
+  for (const route of seedRoutes.filter((r) => !(r.name in routeDistricts))) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- ensureRoute runs on the shared transaction client, so these must not run concurrently.
     routeIds.push(await ensureRoute(client, organizationId, supervisor.id, route));
   }
-  // oxlint-disable-next-line typescript/no-non-null-assertion -- seedRoutes starts with the fixed Centro route.
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- seedRoutes starts with the fixed Centro route, which has no district.
   const routeId = routeIds[0]!;
-  s.stop(`${routeIds.length} rutas listas.`);
+  s.stop(`${seedRoutes.length} rutas listas.`);
 
   s.start('Creando el distrito...');
   await ensureBoundary(client, organizationId);
   s.stop('Distrito listo.');
-
-  s.start('Creando los distritos de Lima...');
-  await ensureLimaDistricts(client, organizationId);
-  s.stop('Distritos de Lima listos.');
 
   s.start('Creando asignaciones...');
   await ensureAssignment({
@@ -349,6 +410,14 @@ async function seedDatabase(
     durationMinutes: seedData.route.estimatedDurationMinutes,
   });
   s.stop('Asignaciones listas.');
+
+  s.start('Creando el historial de recorridos...');
+  const runs = await ensureRunHistory({
+    client,
+    supervisorId: supervisor.id,
+    teams: [{ organizationId, driverIds: [driver.id, ...extraDrivers.map((d) => d.id)], truckIds }, ...districtTeams],
+  });
+  s.stop(`${runs} recorridos completados.`);
 }
 
 async function main() {
@@ -367,8 +436,18 @@ async function main() {
       throw new Error('El usuario con rol de "supervisor" o "conductor" no pudo ser creado/encontrado.');
     }
 
+    const extraDrivers = ['driver2', 'driver3', 'driver4'].flatMap((name) => {
+      const user = users.get(`${name}@example.com`);
+      return user ? [user] : [];
+    });
+
+    const districtDriver = users.get('driver5@example.com');
+    if (!districtDriver) {
+      throw new Error('El conductor de los distritos no pudo ser creado/encontrado.');
+    }
+
     await client.query('BEGIN');
-    await seedDatabase(client, organizationId, supervisor, driver);
+    await seedDatabase(client, organizationId, supervisor, driver, extraDrivers, districtDriver);
     await client.query('COMMIT');
 
     outro(color.green('Datos de ejemplo añadidos correctamente.'));

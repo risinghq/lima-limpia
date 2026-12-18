@@ -19,9 +19,8 @@ const nextConfig: NextConfig = {
     cssChunking: true,
   },
   transpilePackages: ['next-mdx-remote'],
-  devIndicators: {
-    position: 'bottom-right',
-  },
+  // The dev badge sits on the map attribution in every corner the sidebar leaves free. Errors still raise the overlay.
+  devIndicators: false,
   poweredByHeader: false,
   // The repository keeps its agent rules in the root AGENTS.md; next dev would write a second copy here.
   agentRules: false,

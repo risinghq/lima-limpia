@@ -314,3 +314,30 @@ export const extraRoutes: readonly SeedRoute[] = [
     durationMinutes: 180,
   },
 ];
+
+/**
+ * The municipality that runs each route, by district slug. A route missing here belongs to the
+ * seeded municipality, which stands for Cercado de Lima and Arequipa.
+ */
+export const routeDistricts: Readonly<Record<string, string>> = {
+  'Ruta Miraflores Costa': 'miraflores',
+  'Ruta San Isidro Financiero': 'san-isidro',
+  'Ruta Barranco Bohemio': 'barranco',
+  'Ruta Surco Monterrico': 'santiago-de-surco',
+  'Ruta San Borja Sur': 'san-borja',
+  'Ruta La Molina Universitaria': 'la-molina',
+  'Ruta Jesús María Campo de Marte': 'jesus-maria',
+  'Ruta Magdalena del Mar': 'magdalena-del-mar',
+  'Ruta San Miguel Costanera': 'san-miguel',
+  'Ruta Pueblo Libre Histórico': 'pueblo-libre',
+  'Ruta Breña y Cercado Oeste': 'brena',
+  'Ruta Rímac Alameda': 'rimac',
+  'Ruta La Victoria Gamarra': 'la-victoria',
+  'Ruta San Martín de Porres Norte': 'san-martin-de-porres',
+  'Ruta Los Olivos Panamericana': 'los-olivos',
+  'Ruta Comas Collique': 'comas',
+  'Ruta San Juan de Lurigancho Este': 'san-juan-de-lurigancho',
+  'Ruta Ate Vitarte': 'ate',
+  'Ruta Chorrillos Villa': 'chorrillos',
+  'Ruta Villa El Salvador Parque Industrial': 'villa-el-salvador',
+};
