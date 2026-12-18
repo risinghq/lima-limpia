@@ -67,8 +67,8 @@ private const val TRUCKS = "trucks"
 private const val PICKUP = "pickup"
 private const val TRUCK_ICON = "truck"
 
-private val PickupColor = Color(0xFFE8730C)
-private val MutedColor = Color(0xFF8A938C)
+private val PickupColor = Color(0xFFA06604)
+private val MutedColor = Color(0xFF7C9EDD)
 
 /**
  * The map under the sheet: the selected route's line and stops, every truck
