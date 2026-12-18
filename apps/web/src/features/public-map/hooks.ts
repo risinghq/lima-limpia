@@ -1,6 +1,6 @@
 'use client';
 
-import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
+import type { Arrival, LatLng, PublicPosition } from '@lima-garbage/api-types';
 import { useEffect, useState } from 'react';
 
 import { publicApi } from './client';
@@ -94,10 +94,6 @@ function useLoad<K, T>(key: K | null, load: (key: K, signal: AbortSignal) => Pro
     return null;
   }
   return result?.key === key ? result.load : { status: 'loading' };
-}
-
-export function useRouteDetail(routeId: string | null): Load<PublicRouteDetail> | null {
-  return useLoad(routeId, publicApi.route);
 }
 
 /** `point` must keep its identity between renders, as a value held in state does. */

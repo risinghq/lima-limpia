@@ -1,6 +1,6 @@
 'use client';
 
-import type { Arrival, LatLng, PublicPosition, PublicRoute, PublicRouteDetail } from '@lima-garbage/api-types';
+import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 import { ArrowLeft, LocateFixed, Search, Share2, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 import { age, arrivalText, scheduleSummary, searchRoutes, truckCount } from './format';
-import { type Load, useArrivals, useNow, usePositions, useRouteDetail } from './hooks';
+import { type Load, useArrivals, useNow, usePositions } from './hooks';
 import { type MapView, mapViewQuery } from './params';
 
 const MapCanvas = dynamic(() => import('./map-canvas').then((m) => m.MapCanvas), {
@@ -18,18 +18,22 @@ const MapCanvas = dynamic(() => import('./map-canvas').then((m) => m.MapCanvas),
 });
 
 interface PublicMapProps {
-  routes: PublicRoute[] | null;
+  routes: PublicRouteDetail[] | null;
   initialView: MapView;
 }
 
 const NO_POSITIONS: PublicPosition[] = [];
+const NO_ROUTES: PublicRouteDetail[] = [];
 // Relative times ("hace 20 s", "Pasa hoy") refresh as often as truck positions do.
 const CLOCK_INTERVAL_MS = 5000;
 
 export function PublicMap({ routes, initialView }: PublicMapProps) {
   const [view, setView] = useState(initialView);
   const positions = usePositions();
-  const route = useRouteDetail(view.routeId);
+  const route = useMemo(
+    () => routes?.find((candidate) => candidate.id === view.routeId) ?? null,
+    [routes, view.routeId],
+  );
   const arrivals = useArrivals(view.point);
   const trucks = positions.status === 'ok' ? positions.data : NO_POSITIONS;
 
@@ -48,7 +52,8 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
       <div className="relative min-h-0 flex-1 md:order-last">
         <MapCanvas
           positions={trucks}
-          route={route?.status === 'ok' ? route.data : null}
+          routes={routes ?? NO_ROUTES}
+          selected={view.routeId}
           point={view.point}
           onPick={pick}
           onSelectRoute={selectRoute}
@@ -65,8 +70,7 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
           </div>
           {view.routeId ? (
             <RouteDetail
-              summary={routes?.find((candidate) => candidate.id === view.routeId) ?? null}
-              detail={route}
+              route={route}
               trucks={trucks.filter((truck) => truck.route_id === view.routeId)}
               onBack={() => selectRoute(null)}
             />
@@ -208,7 +212,7 @@ function ShareButton({ view }: { view: MapView }) {
 }
 
 interface RouteListProps {
-  routes: PublicRoute[] | null;
+  routes: PublicRouteDetail[] | null;
   trucks: PublicPosition[];
   onSelect: (routeId: string) => void;
 }
@@ -273,32 +277,27 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
 }
 
 interface RouteDetailProps {
-  summary: PublicRoute | null;
-  detail: Load<PublicRouteDetail> | null;
+  route: PublicRouteDetail | null;
   trucks: PublicPosition[];
   onBack: () => void;
 }
 
-function RouteHeader({ route, failed }: { route: PublicRoute | null; failed: boolean }) {
-  if (route) {
-    return (
-      <div className="flex flex-col gap-1">
-        <p className="text-lg font-semibold">{route.name}</p>
-        <p className="text-sm text-muted-foreground">
-          {route.municipality_name} · ~{route.estimated_duration_minutes} min de recorrido
-        </p>
-        <p className="text-sm">{scheduleSummary(route.schedules)}</p>
-      </div>
-    );
-  }
-  if (failed) {
+function RouteHeader({ route }: { route: PublicRouteDetail | null }) {
+  if (!route) {
     return <p className="text-sm text-destructive">No encontramos esta ruta. Puede que ya no esté publicada.</p>;
   }
-  return <div className="h-16 animate-pulse rounded-lg bg-muted" />;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-lg font-semibold">{route.name}</p>
+      <p className="text-sm text-muted-foreground">
+        {route.municipality_name} · ~{route.estimated_duration_minutes} min de recorrido
+      </p>
+      <p className="text-sm">{scheduleSummary(route.schedules)}</p>
+    </div>
+  );
 }
 
-function RouteDetail({ summary, detail, trucks, onBack }: RouteDetailProps) {
-  const route = detail?.status === 'ok' ? detail.data : summary;
+function RouteDetail({ route, trucks, onBack }: RouteDetailProps) {
   const now = useNow(CLOCK_INTERVAL_MS);
 
   return (
@@ -307,7 +306,7 @@ function RouteDetail({ summary, detail, trucks, onBack }: RouteDetailProps) {
         <ArrowLeft aria-hidden={true} />
         Todas las rutas
       </Button>
-      <RouteHeader route={route} failed={detail?.status === 'error'} />
+      <RouteHeader route={route} />
       {trucks.length === 0 ? (
         <p className="text-sm text-muted-foreground">Ningún camión recorre esta ruta ahora.</p>
       ) : (

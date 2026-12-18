@@ -1,21 +1,21 @@
 import 'server-only';
-import type { PublicRoute } from '@lima-garbage/api-types';
+import type { PublicRouteDetail } from '@lima-garbage/api-types';
 
 import { ENV } from '@/lib/env';
 
 // Routes change when a municipality edits them, so five minutes of staleness is fine.
 const ROUTES_REVALIDATE_SECONDS = 300;
 
-/** The published routes, or null when the API cannot answer. The page renders without them. */
-export async function getPublicRoutes(): Promise<PublicRoute[] | null> {
+/** Every published route with its path and stops, or null when the API cannot answer. The page renders without them. */
+export async function getPublicRoutes(): Promise<PublicRouteDetail[] | null> {
   try {
-    const response = await fetch(`${ENV.API_BASE_URL}/api/public/routes`, {
+    const response = await fetch(`${ENV.API_BASE_URL}/api/public/network`, {
       next: { revalidate: ROUTES_REVALIDATE_SECONDS },
     });
     if (!response.ok) {
       return null;
     }
-    const body: { data: PublicRoute[] } = await response.json();
+    const body: { data: PublicRouteDetail[] } = await response.json();
     return body.data;
   } catch {
     return null;

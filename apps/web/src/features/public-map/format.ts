@@ -102,7 +102,7 @@ function fold(text: string): string {
 }
 
 /** Routes whose name or district holds every word of the query, ignoring case and accents. */
-export function searchRoutes(routes: PublicRoute[], query: string): PublicRoute[] {
+export function searchRoutes<T extends PublicRoute>(routes: T[], query: string): T[] {
   const words = fold(query).split(' ').filter(Boolean);
   if (words.length === 0) {
     return routes;

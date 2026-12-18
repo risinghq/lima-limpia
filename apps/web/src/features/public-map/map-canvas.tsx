@@ -24,7 +24,8 @@ const FIT_PADDING = { top: 48, right: 48, bottom: 80, left: 48 };
 
 interface MapCanvasProps {
   positions: PublicPosition[];
-  route: PublicRouteDetail | null;
+  routes: PublicRouteDetail[];
+  selected: string | null;
   point: LatLng | null;
   onPick: (point: LatLng) => void;
   onSelectRoute: (routeId: string) => void;
@@ -48,20 +49,33 @@ function truckFeatures(positions: PublicPosition[], routeId: string | null): Fea
   }));
 }
 
-function lineFeatures(route: PublicRouteDetail | null): FeatureCollection {
-  if (!route || route.path.length < 2) {
-    return EMPTY;
-  }
+function lineFeatures(routes: PublicRouteDetail[], selected: string | null): FeatureCollection {
   return {
     type: 'FeatureCollection',
-    features: [
-      {
+    features: routes
+      .filter((route) => route.path.length >= 2)
+      .map((route) => ({
         type: 'Feature',
         geometry: { type: 'LineString', coordinates: route.path.map(({ lat, lng }) => [lng, lat]) },
-        properties: {},
-      },
-    ],
+        properties: {
+          routeId: route.id,
+          selected: route.id === selected,
+          muted: selected !== null && route.id !== selected,
+        },
+      })),
   };
+}
+
+function networkBounds(routes: PublicRouteDetail[]): maplibregl.LngLatBoundsLike | null {
+  const bounds = new maplibregl.LngLatBounds();
+  let any = false;
+  for (const route of routes) {
+    for (const { lat, lng } of route.path) {
+      bounds.extend([lng, lat]);
+      any = true;
+    }
+  }
+  return any ? bounds : null;
 }
 
 function routeBounds(route: PublicRouteDetail): maplibregl.LngLatBoundsLike | null {
@@ -85,7 +99,11 @@ function addLayers(map: maplibregl.Map): void {
     type: 'line',
     source: 'route',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': PRIMARY, 'line-width': 5, 'line-opacity': 0.75 },
+    paint: {
+      'line-color': PRIMARY,
+      'line-width': ['case', ['get', 'selected'], 6, 3.5],
+      'line-opacity': ['case', ['get', 'muted'], 0.3, ['get', 'selected'], 0.95, 0.7],
+    },
   });
   map.addLayer({
     id: 'route-stops',
@@ -111,14 +129,14 @@ function addLayers(map: maplibregl.Map): void {
   });
 }
 
-export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: MapCanvasProps) {
+export function MapCanvas({ positions, routes, selected, point, onPick, onSelectRoute }: MapCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
   // The map is created once, so its handlers read the latest props through this ref.
-  const latest = useRef({ positions, route, point, onPick, onSelectRoute });
+  const latest = useRef({ positions, routes, selected, point, onPick, onSelectRoute });
   useEffect(() => {
-    latest.current = { positions, route, point, onPick, onSelectRoute };
+    latest.current = { positions, routes, selected, point, onPick, onSelectRoute };
   });
 
   useEffect(() => {
@@ -138,9 +156,10 @@ export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: Ma
       showSpanishLabels(map);
       addLayers(map);
       const current = latest.current;
-      setData(map, 'trucks', truckFeatures(current.positions, current.route?.id ?? null));
-      setData(map, 'route', lineFeatures(current.route));
-      setData(map, 'stops', pointFeatures(current.route?.stops ?? []));
+      const route = current.routes.find((candidate) => candidate.id === current.selected);
+      setData(map, 'trucks', truckFeatures(current.positions, current.selected));
+      setData(map, 'route', lineFeatures(current.routes, current.selected));
+      setData(map, 'stops', pointFeatures(route?.stops ?? []));
     });
     map.on('click', (event: maplibregl.MapMouseEvent) => {
       const truck = map.getLayer('trucks') && map.queryRenderedFeatures(event.point, { layers: ['trucks'] })[0];
@@ -148,14 +167,29 @@ export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: Ma
         latest.current.onSelectRoute(String(truck.properties.routeId));
         return;
       }
+      const line =
+        map.getLayer('route-line') &&
+        map.queryRenderedFeatures(
+          [
+            [event.point.x - 6, event.point.y - 6],
+            [event.point.x + 6, event.point.y + 6],
+          ],
+          { layers: ['route-line'] },
+        )[0];
+      if (line) {
+        latest.current.onSelectRoute(String(line.properties.routeId));
+        return;
+      }
       latest.current.onPick({ lat: event.lngLat.lat, lng: event.lngLat.lng });
     });
-    map.on('mouseenter', 'trucks', () => {
-      map.getCanvas().style.cursor = 'pointer';
-    });
-    map.on('mouseleave', 'trucks', () => {
-      map.getCanvas().style.cursor = '';
-    });
+    for (const layer of ['trucks', 'route-line']) {
+      map.on('mouseenter', layer, () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', layer, () => {
+        map.getCanvas().style.cursor = '';
+      });
+    }
     const stopFollowing = followColorScheme(map);
     mapRef.current = map;
     return () => {
@@ -168,22 +202,31 @@ export function MapCanvas({ positions, route, point, onPick, onSelectRoute }: Ma
 
   useEffect(() => {
     if (mapRef.current) {
-      setData(mapRef.current, 'trucks', truckFeatures(positions, route?.id ?? null));
+      setData(mapRef.current, 'trucks', truckFeatures(positions, selected));
     }
-  }, [positions, route]);
+  }, [positions, selected]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map) {
       return;
     }
-    setData(map, 'route', lineFeatures(route));
+    const route = routes.find((candidate) => candidate.id === selected);
+    setData(map, 'route', lineFeatures(routes, selected));
     setData(map, 'stops', pointFeatures(route?.stops ?? []));
-    const bounds = route ? routeBounds(route) : null;
-    if (bounds) {
-      map.fitBounds(bounds, { padding: FIT_PADDING, maxZoom: STREET_ZOOM });
+  }, [routes, selected]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || latest.current.point) {
+      return;
     }
-  }, [route]);
+    const route = latest.current.routes.find((candidate) => candidate.id === selected);
+    const bounds = route ? routeBounds(route) : networkBounds(latest.current.routes);
+    if (bounds) {
+      map.fitBounds(bounds, { padding: FIT_PADDING, maxZoom: STREET_ZOOM, duration: 600 });
+    }
+  }, [selected]);
 
   useEffect(() => {
     const map = mapRef.current;
