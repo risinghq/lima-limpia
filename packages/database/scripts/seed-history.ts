@@ -42,11 +42,12 @@ function unit(routeIndex: number, dayOffset: number, salt: number): number {
 
 /**
  * Most routes run well. Every fifth one runs poorly and every seventh one runs late, so the
- * scorecard has a worst-first order worth reading.
+ * scorecard has a worst-first order worth reading. A municipality's first route always runs well,
+ * so no district reads as having served nothing.
  */
-function coverageOf(routeIndex: number, dayOffset: number): number {
+function coverageOf(routeIndex: number, position: number, dayOffset: number): number {
   const noise = unit(routeIndex, dayOffset, 1);
-  if (routeIndex % 5 === 2) {
+  if (routeIndex % 5 === 2 && position > 0) {
     return 0.45 + noise * 0.35;
   }
   return 0.88 + noise * 0.12;
@@ -127,7 +128,7 @@ async function writeRuns(
       const start = new Date(day);
       start.setHours(route.startHour, 0, 0, 0);
       const end = new Date(start.getTime() + route.durationMinutes * MILLISECONDS_PER_MINUTE);
-      const coverage = coverageOf(routeIndex, dayOffset);
+      const coverage = coverageOf(routeIndex, position, dayOffset);
       const lateMinutes = minutesLateOf(routeIndex, dayOffset);
       const assignmentId = createId();
 
