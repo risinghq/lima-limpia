@@ -173,7 +173,7 @@ export class AdminService extends BaseService {
 
   /** The route along the streets, or null when routing is unavailable, so routing never refuses a route. */
   private async streetPath(data: CreateRouteRequest): Promise<DrivenRoute['geometry'] | null> {
-    const stops = [...data.waypoints].sort((a, b) => a.sequence_order - b.sequence_order);
+    const stops = data.waypoints.toSorted((a, b) => a.sequence_order - b.sequence_order);
     try {
       const driven = await this.osrm.route([{ lat: data.start_lat, lng: data.start_lng }, ...stops]);
       return driven.geometry;
