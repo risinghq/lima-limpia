@@ -20,7 +20,10 @@ const reportedAt = new Intl.DateTimeFormat('es-PE', {
 
 export function RecentIssues({ issues }: { issues: Issue[] }) {
   return (
-    <section id="incidencias" className="flex h-full flex-col rounded-lg bg-card shadow-raised">
+    <section
+      id="incidencias"
+      className="flex min-h-0 flex-col overflow-hidden rounded-xl bg-card/90 shadow-overlay backdrop-blur"
+    >
       <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
         <h2 className="text-sm font-medium">Incidencias recientes</h2>
         <AddIssueDialog />
