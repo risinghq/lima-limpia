@@ -65,10 +65,18 @@ function route(points: Point[]): Response {
   });
 }
 
-export function startFakeOsrm(): Bun.Server<undefined> {
-  return Bun.serve({
+// Like an access proxy in front of a real server, the fake refuses a request
+// without this header, so every proposal test also checks OSRM_HEADERS.
+const ACCESS_HEADER = 'CF-Access-Client-Id';
+const ACCESS_TOKEN = 'test-osrm-client';
+
+export function startFakeOsrm() {
+  const server = Bun.serve({
     port: 0,
     fetch(request) {
+      if (request.headers.get(ACCESS_HEADER) !== ACCESS_TOKEN) {
+        return new Response('Forbidden', { status: 403 });
+      }
       const [, service, coordinates] = /^\/(trip|route)\/v1\/driving\/(.+)$/.exec(new URL(request.url).pathname) ?? [];
       if (!service || !coordinates) {
         return Response.json({ code: 'InvalidUrl' }, { status: 400 });
@@ -77,4 +85,8 @@ export function startFakeOsrm(): Bun.Server<undefined> {
       return service === 'trip' ? trip(points) : route(points);
     },
   });
+  return {
+    server,
+    env: { OSRM_URL: server.url.origin, OSRM_HEADERS: JSON.stringify({ [ACCESS_HEADER]: ACCESS_TOKEN }) },
+  };
 }

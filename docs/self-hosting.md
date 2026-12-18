@@ -21,6 +21,7 @@ Create `.env` next to `compose.yaml`. Compose reads it on its own.
 | `EMAIL_FROM_NAME`     | no       | Sender name for email.                                                   |
 | `HOSTED_DATABASE_URL` | no       | A managed database in place of the local one. See below.                 |
 | `OSRM_URL`            | no       | The routing server for route proposals. See below.                       |
+| `OSRM_HEADERS`        | no       | Headers for a routing server behind an access proxy. See below.          |
 | `FCM_SERVICE_ACCOUNT` | no       | Firebase credentials for push alerts to citizens. See below.             |
 
 Next.js writes `PUBLIC_URL` into the dashboard when the image is built. Rebuild
@@ -87,6 +88,15 @@ Then set `OSRM_URL=http://osrm:5000` in `.env` and start with the profile:
 
 ```sh
 docker compose --profile routing up -d
+```
+
+An OSRM server on another machine can sit behind an access proxy. Put the
+headers the proxy expects in `OSRM_HEADERS` as one line of JSON, and the API
+sends them with every request. A Cloudflare Access service token looks like
+this:
+
+```sh
+OSRM_HEADERS='{"CF-Access-Client-Id":"<id>.access","CF-Access-Client-Secret":"<secret>"}'
 ```
 
 Repeat the preparation to pick up newer roads. The car profile knows no truck

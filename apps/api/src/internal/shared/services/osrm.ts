@@ -40,12 +40,14 @@ interface RouteResponse extends OsrmResponse {
 /** Street routing over an OSRM server's HTTP API, driving profile. */
 export class OsrmClient {
   private readonly baseUrl: string | undefined;
+  private readonly headers: Record<string, string>;
 
   constructor(
     config: RoutingConfig,
     private readonly fetcher: typeof fetch = fetch,
   ) {
     this.baseUrl = config.osrmUrl?.replace(/\/+$/, '');
+    this.headers = config.osrmHeaders;
   }
 
   /**
@@ -90,7 +92,7 @@ export class OsrmClient {
 
     let response: Response;
     try {
-      response = await this.fetcher(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+      response = await this.fetcher(url, { headers: this.headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch (error) {
       throw new UpstreamError('The routing service did not answer', { cause: error });
     }
