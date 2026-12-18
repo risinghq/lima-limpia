@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import { auth, db, ensureBoundary, ensureUser, getOrganizationId } from './seed.ts';
+import { auth, db, ensureBoundary, ensureLimaDistricts, ensureUser, getOrganizationId } from './seed.ts';
 
 let organizationId: string;
 
@@ -62,6 +62,34 @@ describe('seeding the district', () => {
 
     expect(await covers(-77.0302, -12.1219)).toBe(true);
     expect(await covers(-77.0428, -12.0464)).toBe(false);
+  });
+});
+
+describe('seeding the Lima districts', () => {
+  const seedDistricts = async () => {
+    const client = await db.connect();
+    try {
+      await ensureLimaDistricts(client, organizationId);
+    } finally {
+      client.release();
+    }
+  };
+
+  test('puts each district under the seeded municipality with its own limits', async () => {
+    await seedDistricts();
+    await seedDistricts();
+
+    const { rows: links } = await db.query(
+      'SELECT 1 FROM metropolitan_district WHERE metropolitan_organization_id = $1',
+      [organizationId],
+    );
+    expect(links).toHaveLength(42);
+
+    const { rows } = await db.query<{ name: string; source: string }>(
+      `SELECT o.name, b.source FROM municipality_boundary b JOIN organization o ON o.id = b.organization_id
+       WHERE ST_Covers(b.area, ST_SetSRID(ST_MakePoint(-77.0302, -12.1219), 4326))`,
+    );
+    expect(rows).toEqual([{ name: 'Municipalidad de Miraflores', source: 'distrital.geojson#150122' }]);
   });
 });
 
