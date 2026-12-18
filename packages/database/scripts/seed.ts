@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 
 import { intro, log, outro, spinner } from '@clack/prompts';
@@ -7,7 +8,8 @@ import color from 'picocolors';
 
 import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.ts';
 import { mustEnv, optionalEnv } from './env.js';
-import { ineiDistrictsFile, readDistrict } from './inei-districts.ts';
+import { districtOf, ineiDistrictsFile, readDistrict } from './inei-districts.ts';
+import { limaDistricts, slugOf } from './lima-districts.ts';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 const DEFAULT_START_HOUR = 8;
@@ -173,6 +175,60 @@ export async function ensureBoundary(dbClient: PoolClient, organizationId: strin
   );
 }
 
+/**
+ * Creates the other district municipalities of Lima province, each with its INEI boundary, and
+ * links them under the seeded municipality. A district that already exists by slug keeps its
+ * boundary and its link.
+ */
+export async function ensureLimaDistricts(dbClient: PoolClient, metropolitanOrganizationId: string) {
+  const document: unknown = JSON.parse(await readFile(ineiDistrictsFile, 'utf8'));
+  const slugs = limaDistricts.map((district) => slugOf(district.name));
+
+  await dbClient.query(
+    `INSERT INTO organization (id, name, slug)
+     SELECT * FROM UNNEST($1::text[], $2::text[], $3::text[])
+     ON CONFLICT (slug) DO NOTHING`,
+    [limaDistricts.map(() => createId()), limaDistricts.map((district) => `Municipalidad de ${district.name}`), slugs],
+  );
+
+  // INEI's file carries Santa Anita (150137) with a null geometry, so that district gets no boundary.
+  const features = limaDistricts.flatMap((district, index) =>
+    districtOf(document, district.ubigeo).features.flatMap((feature) =>
+      feature.geometry === null
+        ? []
+        : [
+            {
+              slug: slugs[index],
+              source: `${basename(ineiDistrictsFile)}#${district.ubigeo}`,
+              geometry: JSON.stringify(feature.geometry),
+            },
+          ],
+    ),
+  );
+  await dbClient.query(
+    `INSERT INTO municipality_boundary (organization_id, area, source)
+     SELECT o.id, ST_Multi(ST_Union(ST_SetSRID(ST_GeomFromGeoJSON(f.geometry), 4326))), f.source
+     FROM UNNEST($1::text[], $2::text[], $3::text[]) AS f(slug, source, geometry)
+     JOIN organization o ON o.slug = f.slug
+     WHERE o.id <> $4
+     GROUP BY o.id, f.source
+     ON CONFLICT (organization_id) DO NOTHING`,
+    [
+      features.map((feature) => feature.slug),
+      features.map((feature) => feature.source),
+      features.map((feature) => feature.geometry),
+      metropolitanOrganizationId,
+    ],
+  );
+
+  await dbClient.query(
+    `INSERT INTO metropolitan_district (district_organization_id, metropolitan_organization_id)
+     SELECT id, $2 FROM organization WHERE slug = ANY($1::text[]) AND id <> $2
+     ON CONFLICT (district_organization_id) DO NOTHING`,
+    [slugs, metropolitanOrganizationId],
+  );
+}
+
 async function ensureAssignment({
   dbClient,
   organizationId,
@@ -234,6 +290,10 @@ async function seedDatabase(
   s.start('Creando el distrito...');
   await ensureBoundary(client, organizationId);
   s.stop('Distrito listo.');
+
+  s.start('Creando los distritos de Lima...');
+  await ensureLimaDistricts(client, organizationId);
+  s.stop('Distritos de Lima listos.');
 
   s.start('Creando asignaciones...');
   await ensureAssignment({

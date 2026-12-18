@@ -81,8 +81,6 @@ after the slug, read the same way. Loading again replaces the district, and the
 file name, with the ubigeo when given, is recorded as its source. Without a
 district, the municipality receives no citizen reports.
 
-The seed loads Cercado de Lima (150101) when the municipality has no district.
-
 ## Link districts to a metropolitan municipality
 
 A metropolitan municipality reads the scorecards and service findings of the
@@ -114,7 +112,10 @@ The second command demotes the account to `citizen` and deletes its sessions.
 
 `db:seed` adds trucks, a route with its weekly schedule, an assignment, and
 users to the oldest municipality. When that municipality has no district, it
-draws one 1.5 km around the route. Run it only against a development database.
+loads Cercado de Lima (150101). It also creates the other 42 district
+municipalities of Lima province with their INEI districts and links them under
+the oldest municipality. Santa Anita gets no district: INEI's file has no shape
+for it. Run it only against a development database.
 
 ```sh
 bun --filter @lima-garbage/database db:seed

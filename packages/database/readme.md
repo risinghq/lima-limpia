@@ -72,8 +72,11 @@ bun --filter @lima-garbage/database setup:boundary miraflores ./miraflores.geojs
 
 The seed script fills the oldest municipality with sample users, trucks, a route
 with its schedule, and assignments, so run `setup:municipality` first. It loads
-Cercado de Lima as the district only when the municipality has none. Running it
-again reuses the records it created.
+Cercado de Lima as the district only when the municipality has none. It also
+creates the other 42 district municipalities of Lima province, each with its
+INEI district, and links them under that municipality. INEI's file has no shape
+for Santa Anita, so that municipality gets no district. Running the seed again
+reuses the records it created.
 
 ```sh
 bun --filter @lima-garbage/database db:seed
