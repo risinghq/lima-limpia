@@ -169,6 +169,12 @@
           "start_lng": {
             "type": "number"
           },
+          "depot_lat": {
+            "type": ["number", "null"]
+          },
+          "depot_lng": {
+            "type": ["number", "null"]
+          },
           "estimated_duration_minutes": {
             "type": "integer"
           },
@@ -185,6 +191,8 @@
           "name",
           "start_lat",
           "start_lng",
+          "depot_lat",
+          "depot_lng",
           "estimated_duration_minutes",
           "status",
           "created_by"
@@ -1946,6 +1954,16 @@
                     "maximum": 90
                   },
                   "start_lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "depot_lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "depot_lng": {
                     "type": "number",
                     "minimum": -180,
                     "maximum": 180

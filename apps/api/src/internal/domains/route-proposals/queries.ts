@@ -41,6 +41,8 @@ export const RouteProposalQueries = {
   findRouteStops: (t: Tenant, routeId: string) => sql<RouteStops>`
     SELECT r.id AS route_id,
       json_build_object('lat', r.start_lat, 'lng', r.start_lng) AS start,
+      CASE WHEN r.depot_lat IS NULL THEN NULL
+        ELSE json_build_object('lat', r.depot_lat, 'lng', r.depot_lng) END AS depot,
       COALESCE((
         SELECT json_agg(json_build_object('id', rw.id, 'lat', rw.lat, 'lng', rw.lng) ORDER BY rw.sequence_order)
         FROM route_waypoint rw

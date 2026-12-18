@@ -45,11 +45,18 @@ describe('Route proposals', () => {
     await baseTest.teardown();
   });
 
-  async function createRoute(name: string, steps: number[]): Promise<string> {
+  async function createRoute(name: string, steps: number[], depot?: { lat: number; lng: number }): Promise<string> {
     const { client, auth } = baseTest.ctx;
     const route = await client.post<SuccessResponse<{ id: string }>>(
       '/admin/routes',
-      { ...createTestRoute(name), start_lat: START.lat, start_lng: START.lng, waypoints: stopsSouth(steps) },
+      {
+        ...createTestRoute(name),
+        start_lat: START.lat,
+        start_lng: START.lng,
+        depot_lat: depot?.lat,
+        depot_lng: depot?.lng,
+        waypoints: stopsSouth(steps),
+      },
       auth.getHeaders('admin'),
     );
     expect(route.status).toBe(HTTP_STATUS.CREATED);
@@ -102,6 +109,28 @@ describe('Route proposals', () => {
     expect(await waypointLats(routeId)).toEqual([-12.05, -12.06, -12.07, -12.08]);
 
     expect((await decide(proposal.id, 'approve')).status).toBe(HTTP_STATUS.CONFLICT);
+  });
+
+  test('keeps the depot as the end of a proposed route', async () => {
+    await baseTest.ctx.auth.loginAs('admin');
+    const depot = { lat: -12.11, lng: START.lng };
+    const routeId = await createRoute('Ruta con relleno', [1, 3, 2, 4], depot);
+
+    const proposal = (await propose(routeId)).data.data;
+    const byCurrent = proposal.stops.toSorted((a, b) => a.current_order - b.current_order);
+    expect(byCurrent.map((stop) => stop.proposed_order)).toEqual([1, 3, 2, 4]);
+    expect(proposal.proposed_path.at(-1)?.lat).toBeCloseTo(depot.lat, 3);
+  });
+
+  test('rejects a depot with only one coordinate', async () => {
+    const { client, auth } = baseTest.ctx;
+    await auth.loginAs('admin');
+    const response = await client.post(
+      '/admin/routes',
+      { ...createTestRoute('Relleno incompleto'), depot_lat: -12.1, waypoints: stopsSouth([1, 2]) },
+      auth.getHeaders('admin'),
+    );
+    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
   test('proposes nothing for a route already in its fastest order', async () => {

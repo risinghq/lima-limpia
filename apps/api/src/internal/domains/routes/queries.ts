@@ -5,7 +5,8 @@ import type { Tenant } from '@/internal/shared/tenancy/tenant';
 import type { CreateRouteRequest, Route, RouteWaypoint, RouteWithDetails } from './models';
 
 // Every route column except path, whose raw geometry no client reads.
-const ROUTE_COLUMNS = sql.raw(`r.id, r.organization_id, r.name, r.description, r.start_lat, r.start_lng,
+const ROUTE_COLUMNS =
+  sql.raw(`r.id, r.organization_id, r.name, r.description, r.start_lat, r.start_lng, r.depot_lat, r.depot_lng,
   r.estimated_duration_minutes, r.status, r.created_by, r.approved_by, r.approved_at, r.created_at, r.updated_at`);
 
 export const RouteQueries = {
@@ -36,8 +37,8 @@ export const RouteQueries = {
         ${data.waypoints.map((w) => w.lng)}::double precision[]
       ) AS w(seq, lat, lng)
     )
-    INSERT INTO route AS r (id, organization_id, name, description, start_lat, start_lng, estimated_duration_minutes, created_by, path)
-    SELECT gen_random_uuid(), ${t.organizationId()}, ${data.name}, ${data.description}, ${data.start_lat}, ${data.start_lng}, ${data.estimated_duration_minutes}, ${createdBy},
+    INSERT INTO route AS r (id, organization_id, name, description, start_lat, start_lng, depot_lat, depot_lng, estimated_duration_minutes, created_by, path)
+    SELECT gen_random_uuid(), ${t.organizationId()}, ${data.name}, ${data.description}, ${data.start_lat}, ${data.start_lng}, ${data.depot_lat ?? null}, ${data.depot_lng ?? null}, ${data.estimated_duration_minutes}, ${createdBy},
       COALESCE(
         ST_SetSRID(ST_GeomFromGeoJSON(${path}::text), 4326),
         ST_MakeLine(array_agg(ST_SetSRID(ST_MakePoint(point.lng, point.lat), 4326) ORDER BY point.ord))

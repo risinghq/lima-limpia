@@ -6,6 +6,8 @@ export interface Route {
   description?: string;
   start_lat: number;
   start_lng: number;
+  depot_lat: number | null;
+  depot_lng: number | null;
   estimated_duration_minutes: number;
   status: RouteStatus;
   created_by: string;
@@ -41,6 +43,8 @@ export interface CreateRouteRequest {
   description?: string;
   start_lat: number;
   start_lng: number;
+  depot_lat?: number;
+  depot_lng?: number;
   estimated_duration_minutes: number;
   waypoints: Waypoint[];
   schedules?: RouteScheduleInput[];

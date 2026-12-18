@@ -58,10 +58,16 @@ export class OsrmClient {
    */
   async tripOrder(points: LatLng[]): Promise<number[]> {
     const body = await this.call<TripResponse>('trip', points, 'source=first&roundtrip=true');
-    return body.waypoints
-      .map((waypoint, input) => ({ input, position: waypoint.waypoint_index }))
-      .toSorted((a, b) => a.position - b.position)
-      .map((entry) => entry.input);
+    return orderOf(body);
+  }
+
+  /**
+   * The fastest visiting order that starts at the first point and ends at the
+   * last, as indexes into `points`.
+   */
+  async tripOrderToEnd(points: LatLng[]): Promise<number[]> {
+    const body = await this.call<TripResponse>('trip', points, 'source=first&destination=last&roundtrip=false');
+    return orderOf(body);
   }
 
   /** The driven route through `points` in the given order. */
@@ -104,4 +110,11 @@ export class OsrmClient {
     }
     return body;
   }
+}
+
+function orderOf(body: TripResponse): number[] {
+  return body.waypoints
+    .map((waypoint, input) => ({ input, position: waypoint.waypoint_index }))
+    .toSorted((a, b) => a.position - b.position)
+    .map((entry) => entry.input);
 }

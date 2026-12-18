@@ -660,6 +660,8 @@ export interface paths {
             description?: string;
             start_lat: number;
             start_lng: number;
+            depot_lat?: number;
+            depot_lng?: number;
             estimated_duration_minutes: number;
             waypoints: {
               lat: number;
@@ -2491,6 +2493,8 @@ export interface components {
       description?: string | null;
       start_lat: number;
       start_lng: number;
+      depot_lat: number | null;
+      depot_lng: number | null;
       estimated_duration_minutes: number;
       /** @enum {string} */
       status: 'active' | 'inactive' | 'draft';
