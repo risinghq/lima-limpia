@@ -12,7 +12,7 @@ export function BlurryHero() {
   return (
     <section aria-labelledby="hero-title" className="px-6 pt-32 pb-20 text-center md:pt-40">
       <div className="mx-auto mb-16 max-w-[720px]">
-        <p className="mx-auto mb-5 inline-flex min-h-7 items-center rounded-full border border-border px-3 text-[12px] text-muted-foreground">
+        <p className="mx-auto mb-5 inline-flex min-h-7 items-center rounded-2xl border border-border px-3 py-1 text-center text-[12px] text-balance text-muted-foreground">
           Código abierto, para municipalidades de todos los tamaños
         </p>
         <h1
