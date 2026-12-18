@@ -1,12 +1,15 @@
-import { BaseRepository } from '@/internal/shared/repository/base-repository';
+import type { DatabaseInterface } from '@/internal/shared/database/database';
 import { ValidationError } from '@/internal/shared/utils/errors';
 
 import type { MemberRole, UserWithRole } from './models';
 import { UserQueries } from './queries';
 
-export class UserRepository extends BaseRepository {
+export class UserRepository {
+  constructor(private readonly db: DatabaseInterface) {}
+
   async findOrganizationMember(userId: string, organizationId: string): Promise<UserWithRole | null> {
-    return this.executeQuerySingle<UserWithRole>(UserQueries.findOrganizationMember, [userId, organizationId]);
+    const { rows } = await UserQueries.findOrganizationMember(userId, organizationId).execute(this.db.kysely);
+    return rows[0] ?? null;
   }
 
   /**
@@ -14,24 +17,26 @@ export class UserRepository extends BaseRepository {
    * step leaves nothing applied. A new password also revokes every session of the user.
    */
   async updateProfile(userId: string, name: string, email: string, passwordHash?: string): Promise<void> {
-    await this.db.withTransaction(async (client) => {
-      await client.query(UserQueries.updateProfile, [userId, name, email]);
+    await this.db.transaction(async (trx) => {
+      await UserQueries.updateProfile(userId, name, email).execute(trx);
       if (!passwordHash) {
         return;
       }
-      const result = await client.query(UserQueries.updateCredentialPassword, [userId, passwordHash]);
-      if (result.rowCount === 0) {
+      const result = await UserQueries.updateCredentialPassword(userId, passwordHash).execute(trx);
+      if (Number(result.numAffectedRows ?? 0) === 0) {
         throw new ValidationError('User has no password sign-in to update');
       }
-      await client.query(UserQueries.deleteSessions, [userId]);
+      await UserQueries.deleteSessions(userId).execute(trx);
     });
   }
 
   async findOrganizationMembers(organizationId: string): Promise<UserWithRole[]> {
-    return this.executeQuery<UserWithRole>(UserQueries.findOrganizationMembers, [organizationId]);
+    const { rows } = await UserQueries.findOrganizationMembers(organizationId).execute(this.db.kysely);
+    return rows;
   }
 
   async findOrganizationMembersByRole(organizationId: string, role: MemberRole): Promise<UserWithRole[]> {
-    return this.executeQuery<UserWithRole>(UserQueries.findOrganizationMembersByRole, [organizationId, role]);
+    const { rows } = await UserQueries.findOrganizationMembersByRole(organizationId, role).execute(this.db.kysely);
+    return rows;
   }
 }

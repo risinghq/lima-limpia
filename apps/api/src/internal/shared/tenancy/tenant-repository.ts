@@ -1,24 +1,25 @@
-import type { PoolClient, QueryResultRow } from 'pg';
+import type { RawBuilder } from 'kysely';
 
 import type { DatabaseInterface } from '@/internal/shared/database/database';
 
 import type { Scope, WriteScope } from './scope';
-import { bindScope, type TenantQuery } from './tenant-query';
+import { Tenant, type TenantResult } from './tenant';
 
-export interface TenantResult<R> {
-  rows: R[];
-  count: number;
-}
+export type { TenantResult } from './tenant';
+
+/** A statement written against a tenant: it takes the scope's filter or owner from the tenant. */
+export type TenantStatement<R> = (tenant: Tenant) => RawBuilder<R>;
 
 /** Statements run inside one transaction, still bound to the scope the transaction was opened with. */
 export interface TenantTransaction {
-  read: <R extends QueryResultRow>(query: TenantQuery, params?: readonly unknown[]) => Promise<TenantResult<R>>;
-  write: <R extends QueryResultRow>(query: TenantQuery, params?: readonly unknown[]) => Promise<TenantResult<R>>;
+  read: <R>(statement: TenantStatement<R>) => Promise<TenantResult<R>>;
+  write: <R>(statement: TenantStatement<R>) => Promise<TenantResult<R>>;
 }
 
 /**
  * Base for repositories of tenant tables. It has no raw query method: a statement runs only as a
- * {@link TenantQuery} together with a scope, so a repository method cannot forget the tenant filter.
+ * {@link TenantStatement} together with a scope, and it fails unless it used the tenant's filter or
+ * owner, so a repository method cannot forget the tenant filter.
  */
 export abstract class TenantRepository {
   protected readonly db: DatabaseInterface;
@@ -27,52 +28,27 @@ export abstract class TenantRepository {
     this.db = db;
   }
 
-  protected async read<R extends QueryResultRow>(
-    scope: Scope,
-    query: TenantQuery,
-    params: readonly unknown[] = [],
-  ): Promise<TenantResult<R>> {
-    const bound = bindScope(query, scope, params);
-    const result = await this.db.query<R>(bound.text, bound.values);
-    return { rows: result.rows, count: result.rowCount };
+  protected read<R>(scope: Scope, statement: TenantStatement<R>): Promise<TenantResult<R>> {
+    const tenant = new Tenant(this.db.kysely, scope);
+    return tenant.run(statement(tenant));
   }
 
-  protected async readOne<R extends QueryResultRow>(
-    scope: Scope,
-    query: TenantQuery,
-    params: readonly unknown[] = [],
-  ): Promise<R | null> {
-    const { rows } = await this.read<R>(scope, query, params);
+  protected async readOne<R>(scope: Scope, statement: TenantStatement<R>): Promise<R | null> {
+    const { rows } = await this.read(scope, statement);
     return rows[0] ?? null;
   }
 
-  protected write<R extends QueryResultRow>(
-    scope: WriteScope,
-    query: TenantQuery,
-    params: readonly unknown[] = [],
-  ): Promise<TenantResult<R>> {
-    return this.read<R>(scope, query, params);
+  protected write<R>(scope: WriteScope, statement: TenantStatement<R>): Promise<TenantResult<R>> {
+    return this.read(scope, statement);
   }
 
   protected transaction<T>(scope: WriteScope, callback: (tx: TenantTransaction) => Promise<T>): Promise<T> {
-    return this.db.withTransaction((client) => callback(bindTransaction(client, scope)));
+    return this.db.transaction((trx) => {
+      const run = <R>(statement: TenantStatement<R>) => {
+        const tenant = new Tenant(trx, scope);
+        return tenant.run(statement(tenant));
+      };
+      return callback({ read: run, write: run });
+    });
   }
-}
-
-async function run<R extends QueryResultRow>(
-  client: PoolClient,
-  scope: Scope,
-  query: TenantQuery,
-  params: readonly unknown[],
-): Promise<TenantResult<R>> {
-  const bound = bindScope(query, scope, params);
-  const result = await client.query<R>(bound.text, bound.values);
-  return { rows: result.rows, count: result.rowCount ?? 0 };
-}
-
-function bindTransaction(client: PoolClient, scope: WriteScope): TenantTransaction {
-  return {
-    read: (query, params = []) => run(client, scope, query, params),
-    write: (query, params = []) => run(client, scope, query, params),
-  };
 }

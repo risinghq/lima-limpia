@@ -12,37 +12,13 @@ import type {
 } from './models';
 import { RouteProposalQueries } from './queries';
 
-interface LockedProposal {
-  id: string;
-  route_id: string;
-  status: ProposalStatus;
-  waypoint_ids: string[];
-}
-
-interface LockedRoute {
-  id: string;
-  waypoint_ids: string[];
-  has_active_run: boolean;
-}
-
 export class RouteProposalRepository extends TenantRepository {
   findRouteStops(scope: OrganizationScope, routeId: string): Promise<RouteStops | null> {
-    return this.readOne(scope, RouteProposalQueries.findRouteStops, [routeId]);
+    return this.readOne(scope, (t) => RouteProposalQueries.findRouteStops(t, routeId));
   }
 
   async insert(scope: OrganizationScope, proposal: NewProposal): Promise<string> {
-    const { rows } = await this.write<{ id: string }>(scope, RouteProposalQueries.insert, [
-      proposal.routeId,
-      proposal.waypointIds,
-      proposal.arrivalOffsetsMinutes,
-      proposal.currentPath,
-      proposal.proposedPath,
-      proposal.currentDistanceM,
-      proposal.currentDurationS,
-      proposal.proposedDistanceM,
-      proposal.proposedDurationS,
-      proposal.createdBy,
-    ]);
+    const { rows } = await this.write(scope, (t) => RouteProposalQueries.insert(t, proposal));
     const [row] = rows;
     if (!row) {
       throw new Error('The proposal insert returned no row');
@@ -51,15 +27,14 @@ export class RouteProposalRepository extends TenantRepository {
   }
 
   async list(scope: OrganizationScope, filter: ProposalFilter): Promise<ProposalSummary[]> {
-    const { rows } = await this.read<ProposalSummary>(scope, RouteProposalQueries.list, [
-      filter.route_id ?? null,
-      filter.status ?? null,
-    ]);
+    const { rows } = await this.read(scope, (t) =>
+      RouteProposalQueries.list(t, filter.route_id ?? null, filter.status ?? null),
+    );
     return rows;
   }
 
   findById(scope: OrganizationScope, id: string): Promise<ProposalDetail | null> {
-    return this.readOne(scope, RouteProposalQueries.findById, [id]);
+    return this.readOne(scope, (t) => RouteProposalQueries.findById(t, id));
   }
 
   /**
@@ -68,7 +43,7 @@ export class RouteProposalRepository extends TenantRepository {
    */
   approve(scope: OrganizationScope, id: string, userId: string): Promise<ApprovalOutcome> {
     return this.transaction(scope, async (tx) => {
-      const proposal = (await tx.read<LockedProposal>(RouteProposalQueries.lockProposal, [id])).rows[0];
+      const proposal = (await tx.read((t) => RouteProposalQueries.lockProposal(t, id))).rows[0];
       if (!proposal) {
         return 'not_found';
       }
@@ -76,7 +51,7 @@ export class RouteProposalRepository extends TenantRepository {
         return 'decided';
       }
 
-      const route = (await tx.read<LockedRoute>(RouteProposalQueries.lockRouteWaypoints, [proposal.route_id])).rows[0];
+      const route = (await tx.read((t) => RouteProposalQueries.lockRouteWaypoints(t, proposal.route_id))).rows[0];
       if (!route) {
         return 'not_found';
       }
@@ -87,10 +62,10 @@ export class RouteProposalRepository extends TenantRepository {
         return 'stale';
       }
 
-      await tx.write(RouteProposalQueries.reorderWaypoints, [id]);
-      await tx.write(RouteProposalQueries.applyPath, [id, userId]);
-      await tx.write(RouteProposalQueries.decide, [id, 'approved', userId]);
-      await tx.write(RouteProposalQueries.rejectOtherPending, [proposal.route_id, id, userId]);
+      await tx.write((t) => RouteProposalQueries.reorderWaypoints(t, id));
+      await tx.write((t) => RouteProposalQueries.applyPath(t, id, userId));
+      await tx.write((t) => RouteProposalQueries.decide(t, id, 'approved', userId));
+      await tx.write((t) => RouteProposalQueries.rejectOtherPending(t, proposal.route_id, id, userId));
       return 'approved';
     });
   }
@@ -98,9 +73,9 @@ export class RouteProposalRepository extends TenantRepository {
   /** Rejects a pending proposal. Returns the status it had, or null when it does not exist. */
   reject(scope: OrganizationScope, id: string, userId: string): Promise<ProposalStatus | null> {
     return this.transaction(scope, async (tx) => {
-      const proposal = (await tx.read<LockedProposal>(RouteProposalQueries.lockProposal, [id])).rows[0];
+      const proposal = (await tx.read((t) => RouteProposalQueries.lockProposal(t, id))).rows[0];
       if (proposal?.status === 'pending') {
-        await tx.write(RouteProposalQueries.decide, [id, 'rejected', userId]);
+        await tx.write((t) => RouteProposalQueries.decide(t, id, 'rejected', userId));
       }
       return proposal?.status ?? null;
     });

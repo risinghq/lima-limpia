@@ -12,12 +12,11 @@ import { IssueQueries } from './queries';
 export class IssueRepository extends TenantRepository {
   /** `scope` is the municipality that receives the report, or unassigned when none is in reach. */
   async createCitizenIssue(scope: WriteScope, userId: string, data: CreateCitizenIssueRequest): Promise<void> {
-    const { type, description, photo_url, lat, lng } = data;
-    await this.write(scope, IssueQueries.createCitizenIssue, [userId, type, description, photo_url, lat, lng]);
+    await this.write(scope, (t) => IssueQueries.createCitizenIssue(t, userId, data));
   }
 
   async findCitizenIssuesByUserId(scope: Scope, userId: string): Promise<CitizenIssueReport[]> {
-    const { rows } = await this.read<CitizenIssueReport>(scope, IssueQueries.findCitizenIssuesByUserId, [userId]);
+    const { rows } = await this.read(scope, (t) => IssueQueries.findCitizenIssuesByUserId(t, userId));
     return rows;
   }
 
@@ -27,12 +26,11 @@ export class IssueRepository extends TenantRepository {
     assignmentId: string,
     data: CreateDriverIssueRequest,
   ): Promise<void> {
-    const { type, notes, lat, lng } = data;
-    await this.write(scope, IssueQueries.createDriverIssue, [driverId, assignmentId, type, notes, lat, lng]);
+    await this.write(scope, (t) => IssueQueries.createDriverIssue(t, driverId, assignmentId, data));
   }
 
   async findAllOpen(scope: Scope): Promise<IssueReportSummary[]> {
-    const { rows } = await this.read<IssueReportSummary>(scope, IssueQueries.findAllOpen);
+    const { rows } = await this.read(scope, IssueQueries.findAllOpen);
     return rows;
   }
 }

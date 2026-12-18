@@ -1,73 +1,99 @@
 import { describe, expect, test } from 'bun:test';
 
+import {
+  DummyDriver,
+  Kysely,
+  PostgresAdapter,
+  PostgresIntrospector,
+  PostgresQueryCompiler,
+  type RawBuilder,
+  sql,
+} from 'kysely';
+
+import type { DB } from '@/internal/shared/database/schema';
 import { allOrganizations, districtsScope, organizationScope, unassignedScope } from '@/internal/shared/tenancy/scope';
-import { bindScope, tenantQuery } from '@/internal/shared/tenancy/tenant-query';
+import { Tenant } from '@/internal/shared/tenancy/tenant';
 
-describe('tenantQuery', () => {
-  test('refuses a statement with no scope marker', () => {
-    expect(() => tenantQuery('SELECT * FROM truck')).toThrow('marker');
-  });
-
-  test('refuses a statement whose only filter is a hand-written organization id', () => {
-    expect(() => tenantQuery('SELECT * FROM truck WHERE organization_id = $1')).toThrow('marker');
-  });
+const db = new Kysely<DB>({
+  dialect: {
+    createAdapter: () => new PostgresAdapter(),
+    createDriver: () => new DummyDriver(),
+    createIntrospector: (kysely) => new PostgresIntrospector(kysely),
+    createQueryCompiler: () => new PostgresQueryCompiler(),
+  },
 });
 
-describe('bindScope', () => {
-  const read = tenantQuery('SELECT * FROM truck t WHERE t.is_active = $1 AND {{scope:t}}');
+const compile = (query: RawBuilder<unknown>) => query.compile(db);
 
-  test('binds the organization as the parameter after the caller parameters', () => {
-    const bound = bindScope(read, organizationScope('org-1'), [true]);
+describe('Tenant filter', () => {
+  const read = (tenant: Tenant) => sql`SELECT * FROM truck t WHERE t.is_active = ${true} AND ${tenant.filter('t')}`;
 
-    expect(bound.text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND t.organization_id = $2');
-    expect(bound.values).toEqual([true, 'org-1']);
+  test('binds the organization as a parameter after the caller parameters', () => {
+    const { sql: text, parameters } = compile(read(new Tenant(db, organizationScope('org-1'))));
+
+    expect(text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND "t"."organization_id" = $2');
+    expect(parameters).toEqual([true, 'org-1']);
   });
 
   test('reads every organization only when asked for all of them', () => {
-    const bound = bindScope(read, allOrganizations, [true]);
+    const { sql: text, parameters } = compile(read(new Tenant(db, allOrganizations)));
 
-    expect(bound.text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND TRUE');
-    expect(bound.values).toEqual([true]);
+    expect(text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND TRUE');
+    expect(parameters).toEqual([true]);
   });
 
   test('an unassigned scope matches rows that no organization owns', () => {
-    const bound = bindScope(read, unassignedScope, [true]);
+    const { sql: text } = compile(read(new Tenant(db, unassignedScope)));
 
-    expect(bound.text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND t.organization_id IS NULL');
+    expect(text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND "t"."organization_id" IS NULL');
   });
 
-  test('expands the insert marker to the scope organization', () => {
-    const insert = tenantQuery('INSERT INTO truck (id, organization_id) VALUES ($1, {{organization_id}})');
+  test('a districts scope binds its organizations as one array parameter', () => {
+    const { sql: text, parameters } = compile(read(new Tenant(db, districtsScope(['org-1', 'org-2']))));
 
-    expect(bindScope(insert, organizationScope('org-1'), ['t']).text).toBe(
-      'INSERT INTO truck (id, organization_id) VALUES ($1, $2)',
-    );
-    expect(bindScope(insert, unassignedScope, ['t']).text).toBe(
+    expect(text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND "t"."organization_id" = ANY($2::text[])');
+    expect(parameters).toEqual([true, ['org-1', 'org-2']]);
+  });
+});
+
+describe('Tenant organization id', () => {
+  const insert = (tenant: Tenant) =>
+    sql`INSERT INTO truck (id, organization_id) VALUES (${'t'}, ${tenant.organizationId()})`;
+
+  test('is the scope organization, or NULL when unassigned', () => {
+    expect(compile(insert(new Tenant(db, organizationScope('org-1')))).parameters).toEqual(['t', 'org-1']);
+    expect(compile(insert(new Tenant(db, unassignedScope))).sql).toBe(
       'INSERT INTO truck (id, organization_id) VALUES ($1, NULL)',
     );
   });
 
   test('refuses to insert a row into every organization', () => {
-    const insert = tenantQuery('INSERT INTO truck (id, organization_id) VALUES ($1, {{organization_id}})');
-
-    expect(() => bindScope(insert, allOrganizations, ['t'])).toThrow('all organizations');
-  });
-
-  test('an empty organization id never widens the query', () => {
-    expect(() => organizationScope('')).toThrow();
-  });
-
-  test('a districts scope binds its organizations as one array parameter', () => {
-    const bound = bindScope(read, districtsScope(['org-1', 'org-2']), [true]);
-
-    expect(bound.text).toBe('SELECT * FROM truck t WHERE t.is_active = $1 AND t.organization_id = ANY($2::text[])');
-    expect(bound.values).toEqual([true, ['org-1', 'org-2']]);
+    expect(() => insert(new Tenant(db, allOrganizations))).toThrow('all organizations');
   });
 
   test('refuses to insert a row under a districts scope', () => {
-    const insert = tenantQuery('INSERT INTO truck (id, organization_id) VALUES ($1, {{organization_id}})');
+    expect(() => insert(new Tenant(db, districtsScope(['org-1'])))).toThrow('several districts');
+  });
+});
 
-    expect(() => bindScope(insert, districtsScope(['org-1']), ['t'])).toThrow('several districts');
+describe('Tenant run', () => {
+  test('refuses a statement that never used the tenant filter', async () => {
+    const tenant = new Tenant(db, organizationScope('org-1'));
+
+    await expect(tenant.run(sql`SELECT * FROM truck`)).rejects.toThrow('tenant filter');
+  });
+
+  test('refuses a statement whose filter was built for an earlier one', async () => {
+    const tenant = new Tenant(db, organizationScope('org-1'));
+    await tenant.run(sql`SELECT 1 WHERE ${tenant.filter('t')}`);
+
+    await expect(tenant.run(sql`SELECT * FROM truck`)).rejects.toThrow('tenant filter');
+  });
+});
+
+describe('scope constructors', () => {
+  test('an empty organization id never widens the query', () => {
+    expect(() => organizationScope('')).toThrow();
   });
 
   test('an empty district list never becomes a scope', () => {

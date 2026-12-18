@@ -9,12 +9,12 @@ const ETA_MINUTES_PER_SEQUENCE_STEP = 5;
 
 export class RouteRepository extends TenantRepository {
   async findAllActive(scope: Scope): Promise<RouteWithDetails[]> {
-    const { rows } = await this.read<RouteWithDetails>(scope, RouteQueries.findAllActiveWithDetails);
+    const { rows } = await this.read(scope, RouteQueries.findAllActiveWithDetails);
     return rows;
   }
 
   async exists(scope: Scope, id: string): Promise<boolean> {
-    const { count } = await this.read(scope, RouteQueries.exists, [id]);
+    const { count } = await this.read(scope, (t) => RouteQueries.exists(t, id));
     return count > 0;
   }
 
@@ -26,40 +26,19 @@ export class RouteRepository extends TenantRepository {
     path: DrivenRoute['geometry'] | null = null,
   ): Promise<Route> {
     return this.transaction(scope, async (tx) => {
-      const { name, description, start_lat, start_lng, estimated_duration_minutes, waypoints, schedules = [] } = data;
+      const { waypoints, schedules = [] } = data;
 
-      const routeResult = await tx.write<Route>(RouteQueries.create, [
-        name,
-        description,
-        start_lat,
-        start_lng,
-        estimated_duration_minutes,
-        createdBy,
-        waypoints.map((w) => w.sequence_order),
-        waypoints.map((w) => w.lat),
-        waypoints.map((w) => w.lng),
-        path && JSON.stringify(path),
-      ]);
+      const routeResult = await tx.write((t) => RouteQueries.create(t, data, createdBy, path && JSON.stringify(path)));
       const [route] = routeResult.rows;
 
       if (!route) {
         throw new Error('Database query failed to return created route.');
       }
 
-      await tx.write(RouteQueries.createWaypoints, [
-        route.id,
-        waypoints.map((w) => w.sequence_order),
-        waypoints.map((w) => w.lat),
-        waypoints.map((w) => w.lng),
-        waypoints.map((w) => w.sequence_order * ETA_MINUTES_PER_SEQUENCE_STEP),
-      ]);
+      await tx.write((t) => RouteQueries.createWaypoints(t, route.id, waypoints, ETA_MINUTES_PER_SEQUENCE_STEP));
 
       if (schedules.length > 0) {
-        await tx.write(RouteQueries.createSchedules, [
-          route.id,
-          schedules.map((s) => s.day_of_week),
-          schedules.map((s) => s.start_time),
-        ]);
+        await tx.write((t) => RouteQueries.createSchedules(t, route.id, schedules));
       }
 
       return route;
@@ -67,7 +46,7 @@ export class RouteRepository extends TenantRepository {
   }
 
   async findWaypointsByRouteId(scope: Scope, routeId: string): Promise<RouteWaypoint[]> {
-    const { rows } = await this.read<RouteWaypoint>(scope, RouteQueries.findWaypointsByRouteId, [routeId]);
+    const { rows } = await this.read(scope, (t) => RouteQueries.findWaypointsByRouteId(t, routeId));
     return rows;
   }
 }

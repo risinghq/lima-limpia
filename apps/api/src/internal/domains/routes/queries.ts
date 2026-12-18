@@ -1,11 +1,15 @@
-import { tenantQuery } from '@/internal/shared/tenancy/tenant-query';
+import { sql } from 'kysely';
+
+import type { Tenant } from '@/internal/shared/tenancy/tenant';
+
+import type { CreateRouteRequest, Route, RouteWaypoint, RouteWithDetails } from './models';
 
 // Every route column except path, whose raw geometry no client reads.
-const ROUTE_COLUMNS = `r.id, r.organization_id, r.name, r.description, r.start_lat, r.start_lng,
-  r.estimated_duration_minutes, r.status, r.created_by, r.approved_by, r.approved_at, r.created_at, r.updated_at`;
+const ROUTE_COLUMNS = sql.raw(`r.id, r.organization_id, r.name, r.description, r.start_lat, r.start_lng,
+  r.estimated_duration_minutes, r.status, r.created_by, r.approved_by, r.approved_at, r.created_at, r.updated_at`);
 
 export const RouteQueries = {
-  findAllActiveWithDetails: tenantQuery(`
+  findAllActiveWithDetails: (t: Tenant) => sql<RouteWithDetails>`
     SELECT
       ${ROUTE_COLUMNS},
       u.name as created_by_name,
@@ -13,43 +17,60 @@ export const RouteQueries = {
     FROM route r
     LEFT JOIN "user" u ON r.created_by = u.id
     LEFT JOIN route_waypoint rw ON r.id = rw.route_id
-    WHERE r.status = 'active' AND {{scope:r}}
+    WHERE r.status = 'active' AND ${t.filter('r')}
     GROUP BY r.id, u.name
     ORDER BY r.created_at DESC
-  `),
-  exists: tenantQuery('SELECT r.id FROM route r WHERE r.id = $1 AND {{scope:r}}'),
-  // $10 is the street-following path as GeoJSON. Without it the path joins the start point
+  `,
+  exists: (t: Tenant, id: string) =>
+    sql<{ id: string }>`SELECT r.id FROM route r WHERE r.id = ${id} AND ${t.filter('r')}`,
+  // `path` is the street-following path as GeoJSON. Without it the path joins the start point
   // to the waypoints by sequence order, which starts at 1, in straight lines.
-  create: tenantQuery(`
+  create: (t: Tenant, data: CreateRouteRequest, createdBy: string, path: string | null) => sql<Route>`
     WITH point AS (
-      SELECT 0 AS ord, $3::double precision AS lat, $4::double precision AS lng
+      SELECT 0 AS ord, ${data.start_lat}::double precision AS lat, ${data.start_lng}::double precision AS lng
       UNION ALL
       SELECT w.seq, w.lat, w.lng
-      FROM UNNEST($7::int[], $8::double precision[], $9::double precision[]) AS w(seq, lat, lng)
+      FROM UNNEST(
+        ${data.waypoints.map((w) => w.sequence_order)}::int[],
+        ${data.waypoints.map((w) => w.lat)}::double precision[],
+        ${data.waypoints.map((w) => w.lng)}::double precision[]
+      ) AS w(seq, lat, lng)
     )
     INSERT INTO route AS r (id, organization_id, name, description, start_lat, start_lng, estimated_duration_minutes, created_by, path)
-    SELECT gen_random_uuid(), {{organization_id}}, $1, $2, $3, $4, $5, $6,
+    SELECT gen_random_uuid(), ${t.organizationId()}, ${data.name}, ${data.description}, ${data.start_lat}, ${data.start_lng}, ${data.estimated_duration_minutes}, ${createdBy},
       COALESCE(
-        ST_SetSRID(ST_GeomFromGeoJSON($10::text), 4326),
+        ST_SetSRID(ST_GeomFromGeoJSON(${path}::text), 4326),
         ST_MakeLine(array_agg(ST_SetSRID(ST_MakePoint(point.lng, point.lat), 4326) ORDER BY point.ord))
       )
     FROM point
     RETURNING ${ROUTE_COLUMNS}
-  `),
-  findWaypointsByRouteId: tenantQuery(`
+  `,
+  findWaypointsByRouteId: (t: Tenant, routeId: string) => sql<RouteWaypoint>`
     SELECT rw.* FROM route_waypoint rw
-    WHERE rw.route_id = $1 AND {{scope:rw}}
+    WHERE rw.route_id = ${routeId} AND ${t.filter('rw')}
     ORDER BY rw.sequence_order ASC
-  `),
-  createWaypoints: tenantQuery(`
+  `,
+  createWaypoints: (
+    t: Tenant,
+    routeId: string,
+    waypoints: CreateRouteRequest['waypoints'],
+    etaMinutesPerStep: number,
+  ) => sql`
     INSERT INTO route_waypoint (id, organization_id, route_id, sequence_order, lat, lng, estimated_arrival_offset_minutes)
-    SELECT gen_random_uuid(), {{organization_id}}, $1, seq, lat, lng, offset_minutes
-    FROM UNNEST($2::int[], $3::double precision[], $4::double precision[], $5::int[])
-      AS w(seq, lat, lng, offset_minutes)
-  `),
-  createSchedules: tenantQuery(`
+    SELECT gen_random_uuid(), ${t.organizationId()}, ${routeId}, seq, lat, lng, offset_minutes
+    FROM UNNEST(
+      ${waypoints.map((w) => w.sequence_order)}::int[],
+      ${waypoints.map((w) => w.lat)}::double precision[],
+      ${waypoints.map((w) => w.lng)}::double precision[],
+      ${waypoints.map((w) => w.sequence_order * etaMinutesPerStep)}::int[]
+    ) AS w(seq, lat, lng, offset_minutes)
+  `,
+  createSchedules: (t: Tenant, routeId: string, schedules: NonNullable<CreateRouteRequest['schedules']>) => sql`
     INSERT INTO route_schedule (route_id, organization_id, day_of_week, start_time)
-    SELECT $1, {{organization_id}}, day_of_week, start_time
-    FROM UNNEST($2::int[], $3::time[]) AS s(day_of_week, start_time)
-  `),
+    SELECT ${routeId}, ${t.organizationId()}, day_of_week, start_time
+    FROM UNNEST(
+      ${schedules.map((s) => s.day_of_week)}::int[],
+      ${schedules.map((s) => s.start_time)}::time[]
+    ) AS s(day_of_week, start_time)
+  `,
 } as const;

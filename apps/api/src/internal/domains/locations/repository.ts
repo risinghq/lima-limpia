@@ -12,32 +12,14 @@ export class LocationRepository extends TenantRepository {
    */
   recordDriverLocations(scope: OrganizationScope, driverId: string, fixes: LocationFix[]): Promise<string | undefined> {
     return this.transaction(scope, async (tx) => {
-      const { rows } = await tx.read<{ id: string; truck_id: string }>(LocationQueries.lockActiveAssignmentByDriverId, [
-        driverId,
-      ]);
+      const { rows } = await tx.read((t) => LocationQueries.lockActiveAssignmentByDriverId(t, driverId));
       const [assignment] = rows;
       if (!assignment) {
         return;
       }
       const latest = fixes.reduce((a, b) => (Date.parse(b.recorded_at) > Date.parse(a.recorded_at) ? b : a));
-      await tx.write(LocationQueries.upsertTruckCurrentLocation, [
-        assignment.truck_id,
-        assignment.id,
-        latest.lat,
-        latest.lng,
-        latest.speed ?? null,
-        latest.heading ?? null,
-        latest.recorded_at,
-      ]);
-      await tx.write(LocationQueries.createTruckLocationHistory, [
-        assignment.truck_id,
-        assignment.id,
-        fixes.map((fix) => fix.lat),
-        fixes.map((fix) => fix.lng),
-        fixes.map((fix) => fix.speed ?? null),
-        fixes.map((fix) => fix.heading ?? null),
-        fixes.map((fix) => fix.recorded_at),
-      ]);
+      await tx.write((t) => LocationQueries.upsertTruckCurrentLocation(t, assignment.truck_id, assignment.id, latest));
+      await tx.write((t) => LocationQueries.createTruckLocationHistory(t, assignment.truck_id, assignment.id, fixes));
       return assignment.id;
     });
   }
