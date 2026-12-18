@@ -182,6 +182,29 @@ describe('seeding the routes', () => {
     expect(rows[0].n).toBe(route.stops.length);
   });
 
+  test('replaces the straight line of an existing route once a street path exists', async () => {
+    const supervisor = await ensureUser(organizationId, {
+      role: 'supervisor',
+      name: 'Route Supervisor',
+      email: `resnap-${Date.now()}@test.com`,
+    });
+    const corner: [number, number] = [-77.0002, -12.0002];
+    const client = await db.connect();
+    try {
+      const other = seedRoutes[2] as (typeof seedRoutes)[number];
+      const id = await ensureRoute(client, organizationId, supervisor.id, other, async () => null);
+      const again = await ensureRoute(client, organizationId, supervisor.id, other, async () => ({
+        type: 'LineString',
+        coordinates: [[-77, -12], corner],
+      }));
+
+      expect(again).toBe(id);
+      expect(await storedPath(id)).toContainEqual(corner);
+    } finally {
+      client.release();
+    }
+  });
+
   test('falls back to the straight line through the stops when no street path exists', async () => {
     const id = await store(async () => null);
 
