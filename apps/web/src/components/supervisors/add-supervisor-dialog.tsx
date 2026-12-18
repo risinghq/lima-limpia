@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus } from 'lucide-react';
+import { IconPlus } from '@tabler/icons-react';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -47,7 +47,7 @@ export function AddSupervisorDialog() {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild={true}>
         <Button size="sm" className="cursor-pointer">
-          <Plus className="me-2 size-4" />
+          <IconPlus className="me-2 size-4" />
           Añadir supervisor
         </Button>
       </DialogTrigger>

@@ -1,7 +1,7 @@
 'use client';
 
 import type { UserWithRole } from '@lima-garbage/api-types';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { EditDriverDialog } from '@/components/drivers/edit-driver-dialog';
@@ -22,7 +22,7 @@ export function DriverActions({ driver }: { driver: UserWithRole }) {
         <DropdownMenuTrigger asChild={true}>
           <Button variant="ghost" className="h-8 w-8 p-0">
             <span className="sr-only">Open menu</span>
-            <MoreHorizontal className="h-4 w-4" />
+            <IconDots className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
+import { IconLoader2 } from '@tabler/icons-react';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -23,7 +23,7 @@ export function ProposeRouteButton({ routeId }: { routeId: string }) {
 
   return (
     <Button onClick={propose} disabled={isPending}>
-      {isPending && <Loader2 className="animate-spin" aria-hidden={true} />}
+      {isPending && <IconLoader2 className="animate-spin" aria-hidden={true} />}
       {isPending ? 'Calculando…' : 'Calcular un orden más corto'}
     </Button>
   );

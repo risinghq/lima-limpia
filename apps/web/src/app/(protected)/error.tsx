@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleAlert, RefreshCw } from 'lucide-react';
+import { IconAlertCircle, IconRefresh } from '@tabler/icons-react';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ export default function ProtectedError({ error, retry }: { error: unknown; retry
   return (
     <div role="alert" className="flex flex-col items-center gap-4 px-6 py-16 text-center">
       <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-        <CircleAlert className="size-5" aria-hidden={true} />
+        <IconAlertCircle className="size-5" aria-hidden={true} />
       </div>
       <div className="space-y-1">
         <p className="font-medium text-balance">No se pudo cargar esta página</p>
@@ -23,7 +23,7 @@ export default function ProtectedError({ error, retry }: { error: unknown; retry
         </p>
       </div>
       <Button variant="outline" size="sm" onClick={() => retry()}>
-        <RefreshCw className="me-2 size-4" aria-hidden={true} />
+        <IconRefresh className="me-2 size-4" aria-hidden={true} />
         Reintentar
       </Button>
     </div>

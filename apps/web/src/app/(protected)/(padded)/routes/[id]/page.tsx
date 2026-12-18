@@ -1,4 +1,4 @@
-import { ArrowLeft, Route } from 'lucide-react';
+import { IconArrowLeft, IconRoute } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
@@ -25,7 +25,7 @@ export default async function RoutePage({ params }: RoutePageProps) {
     <div className="space-y-6">
       <Button asChild={true} variant="ghost" size="sm" className="-ms-3">
         <Link href="/routes">
-          <ArrowLeft aria-hidden={true} />
+          <IconArrowLeft aria-hidden={true} />
           Rutas
         </Link>
       </Button>
@@ -50,7 +50,7 @@ export default async function RoutePage({ params }: RoutePageProps) {
         <Card>
           <CardContent>
             <EmptyState
-              icon={Route}
+              icon={IconRoute}
               title="No hay una propuesta pendiente"
               description={
                 decision === null

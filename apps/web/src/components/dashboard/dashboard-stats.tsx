@@ -1,4 +1,4 @@
-import { AlertTriangle, Route, Truck, type LucideIcon } from 'lucide-react';
+import { IconAlertTriangle, IconRoute, IconTruck, type Icon as TablerIcon } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
@@ -13,19 +13,19 @@ interface Stat {
   label: string;
   value: number;
   href: string;
-  icon: LucideIcon;
+  icon: TablerIcon;
   tone: string;
 }
 
 export function DashboardStats({ trucks, activeRoutes, openIssues }: DashboardStatsProps) {
   const stats: Stat[] = [
-    { label: 'Vehículos', value: trucks, href: '/trucks', icon: Truck, tone: 'text-primary' },
-    { label: 'Rutas', value: activeRoutes, href: '/routes', icon: Route, tone: 'text-success' },
+    { label: 'Vehículos', value: trucks, href: '/trucks', icon: IconTruck, tone: 'text-primary' },
+    { label: 'Rutas', value: activeRoutes, href: '/routes', icon: IconRoute, tone: 'text-success' },
     {
       label: 'Incidencias',
       value: openIssues,
       href: '/dashboard#incidencias',
-      icon: AlertTriangle,
+      icon: IconAlertTriangle,
       tone: openIssues > 0 ? 'text-warning' : 'text-muted-foreground',
     },
   ];

@@ -1,6 +1,6 @@
 import type { Scorecard } from '@lima-garbage/api-types';
-import { CalendarCheck, CircleCheck, MapPinOff, Percent } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { IconCalendarCheck, IconCircleCheck, IconMapPinOff, IconPercentage } from '@tabler/icons-react';
+import type { Icon as TablerIcon } from '@tabler/icons-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCoverage } from '@/features/scorecard/format';
@@ -9,18 +9,18 @@ export function Totals({ totals }: { totals: Scorecard['totals'] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Stat
-        icon={CalendarCheck}
+        icon={IconCalendarCheck}
         title="Recorridos completados"
         value={`${totals.completed_runs} de ${totals.planned_runs}`}
       />
-      <Stat icon={CircleCheck} title="Recorridos atendidos" value={String(totals.served_runs)} />
-      <Stat icon={Percent} title="Cobertura media" value={formatCoverage(totals.mean_coverage)} />
-      <Stat icon={MapPinOff} title="Paraderos sin atender" value={String(totals.missed_stops)} />
+      <Stat icon={IconCircleCheck} title="Recorridos atendidos" value={String(totals.served_runs)} />
+      <Stat icon={IconPercentage} title="Cobertura media" value={formatCoverage(totals.mean_coverage)} />
+      <Stat icon={IconMapPinOff} title="Paraderos sin atender" value={String(totals.missed_stops)} />
     </div>
   );
 }
 
-function Stat({ icon: Icon, title, value }: { icon: LucideIcon; title: string; value: string }) {
+function Stat({ icon: Icon, title, value }: { icon: TablerIcon; title: string; value: string }) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

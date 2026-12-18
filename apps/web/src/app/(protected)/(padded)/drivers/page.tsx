@@ -1,4 +1,4 @@
-import { UserRound } from 'lucide-react';
+import { IconUser } from '@tabler/icons-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { AddDriverDialog } from '@/components/drivers/add-driver-dialog';
@@ -17,7 +17,7 @@ export default async function DriversPage() {
       {drivers.length === 0 ? (
         <EmptyPanel>
           <EmptyState
-            icon={UserRound}
+            icon={IconUser}
             title="Aún no hay choferes"
             description="Registra a los choferes con «Añadir chofer» para asignarles camiones y rutas."
           />

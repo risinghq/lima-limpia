@@ -1,7 +1,7 @@
 'use client';
 
 import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
-import { ArrowLeft, LocateFixed, Search, Share2, X } from 'lucide-react';
+import { IconArrowLeft, IconCurrentLocation, IconSearch, IconShare2, IconX } from '@tabler/icons-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
 
@@ -138,7 +138,7 @@ function PickupSection({ view, arrivals, onPick, onClear }: PickupSectionProps) 
         <>
           <Arrivals arrivals={arrivals} />
           <Button variant="ghost" size="sm" className="self-start" onClick={onClear}>
-            <X aria-hidden={true} />
+            <IconX aria-hidden={true} />
             Quitar mi punto
           </Button>
         </>
@@ -146,7 +146,7 @@ function PickupSection({ view, arrivals, onPick, onClear }: PickupSectionProps) 
         <>
           <p className="text-sm text-muted-foreground">Toca tu calle en el mapa o usa tu ubicación.</p>
           <Button className="h-11" onClick={locate} disabled={locating === 'busy'}>
-            <LocateFixed aria-hidden={true} />
+            <IconCurrentLocation aria-hidden={true} />
             {locating === 'busy' ? 'Buscando tu ubicación…' : 'Usar mi ubicación'}
           </Button>
           {locating === 'failed' && (
@@ -205,7 +205,7 @@ function ShareButton({ view }: { view: MapView }) {
 
   return (
     <Button variant="outline" size="sm" onClick={share}>
-      <Share2 aria-hidden={true} />
+      <IconShare2 aria-hidden={true} />
       Compartir
     </Button>
   );
@@ -234,7 +234,7 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
         <label htmlFor="route-search" className="sr-only">
           Buscar ruta o distrito
         </label>
-        <Search
+        <IconSearch
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden={true}
         />
@@ -303,7 +303,7 @@ function RouteDetail({ route, trucks, onBack }: RouteDetailProps) {
   return (
     <div className="flex flex-col gap-3">
       <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
-        <ArrowLeft aria-hidden={true} />
+        <IconArrowLeft aria-hidden={true} />
         Todas las rutas
       </Button>
       <RouteHeader route={route} />

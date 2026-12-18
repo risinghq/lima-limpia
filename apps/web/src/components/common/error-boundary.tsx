@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -45,14 +45,14 @@ export class ErrorBoundary extends Component<Props, State> {
         <Card className="mx-auto mt-8 w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-              <AlertTriangle className="h-6 w-6 text-destructive" />
+              <IconAlertTriangle className="h-6 w-6 text-destructive" />
             </div>
             <CardTitle className="text-lg font-semibold">Algo salió mal</CardTitle>
             <CardDescription>{this.state.error?.message || 'Ha ocurrido un error inesperado'}</CardDescription>
           </CardHeader>
           <CardContent className="text-center">
             <Button onClick={this.handleRetry} variant="outline" className="gap-2">
-              <RefreshCw className="h-4 w-4" />
+              <IconRefresh className="h-4 w-4" />
               Intentar de nuevo
             </Button>
           </CardContent>

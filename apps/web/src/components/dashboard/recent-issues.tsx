@@ -1,5 +1,5 @@
 import type { IssueReportSummary as Issue } from '@lima-garbage/api-types';
-import { CircleCheck } from 'lucide-react';
+import { IconCircleCheck } from '@tabler/icons-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { AddIssueDialog } from '@/components/issues/add-issue-dialog';
@@ -51,7 +51,7 @@ export function RecentIssues({ issues }: { issues: Issue[] }) {
       ) : (
         <div className="flex flex-1 items-center justify-center p-4">
           <EmptyState
-            icon={CircleCheck}
+            icon={IconCircleCheck}
             title="Sin incidencias recientes"
             description="Los reportes de vecinos y choferes aparecerán aquí."
           />
