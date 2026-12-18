@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 /** Shown instead of the password form when the reset link cannot work. */
 export function InvalidResetLink() {
   return (
-    <AuthContainer showBrandImage={true} footer={<div className="h-5" />}>
+    <AuthContainer>
       <AuthStatus
         tone="error"
         label="Error: enlace inválido"

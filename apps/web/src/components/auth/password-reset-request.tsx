@@ -28,9 +28,9 @@ interface RequestFormProps {
 function RequestForm({ form, onSubmit, isPending }: RequestFormProps) {
   return (
     <>
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold">Restablecer contraseña</h1>
-        <p className="text-balance text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-lg font-semibold tracking-tight">Restablecer contraseña</h1>
+        <p className="text-sm text-muted-foreground">
           Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña
         </p>
       </div>
@@ -64,7 +64,7 @@ function RequestForm({ form, onSubmit, isPending }: RequestFormProps) {
           <div className="text-center">
             <Link
               href="/signin"
-              className="text-sm text-muted-foreground underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:underline"
+              className="inline-flex min-h-6 items-center text-sm text-muted-foreground underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:underline"
             >
               <ArrowLeft className="mr-1 inline h-3 w-3" />
               Volver a iniciar sesión
@@ -117,7 +117,7 @@ export function PasswordResetRequest() {
   }
 
   return (
-    <AuthContainer showBrandImage={true} footer={<div className="h-5" />}>
+    <AuthContainer>
       <AnimatePresence mode="popLayout">
         <motion.div
           key={isSent ? 'email-sent' : 'request'}

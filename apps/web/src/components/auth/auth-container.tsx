@@ -1,38 +1,24 @@
-import Image from 'next/image';
+import Link from 'next/link';
 
-import { Card, CardContent } from '@/components/ui/card';
+import { Logo } from '@/components/common/logo';
 import { cn } from '@/lib/utils';
 
 interface AuthContainerProps extends React.ComponentProps<'div'> {
   children: React.ReactNode;
-  showBrandImage?: boolean;
   footer?: React.ReactNode;
 }
 
-export function AuthContainer({ children, showBrandImage = false, footer, className, ...props }: AuthContainerProps) {
+export function AuthContainer({ children, footer, className, ...props }: AuthContainerProps) {
   return (
-    <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card className="overflow-hidden">
-        <CardContent className={cn('grid p-0 md:min-h-[500px]', showBrandImage && 'md:grid-cols-2')}>
-          <div className="flex items-center p-6 md:p-8">
-            <div className="w-full">{children}</div>
-          </div>
+    <div className={cn('flex flex-col items-center gap-6', className)} {...props}>
+      <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+        <Logo className="size-6" />
+        Lima Limpia
+      </Link>
 
-          {showBrandImage ? (
-            <div className="relative -my-8 hidden items-center justify-center overflow-hidden bg-muted md:flex">
-              <Image
-                src="/lima-verde.webp"
-                alt="Lima Limpia"
-                fill={true}
-                className="object-cover dark:brightness-[0.8]"
-                priority={true}
-              />
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
+      <div className="w-full rounded-xl bg-card p-6 shadow-raised md:p-8">{children}</div>
 
-      {footer ? <div>{footer}</div> : null}
+      {footer ? <div className="w-full">{footer}</div> : null}
     </div>
   );
 }

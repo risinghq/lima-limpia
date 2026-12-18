@@ -36,16 +36,15 @@ export function LoginForm({ className }: React.ComponentProps<'div'>) {
   return (
     <AuthContainer
       className={className}
-      showBrandImage={true}
       footer={
         <div className="text-center text-xs text-balance text-muted-foreground">
-          Al dar click en continuar, aceptas nuestros Términos de Servicio y Política de Privacidad.
+          Al continuar, aceptas nuestros Términos de Servicio y Política de Privacidad.
         </div>
       }
     >
-      <div className="flex flex-col items-center text-center">
-        <h1 className="text-2xl font-bold">Bienvenido</h1>
-        <p className="text-balance text-muted-foreground">Iniciar sesión en Lima Limpia</p>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-lg font-semibold tracking-tight">Iniciar sesión</h1>
+        <p className="text-sm text-muted-foreground">Ingresa con tu cuenta de Lima Limpia</p>
       </div>
 
       <Form {...form}>
@@ -80,7 +79,7 @@ export function LoginForm({ className }: React.ComponentProps<'div'>) {
                   <Label htmlFor="password">Contraseña</Label>
                   <Link
                     href="/forgot-password"
-                    className="ml-auto text-sm underline-offset-2 transition-colors duration-200 ease-out hover:underline"
+                    className="ml-auto inline-flex min-h-6 items-center text-sm text-muted-foreground underline-offset-2 transition-colors duration-200 ease-out hover:underline"
                   >
                     ¿Olvidaste tu contraseña?
                   </Link>

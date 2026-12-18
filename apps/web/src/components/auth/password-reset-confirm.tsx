@@ -31,9 +31,9 @@ interface ResetFormProps {
 function ResetForm({ form, onSubmit, isPending }: ResetFormProps) {
   return (
     <>
-      <div className="flex flex-col items-center text-center">
-        <h1 className="text-2xl font-bold">Restablecer contraseña</h1>
-        <p className="text-balance text-muted-foreground">Ingresa tu nueva contraseña</p>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-lg font-semibold tracking-tight">Restablecer contraseña</h1>
+        <p className="text-sm text-muted-foreground">Ingresa tu nueva contraseña</p>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 flex w-full flex-col gap-5">
@@ -130,7 +130,7 @@ export function PasswordResetConfirm({ token }: { token: string }) {
   }
 
   return (
-    <AuthContainer showBrandImage={true} footer={<div className="h-5" />}>
+    <AuthContainer>
       <AnimatePresence mode="popLayout">
         <motion.div
           key={isReset ? 'success' : 'reset'}
