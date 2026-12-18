@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { createContainer } from '@/internal/container/container';
 import { registerAuthDocs } from '@/internal/domains/auth/openapi';
+import { serverTiming } from '@/internal/shared/telemetry/server-timing';
 import { AppError } from '@/internal/shared/utils/errors';
 import { HttpStatus } from '@/internal/shared/utils/http-status';
 import { error as errorResponse, notFound, validationError } from '@/internal/shared/utils/response';
@@ -14,6 +15,7 @@ const handlers = container.getHandlers();
 
 const app = new OpenAPIHono();
 
+app.use(serverTiming());
 app.use(logger());
 app.use('*', container.getCorsMiddleware());
 app.use('*', secureHeaders());

@@ -13,6 +13,7 @@ import { matchedRoutes } from 'hono/route';
 import type { AuthService } from '@/internal/domains/auth/service';
 import type { AuthEnv, AuthSession, AuthUser, StaffEnv } from '@/internal/domains/auth/types';
 import type { SupportRepository } from '@/internal/domains/support/repository';
+import { measure } from '@/internal/shared/telemetry/server-timing';
 import { organizationScope } from '@/internal/shared/tenancy/scope';
 import { forbidden, unauthorized } from '@/internal/shared/utils/response';
 
@@ -43,7 +44,7 @@ async function resolveCaller(
   supportRepo: SupportRepository,
   headers: Headers,
 ): Promise<Caller | null> {
-  const found = await authService.api.getSession({ headers });
+  const found = await measure('auth', () => authService.api.getSession({ headers }));
   if (!found?.user) {
     return null;
   }
@@ -122,7 +123,7 @@ async function resolveActiveOrganizationRoles(
     return { ok: false, message: 'No active organization' };
   }
 
-  const memberRoleResponse = await authService.api.getActiveMemberRole({ headers });
+  const memberRoleResponse = await measure('auth', () => authService.api.getActiveMemberRole({ headers }));
 
   if (!memberRoleResponse) {
     return { ok: false, message: 'No organization membership found' };

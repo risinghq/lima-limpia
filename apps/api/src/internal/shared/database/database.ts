@@ -1,6 +1,7 @@
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 
 import type { DatabaseConfig } from '@/internal/shared/config/config';
+import { instrumentPool } from '@/internal/shared/telemetry/server-timing';
 
 export interface DatabaseInterface {
   query: <T extends QueryResultRow = QueryResultRow>(
@@ -24,6 +25,7 @@ export class Database implements DatabaseInterface {
       connectionTimeoutMillis: config.connectionTimeoutMs,
       statement_timeout: config.statementTimeoutMs,
     });
+    instrumentPool(this.pool);
   }
 
   getPool(): Pool {
