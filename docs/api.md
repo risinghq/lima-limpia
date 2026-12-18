@@ -85,6 +85,29 @@ curl -b jar -H 'content-type: application/json' \
 A body, path parameter or query that fails its Zod schema answers `400` with
 `{ "error": "Validation failed", "formErrors": [...], "fieldErrors": { "lat": [...] } }`.
 
+Every response carries a `Server-Timing` header that says where the request
+spent its time, in milliseconds.
+[`server-timing.ts`](../apps/api/src/internal/shared/telemetry/server-timing.ts)
+writes it.
+
+```sh
+curl -sI http://localhost:4000/api/health | grep -i server-timing
+```
+
+```text
+server-timing: total;dur=0.6
+```
+
+| Metric  | Time                                                                  |
+| ------- | --------------------------------------------------------------------- |
+| `total` | The whole request inside the API.                                     |
+| `conn`  | Waiting for a database connection from the pool.                      |
+| `db`    | Holding a database connection.                                        |
+| `auth`  | The session and role lookup.                                          |
+| `boot`  | Process uptime, on the first request an instance serves (cold start). |
+
+A metric appears only when the request used it. Its `desc` is how many times.
+
 `GET /api/openapi.json` serves an OpenAPI 3.1 document for the health, driver
 and citizen routes, plus the Better Auth calls a native app makes: sign-in,
 sign-up, sign-out, organization list and set-active. The native apps generate

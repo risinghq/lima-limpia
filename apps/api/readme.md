@@ -46,4 +46,6 @@ bun --env-file=.env.production --filter @lima-garbage/database db:migrate
 ```
 
 Set `BETTER_AUTH_SECRET` and `RESEND_API_KEY` in the Vercel project's
-environment variables.
+environment variables. Route proposals also need `OSRM_URL`, the address of an
+OSRM server prepared as in
+[Self-hosting](../../docs/self-hosting.md#route-proposals).
