@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorBoundary } from '@/components/common/error-boundary';
 import { DecideProposalButtons, ProposeRouteButton } from '@/components/routes/route-proposal-actions';
 import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrapper';
+import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getRouteProposalPage } from '@/features/route-proposals/actions';
@@ -29,21 +30,21 @@ export default async function RoutePage({ params }: RoutePageProps) {
         </Link>
       </Button>
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">{route.name}</h1>
-          <p className="text-muted-foreground">
-            {pending === null
-              ? 'Calcula el orden de puntos que recorre menos calles.'
-              : `El nuevo orden recorre ${formatSavings(pending)}.`}
-          </p>
-        </div>
-        {pending === null ? (
-          <ProposeRouteButton routeId={route.id} />
-        ) : (
-          <DecideProposalButtons routeId={route.id} proposalId={pending.id} />
-        )}
-      </div>
+      <PageHeader
+        title={route.name}
+        description={
+          pending === null
+            ? 'Calcula el orden de puntos que recorre menos calles.'
+            : `El nuevo orden recorre ${formatSavings(pending)}.`
+        }
+        actions={
+          pending === null ? (
+            <ProposeRouteButton routeId={route.id} />
+          ) : (
+            <DecideProposalButtons routeId={route.id} proposalId={pending.id} />
+          )
+        }
+      />
 
       {pending === null ? (
         <Card>

@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorBoundary } from '@/components/common/error-boundary';
 import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrapper';
 import { SpanLinks } from '@/components/scorecard/span-links';
+import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getRouteRuns } from '@/features/scorecard/actions';
@@ -32,13 +33,11 @@ export default async function RouteScorecardPage({ params, searchParams }: Route
         </Link>
       </Button>
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">{route.name}</h1>
-          <p className="text-muted-foreground">Recorridos {formatWindow(route.from, route.to)}</p>
-        </div>
-        <SpanLinks href={`/scorecard/${id}`} current={span} />
-      </div>
+      <PageHeader
+        title={route.name}
+        description={`Recorridos ${formatWindow(route.from, route.to)}`}
+        actions={<SpanLinks href={`/scorecard/${id}`} current={span} />}
+      />
 
       {selected === undefined ? (
         <Card>

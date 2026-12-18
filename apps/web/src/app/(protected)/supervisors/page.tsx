@@ -1,9 +1,10 @@
 import { ShieldCheck } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/empty-state';
+import { EmptyPanel, ListPanel, ListRow } from '@/components/shared/list-panel';
+import { PageHeader } from '@/components/shared/page-header';
 import { AddSupervisorDialog } from '@/components/supervisors/add-supervisor-dialog';
 import { SupervisorActions } from '@/components/supervisors/supervisor-actions';
-import { Card, CardContent } from '@/components/ui/card';
 import { getSupervisors } from '@/features/supervisors/actions';
 
 export default async function SupervisorsPage() {
@@ -11,36 +12,32 @@ export default async function SupervisorsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Gestión de supervisores</h1>
-        <div className="flex items-center justify-between">
-          <p className="text-muted-foreground">Administra los supervisores del sistema</p>
-          <AddSupervisorDialog />
-        </div>
-      </div>
+      <PageHeader
+        title="Supervisores"
+        description="Administra los supervisores del sistema"
+        actions={<AddSupervisorDialog />}
+      />
 
-      <Card>
-        <CardContent>
-          <div className="space-y-4">
-            {supervisors.map((supervisor) => (
-              <div key={supervisor.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-3">
-                <div className="flex-1">
-                  <p className="font-medium">{supervisor.name}</p>
-                  <p className="text-xs text-muted-foreground">{supervisor.email}</p>
-                </div>
-                <SupervisorActions supervisor={supervisor} />
-              </div>
-            ))}
-            {supervisors.length === 0 && (
-              <EmptyState
-                icon={ShieldCheck}
-                title="Aún no hay supervisores"
-                description="Registra a los supervisores con «Añadir supervisor» para que gestionen la flota."
-              />
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      {supervisors.length === 0 ? (
+        <EmptyPanel>
+          <EmptyState
+            icon={ShieldCheck}
+            title="Aún no hay supervisores"
+            description="Registra a los supervisores con «Añadir supervisor» para que gestionen la flota."
+          />
+        </EmptyPanel>
+      ) : (
+        <ListPanel>
+          {supervisors.map((supervisor) => (
+            <ListRow
+              key={supervisor.id}
+              title={supervisor.name}
+              subtitle={supervisor.email}
+              trailing={<SupervisorActions supervisor={supervisor} />}
+            />
+          ))}
+        </ListPanel>
+      )}
     </div>
   );
 }

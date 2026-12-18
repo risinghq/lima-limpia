@@ -7,6 +7,7 @@ import { ErrorBoundary } from '@/components/common/error-boundary';
 import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrapper';
 import { SpanLinks } from '@/components/scorecard/span-links';
 import { Totals } from '@/components/scorecard/totals';
+import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getScorecard } from '@/features/scorecard/actions';
@@ -21,15 +22,11 @@ export default async function ScorecardPage({ searchParams }: { searchParams: Se
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Cumplimiento</h1>
-          <p className="text-muted-foreground">
-            Recorridos y paraderos atendidos {formatWindow(scorecard.from, scorecard.to)}
-          </p>
-        </div>
-        <SpanLinks href="/scorecard" current={span} />
-      </div>
+      <PageHeader
+        title="Cumplimiento"
+        description={`Recorridos y paraderos atendidos ${formatWindow(scorecard.from, scorecard.to)}`}
+        actions={<SpanLinks href="/scorecard" current={span} />}
+      />
 
       {scorecard.totals.planned_runs === 0 ? (
         <Card>
@@ -62,32 +59,37 @@ function RouteTable({ routes, span }: { routes: RouteScore[]; span: Span }) {
         </p>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table className="[&_td]:whitespace-normal sm:[&_td]:whitespace-nowrap [&_th]:whitespace-normal sm:[&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
               <TableHead>Ruta</TableHead>
-              <TableHead className="text-right">Recorridos</TableHead>
-              <TableHead className="text-right">Atendidos</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Recorridos</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Atendidos</TableHead>
               <TableHead className="text-right">Cobertura media</TableHead>
               <TableHead className="text-right">Paraderos sin atender</TableHead>
-              <TableHead className="text-right">Retraso mediano</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Retraso mediano</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="tabular-nums">
             {routes.map((route) => (
               <TableRow key={route.route_id}>
                 <TableCell className="font-medium">
-                  <Link href={`/scorecard/${route.route_id}?dias=${span}`} className="hover:underline">
+                  <Link
+                    href={`/scorecard/${route.route_id}?dias=${span}`}
+                    className="inline-flex min-h-6 items-center hover:underline"
+                  >
                     {route.name}
                   </Link>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="hidden text-right sm:table-cell">
                   {route.completed_runs} de {route.planned_runs}
                 </TableCell>
-                <TableCell className="text-right">{route.served_runs}</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">{route.served_runs}</TableCell>
                 <TableCell className="text-right">{formatCoverage(route.mean_coverage)}</TableCell>
                 <TableCell className="text-right">{route.missed_stops}</TableCell>
-                <TableCell className="text-right">{formatMinutesLate(route.median_minutes_late)}</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">
+                  {formatMinutesLate(route.median_minutes_late)}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

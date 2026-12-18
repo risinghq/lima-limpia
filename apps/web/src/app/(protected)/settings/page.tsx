@@ -1,13 +1,24 @@
 import { redirect } from 'next/navigation';
 
 import { AddUserButton } from '@/components/dashboard/add-user-button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader } from '@/components/shared/page-header';
 import { getUserRoles, requireUser } from '@/features/auth/lib';
-import { hasAnyRole, SETTINGS_ROLES } from '@/features/auth/roles';
+import { hasAnyRole, ROLES, SETTINGS_ROLES } from '@/features/auth/roles';
+
+const roleDescriptions: { role: string; label: string; description: string }[] = [
+  {
+    role: ROLES.OWNER,
+    label: 'Propietario',
+    description: 'Controla la organización, los usuarios y toda la operación.',
+  },
+  { role: ROLES.ADMIN, label: 'Administrador', description: 'Gestiona usuarios, rutas, flota y configuración.' },
+  { role: ROLES.SUPERVISOR, label: 'Supervisor', description: 'Supervisa rutas, incidencias y cumplimiento.' },
+  { role: ROLES.DRIVER, label: 'Chofer', description: 'Recorre su ruta y reporta desde la app móvil.' },
+  { role: ROLES.CITIZEN, label: 'Ciudadano', description: 'Reporta incidencias y sigue el camión en la app móvil.' },
+];
 
 export default async function SettingsPage() {
-  await requireUser();
-
+  const user = await requireUser();
   const userRoles = await getUserRoles();
 
   if (!hasAnyRole(userRoles, SETTINGS_ROLES)) {
@@ -16,45 +27,48 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Configuración</h1>
-          <p className="text-muted-foreground">Ajustes del sistema, usuarios y roles</p>
-        </div>
-        <AddUserButton />
-      </div>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Gestión de usuarios</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">Aquí irá la tabla o lista para crear, editar y desactivar usuarios.</p>
-          </CardContent>
-        </Card>
+      <PageHeader
+        title="Configuración"
+        description="Tu cuenta, los roles del sistema y el alta de usuarios"
+        actions={<AddUserButton />}
+      />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Roles y permisos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              Aquí irá la interfaz para definir los roles (admin, supervisor) y sus permisos.
-            </p>
-          </CardContent>
-        </Card>
+      <section aria-labelledby="account-heading" className="space-y-2">
+        <h2 id="account-heading" className="text-sm font-medium">
+          Tu cuenta
+        </h2>
+        <dl className="divide-y rounded-lg bg-card text-sm shadow-raised">
+          <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <dt className="text-muted-foreground">Nombre</dt>
+            <dd className="truncate font-medium">{user.name}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <dt className="text-muted-foreground">Correo</dt>
+            <dd className="truncate font-medium">{user.email}</dd>
+          </div>
+        </dl>
+      </section>
 
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle>Preferencias generales</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              Aquí irán otros ajustes como preferencias de notificación, integraciones, etc.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <section aria-labelledby="roles-heading" className="space-y-2">
+        <h2 id="roles-heading" className="text-sm font-medium">
+          Roles del sistema
+        </h2>
+        <ul className="divide-y rounded-lg bg-card shadow-raised">
+          {roleDescriptions.map(({ role, label, description }) => (
+            <li key={role} className="flex items-center justify-between gap-4 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{label}</p>
+                <p className="text-[13px] text-muted-foreground">{description}</p>
+              </div>
+              {userRoles.includes(role) ? (
+                <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  Tu rol
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

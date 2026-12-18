@@ -105,7 +105,7 @@ function UserMenu({ user }: { user: AuthUser }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left transition-colors outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-foreground">
           {user.name?.[0]?.toUpperCase()}
         </span>
         <span className="min-w-0 flex-1">
@@ -147,7 +147,7 @@ export function DashboardSidebar({ user, memberRoles, showDistricts }: Dashboard
   const content = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col">
       <div className="flex h-12 shrink-0 items-center px-4">
-        <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2">
+        <Link href="/dashboard" onClick={onNavigate} className="flex h-8 items-center gap-2">
           <Logo className="size-5" />
           <span className="text-sm font-semibold tracking-tight">Lima Limpia</span>
         </Link>

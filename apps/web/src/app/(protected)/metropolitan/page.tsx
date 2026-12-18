@@ -6,6 +6,7 @@ import { ErrorBoundary } from '@/components/common/error-boundary';
 import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrapper';
 import { SpanLinks } from '@/components/scorecard/span-links';
 import { Totals } from '@/components/scorecard/totals';
+import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getMetropolitanScorecard, getMetropolitanTrucks } from '@/features/metropolitan/actions';
@@ -20,15 +21,11 @@ export default async function MetropolitanPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Distritos</h1>
-          <p className="text-muted-foreground">
-            Cumplimiento de los distritos {formatWindow(scorecard.from, scorecard.to)}
-          </p>
-        </div>
-        <SpanLinks href="/metropolitan" current={span} />
-      </div>
+      <PageHeader
+        title="Distritos"
+        description={`Cumplimiento de los distritos ${formatWindow(scorecard.from, scorecard.to)}`}
+        actions={<SpanLinks href="/metropolitan" current={span} />}
+      />
 
       {scorecard.totals.planned_runs === 0 ? (
         <Card>
@@ -59,13 +56,13 @@ function DistrictTable({ districts }: { districts: DistrictScore[] }) {
         </p>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table className="[&_td]:whitespace-normal sm:[&_td]:whitespace-nowrap [&_th]:whitespace-normal sm:[&_th]:whitespace-nowrap">
           <TableHeader>
             <TableRow>
               <TableHead>Distrito</TableHead>
-              <TableHead className="text-right">Rutas</TableHead>
-              <TableHead className="text-right">Recorridos</TableHead>
-              <TableHead className="text-right">Atendidos</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Rutas</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Recorridos</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Atendidos</TableHead>
               <TableHead className="text-right">Cobertura media</TableHead>
               <TableHead className="text-right">Paraderos sin atender</TableHead>
             </TableRow>
@@ -74,11 +71,11 @@ function DistrictTable({ districts }: { districts: DistrictScore[] }) {
             {districts.map((district) => (
               <TableRow key={district.id}>
                 <TableCell className="font-medium">{district.name}</TableCell>
-                <TableCell className="text-right">{district.routes}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="hidden text-right sm:table-cell">{district.routes}</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">
                   {district.completed_runs} de {district.planned_runs}
                 </TableCell>
-                <TableCell className="text-right">{district.served_runs}</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">{district.served_runs}</TableCell>
                 <TableCell className="text-right">{formatCoverage(district.mean_coverage)}</TableCell>
                 <TableCell className="text-right">{district.missed_stops}</TableCell>
               </TableRow>
