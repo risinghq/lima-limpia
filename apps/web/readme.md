@@ -4,6 +4,29 @@
 server actions read data through the API. The browser does not connect to the
 API or the database directly.
 
+## Screens
+
+The dashboard shows open citizen issues and where the trucks are.
+
+![Dashboard with the truck map and recent issues](docs/screenshots/dashboard.webp)
+
+Cumplimiento ranks routes by how many runs covered at least 90% of the route. It
+also maps the places where citizens report the most problems.
+
+![Compliance page with the route table and hotspot map](docs/screenshots/scorecard.webp)
+
+A route page draws one run on the map. Red marks the segments the truck missed.
+
+![Route run with missed segments in red](docs/screenshots/scorecard-route.webp)
+
+A metropolitan owner sees the same figures for each linked district.
+
+![Districts page for the metropolitan owner](docs/screenshots/metropolitan.webp)
+
+The public map at `/mapa` lets a resident find the route for their street.
+
+![Public map page](docs/screenshots/mapa.webp)
+
 ## Run locally
 
 Copy [`env.example`](env.example) to `.env.local` and set `API_BASE_URL` to the
