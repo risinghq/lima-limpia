@@ -1,12 +1,13 @@
 # Agent rules
 
-The code map is in [ARCHITECTURE.md](ARCHITECTURE.md). Checks are in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+The code map is in [docs/architecture.md](docs/architecture.md). Checks are in
+[.github/contributing.md](.github/contributing.md).
 
 - Write code, identifiers, and code comments in English. Write UI text, emails,
   and setup-script prompts in Spanish.
-- In `apps/api`, write SQL by hand in `queries.ts` and run it through `pg`. Do
-  not use the Drizzle query builder. Drizzle defines the schema.
+- In `apps/api`, write queries in `queries.ts` with Kysely, using the `sql` tag
+  for PostGIS and JSON. Do not use the Drizzle query builder. Drizzle defines
+  the schema.
 - Follow Handler, Service, Repository in each domain. Register new dependencies
   in `container.ts`.
 - Services throw `AppError` subclasses. They do not return raw errors.

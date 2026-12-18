@@ -8,21 +8,21 @@ The citizen and driver apps are built separately; see their readmes.
 
 Create `.env` next to `compose.yaml`. Compose reads it on its own.
 
-| Variable              | Required | Purpose                                                                  |
-| --------------------- | -------- | ------------------------------------------------------------------------ |
-| `BETTER_AUTH_SECRET`  | yes      | Signs sessions. Generate one with `openssl rand -base64 32`.             |
-| `RESEND_API_KEY`      | yes      | Sends sign-in and invitation email through Resend.                       |
-| `POSTGRES_PASSWORD`   | no       | Database password. Defaults to `postgres`; set it on a shared machine.   |
-| `PUBLIC_URL`          | no       | Where users open the dashboard. Defaults to `http://localhost:3000`.     |
-| `API_URL`             | no       | Where the phone apps reach the API. Defaults to `http://localhost:4000`. |
-| `WEB_PORT`            | no       | Host port for the dashboard. Defaults to 3000.                           |
-| `API_PORT`            | no       | Host port for the API. Defaults to 4000.                                 |
-| `EMAIL_FROM`          | no       | Sender address for email.                                                |
-| `EMAIL_FROM_NAME`     | no       | Sender name for email.                                                   |
-| `HOSTED_DATABASE_URL` | no       | A managed database in place of the local one. See below.                 |
-| `OSRM_URL`            | no       | The routing server for route proposals. See below.                       |
-| `OSRM_HEADERS`        | no       | Headers for a routing server behind an access proxy. See below.          |
-| `FCM_SERVICE_ACCOUNT` | no       | Firebase credentials for push alerts to citizens. See below.             |
+| Variable              | Required | Purpose                                                                              |
+| --------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `BETTER_AUTH_SECRET`  | yes      | Signs sessions. Generate one with `openssl rand -base64 32`.                         |
+| `RESEND_API_KEY`      | yes      | Sends sign-in and invitation email through Resend.                                   |
+| `POSTGRES_PASSWORD`   | no       | Database password. Defaults to `postgres`; set it on a shared machine.               |
+| `PUBLIC_URL`          | no       | Where users open the dashboard. Defaults to `http://localhost:3000`.                 |
+| `API_URL`             | no       | Where the phone apps reach the API. Defaults to `http://localhost:4000`.             |
+| `WEB_PORT`            | no       | Host port for the dashboard. Defaults to 3000.                                       |
+| `API_PORT`            | no       | Host port for the API. Defaults to 4000.                                             |
+| `EMAIL_FROM`          | no       | Sender address for email.                                                            |
+| `EMAIL_FROM_NAME`     | no       | Sender name for email.                                                               |
+| `HOSTED_DATABASE_URL` | no       | A managed database in place of the local one. See below.                             |
+| `OSRM_URL`            | no       | The routing server for route proposals. See below.                                   |
+| `OSRM_HEADERS`        | no       | Headers for a routing server behind an access proxy. See below.                      |
+| `FCM_SERVICE_ACCOUNT` | no       | Firebase credentials for push alerts to citizens. See [Push alerts](push-alerts.md). |
 
 Next.js writes `PUBLIC_URL` into the dashboard when the image is built. Rebuild
 the web image after changing it.
@@ -42,7 +42,7 @@ To update, pull the new code and run the same command again.
 
 ## Create the first municipality
 
-The setup scripts from [Setup](setup.md) run in the `setup` service, which uses
+The scripts from [Database](database.md) run in the `setup` service, which uses
 the API image and the same database:
 
 ```sh
@@ -99,25 +99,14 @@ this:
 OSRM_HEADERS='{"CF-Access-Client-Id":"<id>.access","CF-Access-Client-Secret":"<secret>"}'
 ```
 
-Repeat the preparation to pick up newer roads. The car profile knows no truck
-limits, so a proposal can use a street a truck cannot. A planner approves each
-proposal before it changes a route.
+Repeat the preparation to pick up newer roads. A planner approves each proposal
+before it changes a route.
 
 ## Push alerts
 
-A citizen who saved a home location and allowed notifications gets one alert per
-run when the truck is about 10 minutes from their home. The API sends it through
-Firebase Cloud Messaging, which reaches Android directly and iOS through the
-APNs key in the Firebase project. Without `FCM_SERVICE_ACCOUNT`, no alert is
-sent and everything else works.
+Set `FCM_SERVICE_ACCOUNT` in `.env` as [Push alerts](push-alerts.md) describes.
 
-1. Create a Firebase project and add the Android and iOS apps to it.
-2. Upload an APNs authentication key under Project settings, Cloud Messaging.
-3. Create a service account key under Project settings, Service accounts.
-4. Put the key's JSON on one line in `.env` as `FCM_SERVICE_ACCOUNT`.
-
-The phone apps need the same project's `google-services.json` and
-`GoogleService-Info.plist` at build time.
+## Photos
 
 Photos that citizens attach to reports are stored in the database, so a
 deployment needs no object store.

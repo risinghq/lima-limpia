@@ -4,7 +4,6 @@ import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import type { CitizenProfileRepository } from '../citizen/repository';
 import type { AlertRepository } from './repository';
 
-// A home farther than this from the route is not on it, however close the truck gets.
 const MAX_DISTANCE_METERS = 200;
 const ALERT_MINUTES = 10;
 

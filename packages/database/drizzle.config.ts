@@ -2,7 +2,7 @@ import { defineConfig } from 'drizzle-kit';
 
 import { mustEnv } from './scripts/env.js';
 
-const databaseUrl = mustEnv('DATABASE_URL');
+const databaseUrl = process.env.DATABASE_URL_UNPOOLED || mustEnv('DATABASE_URL');
 
 export default defineConfig({
   schema: './src/schema/index.ts',

@@ -3,9 +3,6 @@ import { sql } from 'kysely';
 import type { Tenant } from '@/internal/shared/tenancy/tenant';
 
 export const AlertQueries = {
-  // The truck's remaining time to a home is the stretch of the route between them, scaled by the
-  // route's estimated duration, as the public arrivals endpoint computes it. The insert claims each
-  // citizen once per run, so two location batches racing for the same citizen send one alert.
   claimDueAlerts: (t: Tenant, assignmentId: string, maxDistanceMeters: number, minutes: number) => sql<{
     token: string;
   }>`

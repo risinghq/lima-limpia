@@ -26,9 +26,9 @@ and registers the phone's FCM token. Signing out removes the token first. The
 switch shows only in a build that has a Firebase configuration: put the
 deployment's `GoogleService-Info.plist` in `LimaLimpia/` before
 `xcodegen generate`. The file is gitignored. The Firebase project needs the
-app's APNs key; [Push alerts](../../docs/self-hosting.md#push-alerts) covers the
-rest. `LimaLimpia.entitlements` asks for the development APNs environment; a
-release build signs with the production one.
+app's APNs key; [Push alerts](../../docs/push-alerts.md) covers the rest.
+`LimaLimpia.entitlements` asks for the development APNs environment; a release
+build signs with the production one.
 
 ## Commands
 

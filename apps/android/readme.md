@@ -89,5 +89,5 @@ on saves the resident's point to the account and registers the phone for push.
 The switch shows only in a build that has a Firebase configuration: put the
 deployment's `google-services.json` in `citizen/`. The file is gitignored, and
 the build reads its app ID, API key, project ID and sender ID into
-`BuildConfig`. [Push alerts](../../docs/self-hosting.md#push-alerts) covers the
-Firebase project.
+`BuildConfig`. [Push alerts](../../docs/push-alerts.md) covers the Firebase
+project.
