@@ -41,7 +41,7 @@ export function AppPreview() {
           <div className="mb-4 grid grid-cols-3 gap-3">
             {KPIS.map((kpi) => (
               <div key={kpi.label} className="rounded-lg border border-border p-3">
-                <p className="truncate text-[11px] text-muted-foreground">{kpi.label}</p>
+                <p className="text-[11px] leading-tight text-muted-foreground">{kpi.label}</p>
                 <p className="mt-1 text-[20px] font-semibold tracking-tight text-foreground tabular-nums">
                   {kpi.value}
                 </p>

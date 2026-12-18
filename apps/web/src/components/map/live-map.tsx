@@ -126,7 +126,9 @@ export function LiveMap({ trucks, routes }: LiveMapProps) {
       zoom: CITY_ZOOM,
       attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    }
     fitTrucks(map, located(latest.current));
     map.on('style.load', () => {
       showSpanishLabels(map);
