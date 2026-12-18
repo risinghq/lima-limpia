@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import type { AuthContext } from './features/auth/lib';
 import { hasAnyRole, isMemberRoleAbsent, PROTECTED_ROLES, SETTINGS_ROLES, toRoleList } from './features/auth/roles';
 import { ENV } from './lib/env';
+import { bearerHeaders, SESSION_COOKIE } from './lib/session';
 
 const AUTH_ROUTES = new Set(['/signin']);
 const PROTECTED_ROUTE_PREFIX = '/dashboard';
@@ -34,12 +35,12 @@ async function fetchMemberRoles(headers: HeadersInit): Promise<string[] | null> 
 }
 
 async function getAuthFromRequest(request: NextRequest): Promise<AuthLookup> {
-  const token = request.cookies.get('better-auth.session_token')?.value;
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (!token) {
     return { status: 'unauthenticated' };
   }
 
-  const headers = { Cookie: `better-auth.session_token=${token}` };
+  const headers = bearerHeaders(token);
 
   try {
     const sessionRes = await fetch(`${ENV.API_BASE_URL}/api/auth/get-session`, { headers, cache: 'no-store' });
@@ -84,7 +85,7 @@ function serviceUnavailable(): NextResponse {
 function guardProtectedRoute(request: NextRequest, pathname: string, userRoles: string[]): NextResponse | null {
   if (!hasAnyRole(userRoles, PROTECTED_ROLES)) {
     const response = NextResponse.redirect(new URL('/signin', request.url));
-    response.cookies.delete('better-auth.session_token');
+    response.cookies.delete(SESSION_COOKIE);
     return response;
   }
 
