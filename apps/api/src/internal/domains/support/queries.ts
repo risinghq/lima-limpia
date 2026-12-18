@@ -1,52 +1,59 @@
+import { sql } from 'kysely';
+
+import type { AuditEntry, Citizen, ImpersonationTarget, Organization } from './models';
+
 export const SupportQueries = {
-  findOrganizations: `
+  findOrganizations: () => sql<Organization>`
     SELECT id, name, slug, "createdAt"
     FROM organization
     ORDER BY name
   `,
-  findOrganization: `
+  findOrganization: (organizationId: string) => sql<Organization>`
     SELECT id, name, slug, "createdAt"
     FROM organization
-    WHERE id = $1
+    WHERE id = ${organizationId}
   `,
-  findUser: `
+  findUser: (userId: string) => sql<ImpersonationTarget>`
     SELECT id, role, COALESCE(banned, false) AS banned
     FROM "user"
-    WHERE id = $1
+    WHERE id = ${userId}
   `,
-  findMembershipOrganizationIds: `
+  findMembershipOrganizationIds: (userId: string) => sql<{ id: string }>`
     SELECT "organizationId" AS id
     FROM member
-    WHERE "userId" = $1
+    WHERE "userId" = ${userId}
   `,
-  findCitizensByEmail: `
+  findCitizensByEmail: (email: string, supportRole: string) => sql<Citizen>`
     SELECT u.id, u.name, u.email, u."createdAt"
     FROM "user" u
-    WHERE u.email = lower($1)
-      AND u.role <> $2
+    WHERE u.email = lower(${email}::text)
+      AND u.role <> ${supportRole}
       AND NOT EXISTS (SELECT 1 FROM member m WHERE m."userId" = u.id)
   `,
-  isSupportUser: `
-    SELECT 1 FROM "user" WHERE id = $1 AND role = $2
+  isSupportUser: (userId: string, supportRole: string) => sql`
+    SELECT 1 FROM "user" WHERE id = ${userId} AND role = ${supportRole}
   `,
-  findImpersonationStart: `
+  findImpersonationStart: (sessionId: string) => sql<{ organizationId: string | null }>`
     SELECT organization_id AS "organizationId"
     FROM support_audit
-    WHERE session_id = $1 AND action = 'impersonation.start'
+    WHERE session_id = ${sessionId} AND action = 'impersonation.start'
   `,
-  setSessionOrganization: `
-    UPDATE session SET "activeOrganizationId" = $2 WHERE id = $1
+  setSessionOrganization: (sessionId: string, organizationId: string) => sql`
+    UPDATE session SET "activeOrganizationId" = ${organizationId} WHERE id = ${sessionId}
   `,
-  deleteSession: `
-    DELETE FROM session WHERE id = $1
+  deleteSession: (sessionId: string) => sql`
+    DELETE FROM session WHERE id = ${sessionId}
   `,
-  insertAudit: `
+  insertAudit: (entry: AuditEntry) => sql<{ id: string }>`
     INSERT INTO support_audit
       (action, impersonator_id, impersonated_user_id, organization_id, session_id, method, path)
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    VALUES (
+      ${entry.action}, ${entry.impersonatorId}, ${entry.impersonatedUserId}, ${entry.organizationId},
+      ${entry.sessionId}, ${entry.method ?? null}, ${entry.path ?? null}
+    )
     RETURNING id
   `,
-  recordAuditStatus: `
-    UPDATE support_audit SET status_code = $2 WHERE id = $1
+  recordAuditStatus: (auditId: string, statusCode: number) => sql`
+    UPDATE support_audit SET status_code = ${statusCode}::int WHERE id = ${auditId}
   `,
-} as const;
+};

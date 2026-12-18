@@ -46,9 +46,10 @@ function completeAfterActiveRead(database: Database, complete: () => Promise<unk
     return result;
   }) as Database['query'];
 
-  const getClient = database.getClient.bind(database);
-  database.getClient = async () => {
-    const client = await getClient();
+  const pool = database.getPool();
+  const connect = pool.connect.bind(pool) as () => Promise<PoolClient>;
+  pool.connect = (async () => {
+    const client = await connect();
     const clientQuery = client.query.bind(client) as (...args: unknown[]) => Promise<unknown>;
     client.query = (async (...args: unknown[]) => {
       const result = await clientQuery(...args);
@@ -58,7 +59,7 @@ function completeAfterActiveRead(database: Database, complete: () => Promise<unk
       return result;
     }) as PoolClient['query'];
     return client;
-  };
+  }) as typeof pool.connect;
 
   return race;
 }

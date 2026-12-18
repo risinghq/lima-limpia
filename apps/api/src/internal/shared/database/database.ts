@@ -1,6 +1,8 @@
-import { Pool, type PoolClient, type QueryResultRow } from 'pg';
+import { Kysely, PostgresDialect, type Transaction } from 'kysely';
+import { Pool, type QueryResultRow } from 'pg';
 
 import type { DatabaseConfig } from '@/internal/shared/config/config';
+import type { DB } from '@/internal/shared/database/schema';
 import { instrumentPool } from '@/internal/shared/telemetry/server-timing';
 
 export interface DatabaseInterface {
@@ -8,14 +10,15 @@ export interface DatabaseInterface {
     text: string,
     params?: unknown[],
   ) => Promise<{ rows: T[]; rowCount: number }>;
-  getClient: () => Promise<PoolClient>;
-  withTransaction: <T>(callback: (client: PoolClient) => Promise<T>) => Promise<T>;
   getPool: () => Pool;
+  kysely: Kysely<DB>;
+  transaction: <T>(callback: (trx: Transaction<DB>) => Promise<T>) => Promise<T>;
   close: () => Promise<void>;
 }
 
 export class Database implements DatabaseInterface {
   private readonly pool: Pool;
+  readonly kysely: Kysely<DB>;
 
   constructor(config: DatabaseConfig) {
     this.pool = new Pool({
@@ -26,6 +29,11 @@ export class Database implements DatabaseInterface {
       statement_timeout: config.statementTimeoutMs,
     });
     instrumentPool(this.pool);
+    this.kysely = new Kysely<DB>({ dialect: new PostgresDialect({ pool: this.pool }) });
+  }
+
+  transaction<T>(callback: (trx: Transaction<DB>) => Promise<T>): Promise<T> {
+    return this.kysely.transaction().execute(callback);
   }
 
   getPool(): Pool {
@@ -41,25 +49,6 @@ export class Database implements DatabaseInterface {
       rows: result.rows,
       rowCount: result.rowCount ?? 0,
     };
-  }
-
-  getClient(): Promise<PoolClient> {
-    return this.pool.connect();
-  }
-
-  async withTransaction<T>(callback: (client: PoolClient) => Promise<T>): Promise<T> {
-    const client = await this.getClient();
-    try {
-      await client.query('BEGIN');
-      const result = await callback(client);
-      await client.query('COMMIT');
-      return result;
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
   }
 
   async close(): Promise<void> {

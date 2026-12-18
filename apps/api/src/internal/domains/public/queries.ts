@@ -1,48 +1,52 @@
-import { tenantQuery } from '@/internal/shared/tenancy/tenant-query';
+import { sql } from 'kysely';
+
+import { points } from '@/internal/shared/database/points';
+import type { Tenant } from '@/internal/shared/tenancy/tenant';
+
+import type { PublicPosition, PublicRoute, PublicRouteDetail, RoutePassingPoint } from './models';
 
 /** A fix older than this does not count as a truck on the street. */
-const LIVE_FIX = `INTERVAL '10 minutes'`;
+const LIVE_FIX = sql.raw(`INTERVAL '10 minutes'`);
 
-const SCHEDULES = `COALESCE(
+const SCHEDULES = sql`COALESCE(
   (SELECT json_agg(json_build_object('day_of_week', rs.day_of_week, 'start_time', to_char(rs.start_time, 'HH24:MI'))
      ORDER BY rs.day_of_week)
    FROM route_schedule rs WHERE rs.route_id = r.id),
   '[]'::json)`;
 
-const PATH = `(SELECT json_agg(json_build_object('lat', ST_Y(dp.geom), 'lng', ST_X(dp.geom)) ORDER BY dp.path)
-       FROM ST_DumpPoints(r.path) dp)`;
+const PATH = points('r.path');
 
-const STOPS = `COALESCE(
+const STOPS = sql`COALESCE(
         (SELECT json_agg(json_build_object('sequence_order', rw.sequence_order, 'lat', rw.lat, 'lng', rw.lng,
             'street_name', rw.street_name) ORDER BY rw.sequence_order)
          FROM route_waypoint rw WHERE rw.route_id = r.id),
         '[]'::json)`;
 
 export const PublicQueries = {
-  findNetwork: tenantQuery(`
+  findNetwork: (t: Tenant) => sql<PublicRouteDetail>`
     SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
       ${SCHEDULES} AS schedules, ${PATH} AS path, ${STOPS} AS stops
     FROM route r
     JOIN organization o ON o.id = r.organization_id
-    WHERE r.status = 'active' AND {{scope:r}}
+    WHERE r.status = 'active' AND ${t.filter('r')}
     ORDER BY o.name, r.name
-  `),
-  findActiveRoutes: tenantQuery(`
+  `,
+  findActiveRoutes: (t: Tenant) => sql<PublicRoute>`
     SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
       ${SCHEDULES} AS schedules
     FROM route r
     JOIN organization o ON o.id = r.organization_id
-    WHERE r.status = 'active' AND {{scope:r}}
+    WHERE r.status = 'active' AND ${t.filter('r')}
     ORDER BY o.name, r.name
-  `),
-  findActiveRoute: tenantQuery(`
+  `,
+  findActiveRoute: (t: Tenant, id: string) => sql<PublicRouteDetail>`
     SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
       ${SCHEDULES} AS schedules, ${PATH} AS path, ${STOPS} AS stops
     FROM route r
     JOIN organization o ON o.id = r.organization_id
-    WHERE r.id = $1 AND r.status = 'active' AND {{scope:r}}
-  `),
-  findLivePositions: tenantQuery(`
+    WHERE r.id = ${id} AND r.status = 'active' AND ${t.filter('r')}
+  `,
+  findLivePositions: (t: Tenant) => sql<PublicPosition>`
     SELECT ra.route_id, t.id AS truck_id, t.name AS truck_name, tcl.lat, tcl.lng, tcl.heading, tcl.speed,
       tcl.recorded_at,
       ST_LineLocatePoint(r.path, ST_SetSRID(ST_MakePoint(tcl.lng, tcl.lat), 4326)) AS progress
@@ -50,13 +54,13 @@ export const PublicQueries = {
     JOIN truck t ON t.id = tcl.truck_id
     JOIN route_assignment ra ON ra.id = tcl.route_assignment_id
     JOIN route r ON r.id = ra.route_id
-    WHERE ra.status = 'active' AND tcl.recorded_at > NOW() - ${LIVE_FIX} AND {{scope:tcl}}
+    WHERE ra.status = 'active' AND tcl.recorded_at > NOW() - ${LIVE_FIX} AND ${t.filter('tcl')}
     ORDER BY ra.route_id, t.name
-  `),
-  // One row per active route whose path passes within $3 meters of the point, and one more per live
+  `,
+  // One row per active route whose path passes within `radiusM` meters of the point, and one more per live
   // truck on it. Fractions are positions along the path from 0 at the start to 1 at the end.
-  findRoutesPassingPoint: tenantQuery(`
-    WITH here AS (SELECT ST_SetSRID(ST_MakePoint($2, $1), 4326) AS geom)
+  findRoutesPassingPoint: (t: Tenant, point: { lat: number; lng: number }, radiusM: number) => sql<RoutePassingPoint>`
+    WITH here AS (SELECT ST_SetSRID(ST_MakePoint(${point.lng}::float8, ${point.lat}::float8), 4326) AS geom)
     SELECT r.id AS route_id, r.name AS route_name, o.name AS municipality_name, r.estimated_duration_minutes,
       ST_Distance(r.path::geography, here.geom::geography) AS distance_m,
       ST_LineLocatePoint(r.path, here.geom) AS point_fraction,
@@ -73,7 +77,7 @@ export const PublicQueries = {
       JOIN truck t ON t.id = tcl.truck_id
       WHERE ra.route_id = r.id AND ra.status = 'active' AND tcl.recorded_at > NOW() - ${LIVE_FIX}
     ) live ON TRUE
-    WHERE r.status = 'active' AND ST_DWithin(r.path::geography, here.geom::geography, $3) AND {{scope:r}}
+    WHERE r.status = 'active' AND ST_DWithin(r.path::geography, here.geom::geography, ${radiusM}::float8) AND ${t.filter('r')}
     ORDER BY distance_m, r.id
-  `),
+  `,
 } as const;

@@ -6,16 +6,7 @@ import { AssignmentQueries } from './queries';
 
 export class AssignmentRepository extends TenantRepository {
   async create(scope: OrganizationScope, data: CreateAssignmentRequest, assignedBy: string): Promise<RouteAssignment> {
-    const { route_id, truck_id, driver_id, scheduled_start_time, scheduled_end_time, notes } = data;
-    const { rows } = await this.write<RouteAssignment>(scope, AssignmentQueries.create, [
-      route_id,
-      truck_id,
-      driver_id,
-      scheduled_start_time,
-      scheduled_end_time,
-      notes,
-      assignedBy,
-    ]);
+    const { rows } = await this.write(scope, (t) => AssignmentQueries.create(t, data, assignedBy));
 
     if (!rows[0]) {
       throw new Error('Database query failed to return created assignment.');
@@ -24,20 +15,20 @@ export class AssignmentRepository extends TenantRepository {
   }
 
   findCurrentByDriverId(scope: OrganizationScope, driverId: string): Promise<AssignmentWithDetails | null> {
-    return this.readOne<AssignmentWithDetails>(scope, AssignmentQueries.findCurrentByDriverId, [driverId]);
+    return this.readOne(scope, (t) => AssignmentQueries.findCurrentByDriverId(t, driverId));
   }
 
   async start(scope: OrganizationScope, id: string, driverId: string): Promise<boolean> {
-    const { count } = await this.write(scope, AssignmentQueries.start, [id, driverId]);
+    const { count } = await this.write(scope, (t) => AssignmentQueries.start(t, id, driverId));
     return count > 0;
   }
 
   async complete(scope: OrganizationScope, id: string, driverId: string): Promise<boolean> {
-    const { count } = await this.write(scope, AssignmentQueries.complete, [id, driverId]);
+    const { count } = await this.write(scope, (t) => AssignmentQueries.complete(t, id, driverId));
     return count > 0;
   }
 
   findActiveByDriverId(scope: OrganizationScope, driverId: string): Promise<{ id: string; truck_id: string } | null> {
-    return this.readOne<{ id: string; truck_id: string }>(scope, AssignmentQueries.findActiveByDriverId, [driverId]);
+    return this.readOne(scope, (t) => AssignmentQueries.findActiveByDriverId(t, driverId));
   }
 }

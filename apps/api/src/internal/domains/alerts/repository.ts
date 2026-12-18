@@ -14,11 +14,9 @@ export class AlertRepository extends TenantRepository {
     maxDistanceMeters: number,
     minutes: number,
   ): Promise<string[]> {
-    const { rows } = await this.write<{ token: string }>(scope, AlertQueries.claimDueAlerts, [
-      assignmentId,
-      maxDistanceMeters,
-      minutes,
-    ]);
+    const { rows } = await this.write(scope, (t) =>
+      AlertQueries.claimDueAlerts(t, assignmentId, maxDistanceMeters, minutes),
+    );
     return rows.map((row) => row.token);
   }
 }

@@ -6,21 +6,21 @@ import { PublicQueries } from './queries';
 
 export class PublicRepository extends TenantRepository {
   async findActiveRoutes(scope: Scope): Promise<PublicRoute[]> {
-    const { rows } = await this.read<PublicRoute>(scope, PublicQueries.findActiveRoutes);
+    const { rows } = await this.read(scope, PublicQueries.findActiveRoutes);
     return rows;
   }
 
   async findNetwork(scope: Scope): Promise<PublicRouteDetail[]> {
-    const { rows } = await this.read<PublicRouteDetail>(scope, PublicQueries.findNetwork);
+    const { rows } = await this.read(scope, PublicQueries.findNetwork);
     return rows;
   }
 
   findActiveRoute(scope: Scope, id: string): Promise<PublicRouteDetail | null> {
-    return this.readOne<PublicRouteDetail>(scope, PublicQueries.findActiveRoute, [id]);
+    return this.readOne(scope, (t) => PublicQueries.findActiveRoute(t, id));
   }
 
   async findLivePositions(scope: Scope): Promise<PublicPosition[]> {
-    const { rows } = await this.read<PublicPosition>(scope, PublicQueries.findLivePositions);
+    const { rows } = await this.read(scope, PublicQueries.findLivePositions);
     return rows;
   }
 
@@ -29,11 +29,7 @@ export class PublicRepository extends TenantRepository {
     point: { lat: number; lng: number },
     radiusM: number,
   ): Promise<RoutePassingPoint[]> {
-    const { rows } = await this.read<RoutePassingPoint>(scope, PublicQueries.findRoutesPassingPoint, [
-      point.lat,
-      point.lng,
-      radiusM,
-    ]);
+    const { rows } = await this.read(scope, (t) => PublicQueries.findRoutesPassingPoint(t, point, radiusM));
     return rows;
   }
 }

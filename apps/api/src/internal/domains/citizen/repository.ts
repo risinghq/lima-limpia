@@ -1,21 +1,20 @@
-import { BaseRepository } from '@/internal/shared/repository/base-repository';
+import type { DatabaseInterface } from '@/internal/shared/database/database';
 
 import type { Location } from '../locations/models';
 import type { DeviceType, Photo } from './models';
 import { CitizenProfileQueries } from './queries';
 
 /** Citizen profiles belong to the user, not to a municipality, so they follow a citizen who moves. */
-export class CitizenProfileRepository extends BaseRepository {
+export class CitizenProfileRepository {
+  constructor(private readonly db: DatabaseInterface) {}
+
   async upsertLocation(userId: string, location: Location): Promise<void> {
-    await this.executeQuery(CitizenProfileQueries.upsertLocation, [userId, location.lat, location.lng]);
+    await CitizenProfileQueries.upsertLocation(userId, location.lat, location.lng).execute(this.db.kysely);
   }
 
   async insertPhoto(userId: string, contentType: string, content: Buffer): Promise<string> {
-    const row = await this.executeQuerySingle<{ id: string }>(CitizenProfileQueries.insertPhoto, [
-      userId,
-      contentType,
-      content,
-    ]);
+    const { rows } = await CitizenProfileQueries.insertPhoto(userId, contentType, content).execute(this.db.kysely);
+    const [row] = rows;
     if (!row) {
       throw new Error('Photo insert returned no row');
     }
@@ -23,23 +22,21 @@ export class CitizenProfileRepository extends BaseRepository {
   }
 
   async findPhoto(id: string): Promise<Photo | null> {
-    const row = await this.executeQuerySingle<{ content_type: string; content: Buffer }>(
-      CitizenProfileQueries.findPhoto,
-      [id],
-    );
+    const { rows } = await CitizenProfileQueries.findPhoto(id).execute(this.db.kysely);
+    const [row] = rows;
     return row ? { contentType: row.content_type, content: row.content } : null;
   }
 
   async upsertPushToken(userId: string, token: string, deviceType: DeviceType): Promise<void> {
-    await this.executeQuery(CitizenProfileQueries.upsertPushToken, [token, userId, deviceType]);
+    await CitizenProfileQueries.upsertPushToken(token, userId, deviceType).execute(this.db.kysely);
   }
 
   async deletePushToken(userId: string, token: string): Promise<void> {
-    await this.executeQuery(CitizenProfileQueries.deletePushToken, [token, userId]);
+    await CitizenProfileQueries.deletePushToken(token, userId).execute(this.db.kysely);
   }
 
   /** Removes tokens the push service reported as no longer registered, whoever owns them. */
   async deletePushTokens(tokens: readonly string[]): Promise<void> {
-    await this.executeQuery(CitizenProfileQueries.deletePushTokens, [tokens]);
+    await CitizenProfileQueries.deletePushTokens(tokens).execute(this.db.kysely);
   }
 }

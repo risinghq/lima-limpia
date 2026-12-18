@@ -12,8 +12,8 @@ export class FindingsRepository extends TenantRepository {
    */
   measureRun(scope: OrganizationScope, assignmentId: string): Promise<void> {
     return this.transaction(scope, async (tx) => {
-      await tx.write(FindingsQueries.upsertServiceReport, [assignmentId]);
-      await tx.write(FindingsQueries.upsertStopVisits, [assignmentId]);
+      await tx.write((t) => FindingsQueries.upsertServiceReport(t, assignmentId));
+      await tx.write((t) => FindingsQueries.upsertStopVisits(t, assignmentId));
     });
   }
 
@@ -22,11 +22,7 @@ export class FindingsRepository extends TenantRepository {
     window: DayWindow,
     servedCoverage: number,
   ): Promise<RouteScore[]> {
-    const { rows } = await this.read<RouteScore>(scope, ScorecardQueries.findRouteScores, [
-      window.from,
-      window.to,
-      servedCoverage,
-    ]);
+    const { rows } = await this.read(scope, (t) => ScorecardQueries.findRouteScores(t, window, servedCoverage));
     return rows;
   }
 
@@ -36,12 +32,7 @@ export class FindingsRepository extends TenantRepository {
     radiusMetres: number,
     minReports: number,
   ): Promise<Hotspot[]> {
-    const { rows } = await this.read<Hotspot>(scope, ScorecardQueries.findHotspots, [
-      window.from,
-      window.to,
-      radiusMetres,
-      minReports,
-    ]);
+    const { rows } = await this.read(scope, (t) => ScorecardQueries.findHotspots(t, window, radiusMetres, minReports));
     return rows;
   }
 
@@ -50,6 +41,6 @@ export class FindingsRepository extends TenantRepository {
     window: DayWindow,
     routeId: string,
   ): Promise<Omit<RouteRuns, keyof DayWindow> | null> {
-    return this.readOne(scope, ScorecardQueries.findRouteRuns, [window.from, window.to, routeId]);
+    return this.readOne(scope, (t) => ScorecardQueries.findRouteRuns(t, window, routeId));
   }
 }
