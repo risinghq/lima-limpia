@@ -1,31 +1,50 @@
-import { AlertTriangle, Route } from 'lucide-react';
+import { AlertTriangle, Route, Truck, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 interface DashboardStatsProps {
+  trucks: number;
   activeRoutes: number;
   openIssues: number;
 }
 
-export function DashboardStats({ activeRoutes, openIssues }: DashboardStatsProps) {
-  const stats = [
-    { title: 'Rutas activas', value: activeRoutes, icon: Route },
-    { title: 'Incidencias abiertas', value: openIssues, icon: AlertTriangle },
+interface Stat {
+  label: string;
+  value: number;
+  href: string;
+  icon: LucideIcon;
+  tone: string;
+}
+
+export function DashboardStats({ trucks, activeRoutes, openIssues }: DashboardStatsProps) {
+  const stats: Stat[] = [
+    { label: 'Vehículos', value: trucks, href: '/trucks', icon: Truck, tone: 'text-primary' },
+    { label: 'Rutas activas', value: activeRoutes, href: '/routes', icon: Route, tone: 'text-success' },
+    {
+      label: 'Incidencias abiertas',
+      value: openIssues,
+      href: '/dashboard#incidencias',
+      icon: AlertTriangle,
+      tone: openIssues > 0 ? 'text-warning' : 'text-muted-foreground',
+    },
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {stats.map((stat) => (
-        <Card key={stat.title}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-            <stat.icon className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stat.value}</div>
-          </CardContent>
-        </Card>
+        <Link
+          key={stat.label}
+          href={stat.href}
+          className="group rounded-lg bg-card p-4 shadow-raised transition-shadow hover:shadow-raised-hover"
+        >
+          <div className="flex items-center justify-between">
+            <dt className="text-[13px] text-muted-foreground">{stat.label}</dt>
+            <stat.icon className={cn('size-4', stat.tone)} aria-hidden="true" />
+          </div>
+          <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{stat.value}</dd>
+        </Link>
       ))}
-    </div>
+    </dl>
   );
 }

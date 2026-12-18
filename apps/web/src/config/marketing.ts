@@ -2,14 +2,11 @@ export const marketingTheme = {
   navLinks: [
     { href: '/mapa', label: 'Mapa en vivo' },
     { href: '/blog', label: 'Blog' },
-    { href: '/#projects', label: 'Proyectos' },
-    { href: '/#about', label: 'Nosotros' },
+    { href: '/#funciones', label: 'Funciones' },
   ],
   layout: {
     headerMaxWidth: '1024px',
     contentMaxWidth: '624px',
-    navMaxWidth: '1024px',
-    navHeight: '64px',
   },
   spacing: {
     pageTop: 'pt-36',
@@ -19,36 +16,6 @@ export const marketingTheme = {
     thumbnailBottom: 'my-12',
     metaBottom: 'mb-19',
     navGap: 'gap-8',
-  },
-  nav: {
-    logo: {
-      fontSize: 'text-[16px]',
-      fontWeight: 'font-semibold',
-      textColor: 'text-foreground',
-      hoverColor: 'hover:text-foreground/80',
-      iconSize: 20,
-    },
-    links: {
-      fontSize: 'text-[13px]',
-      textColor: 'text-muted-foreground',
-      hoverColor: 'hover:text-foreground',
-    },
-    auth: {
-      fontSize: 'text-[13px]',
-      loginTextColor: 'text-muted-foreground',
-      loginHoverColor: 'hover:text-foreground',
-      signupBgColor: 'bg-primary',
-      signupTextColor: 'text-primary-foreground',
-      signupHoverBgColor: 'hover:bg-primary/90',
-      signupPadding: 'px-3 py-[6px]',
-      signupBorderRadius: 'rounded-md',
-      buttonGap: 'gap-5',
-    },
-    bar: {
-      borderColor: 'border-border',
-      bgColor: 'bg-background/80',
-      backdropBlur: 'backdrop-blur-sm',
-    },
   },
   breadcrumb: {
     fontSize: 'text-[13px]',
@@ -103,7 +70,7 @@ export const marketingTheme = {
     duration: 'duration-200',
   },
   colors: {
-    background: 'bg-muted',
+    background: 'bg-background',
     text: 'text-foreground',
   },
 } as const;

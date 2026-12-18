@@ -27,14 +27,14 @@ interface AuthStatusProps {
 export function AuthStatus({ tone, label, title, description, children }: AuthStatusProps) {
   return (
     <div className="flex flex-col items-center text-center">
-      <div className={cn('mb-4 flex h-16 w-16 items-center justify-center rounded-full', TONE_STYLES[tone])}>
+      <div className={cn('mb-4 flex size-12 items-center justify-center rounded-full', TONE_STYLES[tone])}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth={2}
           stroke="currentColor"
-          className="h-8 w-8"
+          className="size-6"
           role="img"
           aria-label={label}
         >
@@ -42,8 +42,8 @@ export function AuthStatus({ tone, label, title, description, children }: AuthSt
           <path strokeLinecap="round" strokeLinejoin="round" d={TONE_ICONS[tone]} />
         </svg>
       </div>
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-2 text-balance text-muted-foreground">{description}</p>
+      <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       {children}
     </div>
   );

@@ -4,8 +4,9 @@ import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { AddRouteDialog } from '@/components/routes/add-route-dialog';
+import { EmptyPanel, ListPanel, ListRowContent } from '@/components/shared/list-panel';
+import { PageHeader } from '@/components/shared/page-header';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
 import { getRoutes } from '@/features/routes/actions';
 
 const routeStatusLabels: Record<RouteWithDetails['status'], string> = {
@@ -19,42 +20,42 @@ export default async function RoutesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Gestión de rutas</h1>
-        <div className="flex items-center justify-between">
-          <p className="text-muted-foreground">Administra las rutas de recolección y sus puntos de recorrido</p>
-          <AddRouteDialog />
-        </div>
-      </div>
+      <PageHeader
+        title="Rutas"
+        description="Administra las rutas de recolección y sus puntos de recorrido"
+        actions={<AddRouteDialog />}
+      />
 
-      <Card>
-        <CardContent>
-          <div className="space-y-4">
-            {routes.map((route) => (
+      {routes.length === 0 ? (
+        <EmptyPanel>
+          <EmptyState
+            icon={MapPinned}
+            title="Aún no hay rutas"
+            description="Crea una ruta con «Añadir ruta» con sus puntos de recorrido."
+          />
+        </EmptyPanel>
+      ) : (
+        <ListPanel>
+          {routes.map((route) => (
+            <li key={route.id}>
               <Link
-                key={route.id}
                 href={`/routes/${route.id}`}
-                className="flex items-center justify-between rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted"
+                className="flex min-h-14 items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-muted/60"
               >
-                <div>
-                  <p className="font-medium">{route.name}</p>
-                  <p className="text-xs text-muted-foreground">{route.description}</p>
-                </div>
-                <Badge variant={route.status === 'active' ? 'default' : 'secondary'}>
-                  {routeStatusLabels[route.status]}
-                </Badge>
+                <ListRowContent
+                  title={route.name}
+                  subtitle={route.description}
+                  trailing={
+                    <Badge variant={route.status === 'active' ? 'default' : 'secondary'}>
+                      {routeStatusLabels[route.status]}
+                    </Badge>
+                  }
+                />
               </Link>
-            ))}
-            {routes.length === 0 && (
-              <EmptyState
-                icon={MapPinned}
-                title="Aún no hay rutas"
-                description="Crea una ruta con «Añadir ruta» con sus puntos de recorrido."
-              />
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            </li>
+          ))}
+        </ListPanel>
+      )}
     </div>
   );
 }
