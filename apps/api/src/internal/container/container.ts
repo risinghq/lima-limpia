@@ -69,7 +69,16 @@ export function createContainer() {
   const emailService = new EmailService(config.email);
   const authService = new AuthService({ config, db, emailService });
   const supportService = new SupportService({ supportRepo, issueRepo, authService });
-  const adminService = new AdminService({ truckRepo, routeRepo, assignmentRepo, issueRepo, userRepo, authService });
+  const osrm = new OsrmClient(config.routing);
+  const adminService = new AdminService({
+    truckRepo,
+    routeRepo,
+    assignmentRepo,
+    issueRepo,
+    userRepo,
+    authService,
+    osrm,
+  });
   const arrivalAlerts = new ArrivalAlertService({ alertRepo, profileRepo, push: new PushClient(config.push) });
   const driverService = new DriverService({
     assignmentRepo,
@@ -88,7 +97,7 @@ export function createContainer() {
   const publicService = new PublicService({ publicRepo });
   const scorecardService = new ScorecardService({ findingsRepo });
   const metropolitanService = new MetropolitanService({ metropolitanRepo, scorecardService, truckRepo });
-  const proposalService = new RouteProposalService({ proposalRepo, osrm: new OsrmClient(config.routing) });
+  const proposalService = new RouteProposalService({ proposalRepo, osrm });
 
   const corsMiddleware = createCorsMiddleware(config);
   const authMiddleware = createAuthMiddleware(authService, supportRepo);

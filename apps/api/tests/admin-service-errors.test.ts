@@ -10,6 +10,7 @@ import { UserRepository } from '@/internal/domains/users/repository';
 import { loadConfig } from '@/internal/shared/config/config';
 import { Database } from '@/internal/shared/database/database';
 import { EmailService } from '@/internal/shared/services/email';
+import { OsrmClient } from '@/internal/shared/services/osrm';
 import { ValidationError } from '@/internal/shared/utils/errors';
 
 /**
@@ -31,6 +32,7 @@ const adminService = new AdminService({
   issueRepo: new IssueRepository(db),
   userRepo: new UserRepository(db),
   authService,
+  osrm: new OsrmClient(config.routing),
 });
 
 afterAll(async () => {

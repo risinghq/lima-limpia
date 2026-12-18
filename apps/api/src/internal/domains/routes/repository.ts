@@ -1,3 +1,4 @@
+import type { DrivenRoute } from '@/internal/shared/services/osrm';
 import type { OrganizationScope, Scope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
 
@@ -17,7 +18,13 @@ export class RouteRepository extends TenantRepository {
     return count > 0;
   }
 
-  async create(scope: OrganizationScope, data: CreateRouteRequest, createdBy: string): Promise<Route> {
+  /** `path` is a GeoJSON LineString along the streets; without it the path is straight between points. */
+  async create(
+    scope: OrganizationScope,
+    data: CreateRouteRequest,
+    createdBy: string,
+    path: DrivenRoute['geometry'] | null = null,
+  ): Promise<Route> {
     return this.transaction(scope, async (tx) => {
       const { name, description, start_lat, start_lng, estimated_duration_minutes, waypoints, schedules = [] } = data;
 
@@ -31,6 +38,7 @@ export class RouteRepository extends TenantRepository {
         waypoints.map((w) => w.sequence_order),
         waypoints.map((w) => w.lat),
         waypoints.map((w) => w.lng),
+        path && JSON.stringify(path),
       ]);
       const [route] = routeResult.rows;
 

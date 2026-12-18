@@ -18,7 +18,8 @@ export const RouteQueries = {
     ORDER BY r.created_at DESC
   `),
   exists: tenantQuery('SELECT r.id FROM route r WHERE r.id = $1 AND {{scope:r}}'),
-  // The path joins the start point to the waypoints by sequence order, which starts at 1.
+  // $10 is the street-following path as GeoJSON. Without it the path joins the start point
+  // to the waypoints by sequence order, which starts at 1, in straight lines.
   create: tenantQuery(`
     WITH point AS (
       SELECT 0 AS ord, $3::double precision AS lat, $4::double precision AS lng
@@ -28,7 +29,10 @@ export const RouteQueries = {
     )
     INSERT INTO route AS r (id, organization_id, name, description, start_lat, start_lng, estimated_duration_minutes, created_by, path)
     SELECT gen_random_uuid(), {{organization_id}}, $1, $2, $3, $4, $5, $6,
-      ST_MakeLine(array_agg(ST_SetSRID(ST_MakePoint(point.lng, point.lat), 4326) ORDER BY point.ord))
+      COALESCE(
+        ST_SetSRID(ST_GeomFromGeoJSON($10::text), 4326),
+        ST_MakeLine(array_agg(ST_SetSRID(ST_MakePoint(point.lng, point.lat), 4326) ORDER BY point.ord))
+      )
     FROM point
     RETURNING ${ROUTE_COLUMNS}
   `),
