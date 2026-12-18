@@ -10,6 +10,8 @@ import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.
 import { mustEnv, optionalEnv } from './env.js';
 import { districtOf, ineiDistrictsFile, readDistrict } from './inei-districts.ts';
 import { limaDistricts, slugOf } from './lima-districts.ts';
+import { extraRoutes, type SeedRoute } from './seed-routes.ts';
+import { snapToStreets, straightPath } from './street-path.ts';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 const DEFAULT_START_HOUR = 8;
@@ -108,8 +110,25 @@ async function ensureTruck(dbClient: PoolClient, organizationId: string, t: (typ
   return id;
 }
 
-async function ensureRoute(dbClient: PoolClient, organizationId: string, supervisorId: string) {
-  const { route, waypoints } = seedData;
+const centroRoute: SeedRoute = {
+  name: seedData.route.name,
+  description: seedData.route.description,
+  stops: seedData.waypoints.toSorted((a, b) => a.order - b.order).map((wp) => [wp.lat, wp.lng, wp.streetName]),
+  days: seedData.scheduleDays,
+  startHour: DEFAULT_START_HOUR,
+  durationMinutes: seedData.route.estimatedDurationMinutes,
+};
+
+export const seedRoutes: readonly SeedRoute[] = [centroRoute, ...extraRoutes];
+
+/** Stores the route with a path that follows the streets, or a straight line when OSRM is not reachable. */
+export async function ensureRoute(
+  dbClient: PoolClient,
+  organizationId: string,
+  supervisorId: string,
+  route: SeedRoute,
+  snap: typeof snapToStreets = snapToStreets,
+) {
   const { rows } = await dbClient.query('SELECT id FROM route WHERE organization_id=$1 AND name=$2', [
     organizationId,
     route.name,
@@ -118,41 +137,48 @@ async function ensureRoute(dbClient: PoolClient, organizationId: string, supervi
     return rows[0].id;
   }
 
+  const [start] = route.stops;
+  if (!start) {
+    throw new Error(`La ruta ${route.name} no tiene paradas.`);
+  }
+  const points = route.stops.map(([lat, lng]) => ({ lat, lng }));
+  const path = (await snap(points)) ?? straightPath(points);
+
   const routeId = createId();
-  const pathPoints = [{ lat: route.startLat, lng: route.startLng }, ...waypoints.toSorted((a, b) => a.order - b.order)];
   await dbClient.query(
-    'INSERT INTO route (id,organization_id,name,description,start_lat,start_lng,estimated_duration_minutes,created_by,path) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,ST_GeomFromEWKT($9))',
+    'INSERT INTO route (id,organization_id,name,description,start_lat,start_lng,estimated_duration_minutes,created_by,path) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,ST_SetSRID(ST_GeomFromGeoJSON($9::text),4326))',
     [
       routeId,
       organizationId,
       route.name,
       route.description,
-      route.startLat,
-      route.startLng,
-      route.estimatedDurationMinutes,
+      start[0],
+      start[1],
+      route.durationMinutes,
       supervisorId,
-      `SRID=4326;LINESTRING(${pathPoints.map((p) => `${p.lng} ${p.lat}`).join(',')})`,
+      JSON.stringify(path),
     ],
   );
 
   await dbClient.query(
     `INSERT INTO route_schedule (route_id,organization_id,day_of_week,start_time)
      SELECT $1,$2,day,$3::time FROM UNNEST($4::int[]) AS day`,
-    [routeId, organizationId, `${DEFAULT_START_HOUR}:00`, seedData.scheduleDays],
+    [routeId, organizationId, `${route.startHour}:00`, route.days],
   );
 
+  const offsetStep = Math.round(route.durationMinutes / route.stops.length);
   await dbClient.query(
     `INSERT INTO route_waypoint (id,organization_id,route_id,sequence_order,lat,lng,estimated_arrival_offset_minutes,street_name)
      SELECT * FROM UNNEST($1::text[],$2::text[],$3::text[],$4::int[],$5::float8[],$6::float8[],$7::int[],$8::text[])`,
     [
-      waypoints.map(() => createId()),
-      waypoints.map(() => organizationId),
-      waypoints.map(() => routeId),
-      waypoints.map((wp) => wp.order),
-      waypoints.map((wp) => wp.lat),
-      waypoints.map((wp) => wp.lng),
-      waypoints.map((wp) => wp.offset),
-      waypoints.map((wp) => wp.streetName),
+      route.stops.map(() => createId()),
+      route.stops.map(() => organizationId),
+      route.stops.map(() => routeId),
+      route.stops.map((_, index) => index + 1),
+      route.stops.map(([lat]) => lat),
+      route.stops.map(([, lng]) => lng),
+      route.stops.map((_, index) => index * offsetStep),
+      route.stops.map(([, , street]) => street),
     ],
   );
 
@@ -283,9 +309,15 @@ async function seedDatabase(
   }
   s.stop('Camiones listos.');
 
-  s.start('Creando ruta y waypoints...');
-  const routeId = await ensureRoute(client, organizationId, supervisor.id);
-  s.stop('Ruta lista.');
+  s.start('Creando rutas y waypoints...');
+  const routeIds: string[] = [];
+  for (const route of seedRoutes) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- ensureRoute runs on the shared transaction client, so these must not run concurrently.
+    routeIds.push(await ensureRoute(client, organizationId, supervisor.id, route));
+  }
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- seedRoutes starts with the fixed Centro route.
+  const routeId = routeIds[0]!;
+  s.stop(`${routeIds.length} rutas listas.`);
 
   s.start('Creando el distrito...');
   await ensureBoundary(client, organizationId);

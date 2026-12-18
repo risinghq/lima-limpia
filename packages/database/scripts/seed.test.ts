@@ -1,6 +1,15 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import { auth, db, ensureBoundary, ensureLimaDistricts, ensureUser, getOrganizationId } from './seed.ts';
+import {
+  auth,
+  db,
+  ensureBoundary,
+  ensureLimaDistricts,
+  ensureRoute,
+  ensureUser,
+  getOrganizationId,
+  seedRoutes,
+} from './seed.ts';
 
 let organizationId: string;
 
@@ -128,5 +137,54 @@ describe('creating a user', () => {
     expect(second.role).toBe(role);
     const { rows } = await db.query('SELECT id FROM "user" WHERE email = $1', [email]);
     expect(rows).toHaveLength(1);
+  });
+});
+
+describe('seeding the routes', () => {
+  const route = seedRoutes[1] as (typeof seedRoutes)[number];
+
+  const store = async (snap: Parameters<typeof ensureRoute>[4]) => {
+    const supervisor = await ensureUser(organizationId, {
+      role: 'supervisor',
+      name: 'Route Supervisor',
+      email: `routes-${Date.now()}@test.com`,
+    });
+    const client = await db.connect();
+    try {
+      return await ensureRoute(client, organizationId, supervisor.id, route, snap);
+    } finally {
+      client.release();
+    }
+  };
+
+  const storedPath = async (routeId: string) => {
+    const { rows } = await db.query<{ path: { coordinates: number[][] } }>(
+      'SELECT ST_AsGeoJSON(path)::json AS path FROM route WHERE id = $1',
+      [routeId],
+    );
+    return rows[0]?.path.coordinates;
+  };
+
+  test('has at least 20 routes with distinct names', () => {
+    expect(seedRoutes.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(seedRoutes.map((r) => r.name)).size).toBe(seedRoutes.length);
+  });
+
+  test('stores the geometry that follows the streets', async () => {
+    const corner: [number, number] = [-77.0001, -12.0001];
+    const id = await store(async (points) => ({
+      type: 'LineString',
+      coordinates: [[points[0]?.lng ?? 0, points[0]?.lat ?? 0], corner],
+    }));
+
+    expect(await storedPath(id)).toContainEqual(corner);
+    const { rows } = await db.query('SELECT count(*)::int AS n FROM route_waypoint WHERE route_id = $1', [id]);
+    expect(rows[0].n).toBe(route.stops.length);
+  });
+
+  test('falls back to the straight line through the stops when no street path exists', async () => {
+    const id = await store(async () => null);
+
+    expect(await storedPath(id)).toEqual(route.stops.map(([lat, lng]) => [lng, lat]));
   });
 });
