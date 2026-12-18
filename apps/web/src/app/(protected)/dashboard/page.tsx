@@ -5,9 +5,10 @@ import { DashboardStats } from '@/components/dashboard/dashboard-stats';
 import { RecentIssues } from '@/components/dashboard/recent-issues';
 import { MapWrapper } from '@/components/map/map-wrapper';
 import { getDashboardData } from '@/features/dashboard/actions';
+import { getPublicRoutes } from '@/features/public-map/server';
 
 async function DashboardContent() {
-  const data = await getDashboardData();
+  const [data, routes] = await Promise.all([getDashboardData(), getPublicRoutes()]);
 
   return (
     <>
@@ -18,7 +19,7 @@ async function DashboardContent() {
           </div>
         }
       >
-        <MapWrapper trucks={data.trucks} />
+        <MapWrapper trucks={data.trucks} routes={routes ?? []} />
       </ErrorBoundary>
       <div className="pointer-events-none absolute inset-3 flex flex-col gap-3 lg:w-[22rem]">
         <div className="pointer-events-auto">

@@ -1,6 +1,6 @@
 'use client';
 
-import type { TruckWithDetails as Truck } from '@lima-garbage/api-types';
+import type { PublicRouteDetail, TruckWithDetails as Truck } from '@lima-garbage/api-types';
 import type { FeatureCollection } from 'geojson';
 import { useEffect, useRef } from 'react';
 
@@ -20,6 +20,7 @@ type LocatedTruck = Truck & { lat: number; lng: number };
 
 interface LiveMapProps {
   trucks: Truck[];
+  routes: PublicRouteDetail[];
 }
 
 const FIT_PADDING = 48;
@@ -39,7 +40,28 @@ function truckFeatures(trucks: LocatedTruck[]): FeatureCollection {
   };
 }
 
+function routeFeatures(routes: PublicRouteDetail[]): FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: routes
+      .filter((route) => route.path.length >= 2)
+      .map((route) => ({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: route.path.map(({ lat, lng }) => [lng, lat]) },
+        properties: { id: route.id },
+      })),
+  };
+}
+
 function addLayers(map: maplibregl.Map): void {
+  map.addSource('routes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({
+    id: 'routes',
+    type: 'line',
+    source: 'routes',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': PRIMARY, 'line-width': 3, 'line-opacity': 0.6 },
+  });
   map.addSource('trucks', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({
     id: 'trucks',
@@ -82,13 +104,15 @@ function popupContent(truck: Truck): HTMLElement {
   return root;
 }
 
-export function LiveMap({ trucks }: LiveMapProps) {
+export function LiveMap({ trucks, routes }: LiveMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   // The map is created once, so its handlers read the latest trucks through this ref.
   const latest = useRef(trucks);
+  const latestRoutes = useRef(routes);
   useEffect(() => {
     latest.current = trucks;
+    latestRoutes.current = routes;
   });
 
   useEffect(() => {
@@ -107,6 +131,7 @@ export function LiveMap({ trucks }: LiveMapProps) {
     map.on('style.load', () => {
       showSpanishLabels(map);
       addLayers(map);
+      setData(map, 'routes', routeFeatures(latestRoutes.current));
       setData(map, 'trucks', truckFeatures(located(latest.current)));
     });
     map.on('click', 'trucks', (event) => {
@@ -139,6 +164,12 @@ export function LiveMap({ trucks }: LiveMapProps) {
       setData(mapRef.current, 'trucks', truckFeatures(located(trucks)));
     }
   }, [trucks]);
+
+  useEffect(() => {
+    if (mapRef.current) {
+      setData(mapRef.current, 'routes', routeFeatures(routes));
+    }
+  }, [routes]);
 
   const missing = trucks.length - located(trucks).length;
 
