@@ -10,6 +10,11 @@ export class PublicRepository extends TenantRepository {
     return rows;
   }
 
+  async findNetwork(scope: Scope): Promise<PublicRouteDetail[]> {
+    const { rows } = await this.read<PublicRouteDetail>(scope, PublicQueries.findNetwork);
+    return rows;
+  }
+
   findActiveRoute(scope: Scope, id: string): Promise<PublicRouteDetail | null> {
     return this.readOne<PublicRouteDetail>(scope, PublicQueries.findActiveRoute, [id]);
   }

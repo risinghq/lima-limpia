@@ -23,6 +23,10 @@ export class PublicService {
     return this.publicRepo.findActiveRoutes(allOrganizations);
   }
 
+  getNetwork(): Promise<PublicRouteDetail[]> {
+    return this.publicRepo.findNetwork(allOrganizations);
+  }
+
   async getRoute(id: string): Promise<PublicRouteDetail> {
     const route = await this.publicRepo.findActiveRoute(allOrganizations, id);
     if (!route) {

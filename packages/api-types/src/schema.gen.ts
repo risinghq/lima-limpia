@@ -2258,6 +2258,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/public/network': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every active route with its path, stops and schedule, for drawing the whole map at once */
+    get: operations['getPublicNetwork'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/public/routes/{id}': {
     parameters: {
       query?: never;
@@ -3197,6 +3214,28 @@ export interface operations {
         content: {
           'application/json': {
             data: components['schemas']['PublicRoute'][];
+          };
+        };
+      };
+    };
+  };
+  getPublicNetwork: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The routes */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['PublicRouteDetail'][];
           };
         };
       };

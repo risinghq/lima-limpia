@@ -9,7 +9,24 @@ const SCHEDULES = `COALESCE(
    FROM route_schedule rs WHERE rs.route_id = r.id),
   '[]'::json)`;
 
+const PATH = `(SELECT json_agg(json_build_object('lat', ST_Y(dp.geom), 'lng', ST_X(dp.geom)) ORDER BY dp.path)
+       FROM ST_DumpPoints(r.path) dp)`;
+
+const STOPS = `COALESCE(
+        (SELECT json_agg(json_build_object('sequence_order', rw.sequence_order, 'lat', rw.lat, 'lng', rw.lng,
+            'street_name', rw.street_name) ORDER BY rw.sequence_order)
+         FROM route_waypoint rw WHERE rw.route_id = r.id),
+        '[]'::json)`;
+
 export const PublicQueries = {
+  findNetwork: tenantQuery(`
+    SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
+      ${SCHEDULES} AS schedules, ${PATH} AS path, ${STOPS} AS stops
+    FROM route r
+    JOIN organization o ON o.id = r.organization_id
+    WHERE r.status = 'active' AND {{scope:r}}
+    ORDER BY o.name, r.name
+  `),
   findActiveRoutes: tenantQuery(`
     SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
       ${SCHEDULES} AS schedules
@@ -20,14 +37,7 @@ export const PublicQueries = {
   `),
   findActiveRoute: tenantQuery(`
     SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
-      ${SCHEDULES} AS schedules,
-      (SELECT json_agg(json_build_object('lat', ST_Y(dp.geom), 'lng', ST_X(dp.geom)) ORDER BY dp.path)
-       FROM ST_DumpPoints(r.path) dp) AS path,
-      COALESCE(
-        (SELECT json_agg(json_build_object('sequence_order', rw.sequence_order, 'lat', rw.lat, 'lng', rw.lng,
-            'street_name', rw.street_name) ORDER BY rw.sequence_order)
-         FROM route_waypoint rw WHERE rw.route_id = r.id),
-        '[]'::json) AS stops
+      ${SCHEDULES} AS schedules, ${PATH} AS path, ${STOPS} AS stops
     FROM route r
     JOIN organization o ON o.id = r.organization_id
     WHERE r.id = $1 AND r.status = 'active' AND {{scope:r}}
