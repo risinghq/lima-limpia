@@ -4,9 +4,8 @@ import { getAuth, requireUser } from '@/features/auth/lib';
 import { getDistricts } from '@/features/metropolitan/actions';
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
-
-  const [auth, districts] = await Promise.all([getAuth(), getDistricts()]);
+  // The districts call is already in flight when the session resolves, so the layout pays one round trip.
+  const [user, auth, districts] = await Promise.all([requireUser(), getAuth(), getDistricts()]);
 
   return (
     <>
