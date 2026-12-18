@@ -123,6 +123,8 @@ const centroRoute: SeedRoute = {
   days: seedData.scheduleDays,
   startHour: DEFAULT_START_HOUR,
   durationMinutes: seedData.route.estimatedDurationMinutes,
+  // A point south of the last stop, where the truck ends the route.
+  depot: [-12.0795, -77.0362],
 };
 
 export const seedRoutes: readonly SeedRoute[] = [centroRoute, ...extraRoutes];
@@ -143,7 +145,10 @@ export async function ensureRoute(
   if (!start) {
     throw new Error(`La ruta ${route.name} no tiene paradas.`);
   }
-  const points = route.stops.map(([lat, lng]) => ({ lat, lng }));
+  const points = [
+    ...route.stops.map(([lat, lng]) => ({ lat, lng })),
+    ...(route.depot ? [{ lat: route.depot[0], lng: route.depot[1] }] : []),
+  ];
   const snapped = await snap(points);
 
   if (rows.length > 0) {
@@ -161,7 +166,7 @@ export async function ensureRoute(
 
   const routeId = createId();
   await dbClient.query(
-    'INSERT INTO route (id,organization_id,name,description,start_lat,start_lng,estimated_duration_minutes,created_by,path) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,ST_SetSRID(ST_GeomFromGeoJSON($9::text),4326))',
+    'INSERT INTO route (id,organization_id,name,description,start_lat,start_lng,estimated_duration_minutes,created_by,path,depot_lat,depot_lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,ST_SetSRID(ST_GeomFromGeoJSON($9::text),4326),$10,$11)',
     [
       routeId,
       organizationId,
@@ -172,6 +177,8 @@ export async function ensureRoute(
       route.durationMinutes,
       supervisorId,
       JSON.stringify(path),
+      route.depot?.[0] ?? null,
+      route.depot?.[1] ?? null,
     ],
   );
 

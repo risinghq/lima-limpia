@@ -172,7 +172,9 @@ export class AdminService extends BaseService {
   }
 
   /** The route along the streets, or null when routing is unavailable, so routing never refuses a route. */
-  private async streetPath(data: CreateRouteRequest): Promise<DrivenRoute['geometry'] | null> {
+  private async streetPath(
+    data: Pick<CreateRouteRequest, 'start_lat' | 'start_lng' | 'depot_lat' | 'depot_lng' | 'waypoints'>,
+  ): Promise<DrivenRoute['geometry'] | null> {
     const stops = data.waypoints.toSorted((a, b) => a.sequence_order - b.sequence_order);
     try {
       const depot =
@@ -187,6 +189,31 @@ export class AdminService extends BaseService {
       }
       throw error;
     }
+  }
+
+  /** Moves the route's depot, or clears it with null, and redraws the path to end there. */
+  async setRouteDepot(
+    scope: OrganizationScope,
+    routeId: string,
+    depot: { lat: number; lng: number } | null,
+  ): Promise<Route> {
+    const start = await this.routeRepo.findStart(scope, routeId);
+    if (!start) {
+      throw new NotFoundError('Route not found');
+    }
+    const waypoints = await this.routeRepo.findWaypointsByRouteId(scope, routeId);
+    const path = await this.streetPath({
+      start_lat: start.start_lat,
+      start_lng: start.start_lng,
+      depot_lat: depot?.lat,
+      depot_lng: depot?.lng,
+      waypoints,
+    });
+    const route = await this.routeRepo.setDepot(scope, routeId, depot, path);
+    if (!route) {
+      throw new NotFoundError('Route not found');
+    }
+    return route;
   }
 
   async getRouteWaypoints(scope: OrganizationScope, routeId: string): Promise<RouteWaypoint[]> {

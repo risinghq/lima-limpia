@@ -8,7 +8,13 @@ import { CommonSchemas } from '@/internal/shared/utils/validation';
 import { CreateAssignmentSchema, RouteAssignmentSchema } from '../assignments/schemas';
 import type { StaffEnv } from '../auth/types';
 import { CreateAdminIssueSchema, IssueReportSummarySchema } from '../issues/schemas';
-import { CreateRouteSchema, RouteSchema, RouteWaypointSchema, RouteWithDetailsSchema } from '../routes/schemas';
+import {
+  CreateRouteSchema,
+  RouteSchema,
+  RouteWaypointSchema,
+  RouteWithDetailsSchema,
+  SetDepotSchema,
+} from '../routes/schemas';
 import { CreateTruckSchema, TruckSchema, TruckWithDetailsSchema } from '../trucks/schemas';
 import { CreateDriverSchema, CreateUserSchema, UpdateUserSchema, UserWithRoleSchema } from './schemas';
 import type { AdminService } from './service';
@@ -153,6 +159,20 @@ const listWaypoints = createRoute({
   },
 });
 
+const setRouteDepot = createRoute({
+  method: 'patch',
+  path: '/routes/{id}/depot',
+  tags: ['admin'],
+  summary: "Place or clear a route's depot, and redraw its path to end there",
+  request: { params: IdParamSchema, body: jsonBody(SetDepotSchema) },
+  responses: {
+    200: jsonData(RouteSchema, 'The updated route'),
+    400: validationFailed,
+    ...denied,
+    404: jsonError('No such route'),
+  },
+});
+
 const createAssignment = createRoute({
   method: 'post',
   path: '/assignments',
@@ -252,6 +272,13 @@ export function createAdminHandler(
   admin.openapi({ ...listWaypoints, middleware: requirePermission({ route: ['read'] }) }, async (c) => {
     const waypoints = await adminService.getRouteWaypoints(c.get('scope'), c.req.valid('param').id);
     return c.json({ data: waypoints }, 200);
+  });
+
+  admin.openapi({ ...setRouteDepot, middleware: requirePermission({ route: ['update'] }) }, async (c) => {
+    const { depot_lat, depot_lng } = c.req.valid('json');
+    const depot = depot_lat === null || depot_lng === null ? null : { lat: depot_lat, lng: depot_lng };
+    const route = await adminService.setRouteDepot(c.get('scope'), c.req.valid('param').id, depot);
+    return c.json({ data: route }, 200);
   });
 
   admin.openapi({ ...createAssignment, middleware: requirePermission({ assignment: ['create'] }) }, async (c) => {

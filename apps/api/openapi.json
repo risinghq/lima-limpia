@@ -2165,6 +2165,112 @@
         }
       }
     },
+    "/api/admin/routes/{id}/depot": {
+      "patch": {
+        "tags": ["admin"],
+        "summary": "Place or clear a route's depot, and redraw its path to end there",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9]{20,40}$"
+                }
+              ]
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "depot_lat": {
+                    "type": ["number", "null"],
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "depot_lng": {
+                    "type": ["number", "null"],
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": ["depot_lat", "depot_lng"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Route"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/assignments": {
       "post": {
         "tags": ["admin"],
