@@ -89,9 +89,8 @@ describe('public routes', () => {
   });
 
   test('the network carries every route with its path and stops, cached', async () => {
-    const response = await client.get<SuccessResponse<Array<{ id: string; path: unknown[]; stops: unknown[] }>>>(
-      '/public/network',
-    );
+    const response =
+      await client.get<SuccessResponse<Array<{ id: string; path: unknown[]; stops: unknown[] }>>>('/public/network');
 
     expect(response.status).toBe(HTTP_STATUS.OK);
     expect(response.headers.get('cache-control')).toContain('s-maxage=300');
