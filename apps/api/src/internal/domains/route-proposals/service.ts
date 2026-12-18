@@ -31,15 +31,15 @@ export class RouteProposalService {
     }
 
     const points: LatLng[] = [stops.start, ...stops.waypoints];
-    const tripOrder = await this.osrm.tripOrder(points);
-    // The trip is a loop from the start, and a route ends at its last stop, so either direction
-    // around the loop can be the faster open route.
-    const forward = tripOrder.filter((index) => index !== 0);
-    const candidates = [forward, forward.toReversed()];
+    const { depot } = stops;
+    const candidates = depot ? await this.candidatesToDepot(points, depot) : await this.candidatesAsLoop(points);
+    const withDepot = (order: LatLng[]) => (depot ? [...order, depot] : order);
 
     const [current, ...measured] = await Promise.all([
-      this.osrm.route(points),
-      ...candidates.map((order) => this.osrm.route([stops.start, ...order.map((index) => points[index] as LatLng)])),
+      this.osrm.route(withDepot(points)),
+      ...candidates.map((order) =>
+        this.osrm.route(withDepot([stops.start, ...order.map((index) => points[index] as LatLng)])),
+      ),
     ]);
     const best = pickFastest(candidates, measured as DrivenRoute[]);
 
@@ -50,7 +50,8 @@ export class RouteProposalService {
     const id = await this.proposalRepo.insert(scope, {
       routeId,
       waypointIds: best.order.map((index) => stops.waypoints[index - 1]?.id as string),
-      arrivalOffsetsMinutes: arrivalOffsets(best.route.legDurationsS),
+      // The leg to the depot is not a stop.
+      arrivalOffsetsMinutes: arrivalOffsets(best.route.legDurationsS.slice(0, best.order.length)),
       currentPath: JSON.stringify(current.geometry),
       proposedPath: JSON.stringify(best.route.geometry),
       currentDistanceM: current.distanceM,
@@ -60,6 +61,21 @@ export class RouteProposalService {
       createdBy: userId,
     });
     return this.get(scope, id);
+  }
+
+  /** Orders that end at the depot, which stays the last point of the drive. */
+  private async candidatesToDepot(points: LatLng[], depot: LatLng): Promise<number[][]> {
+    const order = await this.osrm.tripOrderToEnd([...points, depot]);
+    return [order.filter((index) => index !== 0 && index !== points.length)];
+  }
+
+  /**
+   * The trip is a loop from the start, and a route without a depot ends at its last stop, so
+   * either direction around the loop can be the faster open route.
+   */
+  private async candidatesAsLoop(points: LatLng[]): Promise<number[][]> {
+    const forward = (await this.osrm.tripOrder(points)).filter((index) => index !== 0);
+    return [forward, forward.toReversed()];
   }
 
   list(scope: OrganizationScope, filter: ProposalFilter): Promise<ProposalSummary[]> {

@@ -169,8 +169,8 @@ An owner or admin may create any of them. A supervisor may create only a driver.
 `PATCH /api/admin/users/:id` never changes a role.
 
 Route creation takes `name`, `start_lat`, `start_lng`,
-`estimated_duration_minutes`, an optional `description`, and one to fifty
-waypoints:
+`estimated_duration_minutes`, an optional `description`, an optional depot
+(`depot_lat` and `depot_lng`, sent together), and one to fifty waypoints:
 
 ```json
 {

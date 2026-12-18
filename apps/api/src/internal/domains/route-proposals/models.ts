@@ -2,10 +2,11 @@ import type { Point } from '@/internal/domains/findings/models';
 
 export type ProposalStatus = 'pending' | 'approved' | 'rejected';
 
-/** A route's start point and its waypoints in their current order. */
+/** A route's start point, its depot when it has one, and its waypoints in their current order. */
 export interface RouteStops {
   route_id: string;
   start: Point;
+  depot: Point | null;
   waypoints: (Point & { id: string })[];
 }
 

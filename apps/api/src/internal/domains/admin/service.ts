@@ -175,7 +175,11 @@ export class AdminService extends BaseService {
   private async streetPath(data: CreateRouteRequest): Promise<DrivenRoute['geometry'] | null> {
     const stops = data.waypoints.toSorted((a, b) => a.sequence_order - b.sequence_order);
     try {
-      const driven = await this.osrm.route([{ lat: data.start_lat, lng: data.start_lng }, ...stops]);
+      const depot =
+        data.depot_lat === undefined || data.depot_lng === undefined
+          ? []
+          : [{ lat: data.depot_lat, lng: data.depot_lng }];
+      const driven = await this.osrm.route([{ lat: data.start_lat, lng: data.start_lng }, ...stops, ...depot]);
       return driven.geometry;
     } catch (error) {
       if (error instanceof UnavailableError || error instanceof UpstreamError) {

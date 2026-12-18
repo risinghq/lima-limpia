@@ -28,6 +28,9 @@ export const route = pgTable(
     description: text('description'),
     startLat: doublePrecision('start_lat').notNull(),
     startLng: doublePrecision('start_lng').notNull(),
+    // Where the truck ends the route, such as a transfer station. Both columns are set together or neither.
+    depotLat: doublePrecision('depot_lat'),
+    depotLng: doublePrecision('depot_lng'),
     estimatedDurationMinutes: integer('estimated_duration_minutes').notNull(),
     // The line the truck drives. It starts as the start point joined to the waypoints in order.
     path: geometry('path', 'LineString').notNull(),
