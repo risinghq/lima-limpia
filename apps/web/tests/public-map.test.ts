@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { PublicRoute } from '@lima-garbage/api-types';
+import type { PublicRoute, PublicSchedule } from '@lima-garbage/api-types';
 
 import './fake-api';
 import { NextRequest } from 'next/server';
 
-import { arrivalText, scheduleSummary, searchRoutes } from '../src/features/public-map/format';
+import { arrivalText, nextPickup, scheduleSummary, searchRoutes } from '../src/features/public-map/format';
 import { mapViewQuery, parseMapView } from '../src/features/public-map/params';
 
 const HTTP_OK = 200;
@@ -72,6 +72,22 @@ describe('arrival wording', () => {
     );
     expect(headline).toBe('El camión está llegando');
     expect(detail).toBe('Camión 3 · Ruta 1');
+  });
+});
+
+describe('next pickup', () => {
+  // Thursday 2026-12-17 10:00 in Lima (15:00Z).
+  const now = new Date('2026-12-17T15:00:00Z');
+  const at = (day_of_week: number, start_time: string) => ({ day_of_week, start_time }) as PublicSchedule;
+
+  test.each([
+    ['later today', [at(4, '18:00:00')], 'hoy 18:00'],
+    ['tomorrow when today already started', [at(4, '07:00:00'), at(5, '06:30:00')], 'mañana 06:30'],
+    ['the same weekday next week', [at(4, '07:00:00')], 'el jueves 07:00'],
+    ['the earliest start of a later day', [at(0, '09:00:00'), at(0, '07:00:00')], 'el domingo 07:00'],
+    ['no schedule', [], null],
+  ])('%s', (_name, schedules, expected) => {
+    expect(nextPickup(schedules, now)).toBe(expected);
   });
 });
 

@@ -70,18 +70,38 @@ function limaDayDistance(from: Date, to: Date): number {
   return Math.round((Date.parse(limaDate.format(to)) - Date.parse(limaDate.format(from))) / MS_PER_DAY);
 }
 
+/** "hoy", "mañana" or "el jueves", for a day `distance` days away that falls on `weekday`. */
+function dayLabel(distance: number, weekday: number): string {
+  if (distance === 0) {
+    return 'hoy';
+  }
+  return distance === 1 ? 'mañana' : `el ${DAY_NAMES[weekday]}`;
+}
+
 /** "hoy ~07:40", "mañana ~07:40" or "el jueves ~07:40". */
 export function dayAndTime(at: Date, now: Date): string {
-  const distance = limaDayDistance(now, at);
-  let day: string;
-  if (distance === 0) {
-    day = 'hoy';
-  } else if (distance === 1) {
-    day = 'mañana';
-  } else {
-    day = `el ${DAY_NAMES[new Date(limaDate.format(at)).getUTCDay()]}`;
+  const weekday = new Date(limaDate.format(at)).getUTCDay();
+  return `${dayLabel(limaDayDistance(now, at), weekday)} ~${limaClock.format(at)}`;
+}
+
+const DAYS_IN_WEEK = 7;
+
+/** "hoy 07:00", "mañana 07:00" or "el jueves 07:00": the next scheduled start, or null without a schedule. */
+export function nextPickup(schedules: PublicSchedule[], now: Date): string | null {
+  const today = new Date(limaDate.format(now)).getUTCDay();
+  const clock = limaClock.format(now);
+  for (let ahead = 0; ahead <= DAYS_IN_WEEK; ahead++) {
+    const weekday = (today + ahead) % DAYS_IN_WEEK;
+    const start = schedules
+      .filter((schedule) => schedule.day_of_week === weekday)
+      .map((schedule) => schedule.start_time.slice(0, 5))
+      .filter((time) => ahead > 0 || time > clock)
+      .toSorted()[0];
+    if (start) {
+      return `${dayLabel(ahead, weekday)} ${start}`;
+    }
   }
-  return `${day} ~${limaClock.format(at)}`;
+  return null;
 }
 
 /** "hace 20 s", "hace 3 min": how old a truck's last position is. */

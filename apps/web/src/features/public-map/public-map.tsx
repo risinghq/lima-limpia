@@ -10,7 +10,7 @@ import { Logo } from '@/components/common/logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-import { age, arrivalText, scheduleSummary, searchRoutes, truckCount } from './format';
+import { age, arrivalText, nextPickup, scheduleSummary, searchRoutes, truckCount } from './format';
 import { type Load, useArrivals, useNow, usePositions } from './hooks';
 import { type MapView, mapViewQuery } from './params';
 
@@ -304,18 +304,42 @@ interface RouteDetailProps {
   onBack: () => void;
 }
 
-function RouteHeader({ route }: { route: PublicRouteDetail | null }) {
+function RouteHeader({ route, now }: { route: PublicRouteDetail | null; now: Date }) {
   if (!route) {
     return <p className="text-sm text-destructive">No encontramos esta ruta. Puede que ya no esté publicada.</p>;
   }
+  const next = nextPickup(route.schedules, now);
   return (
     <div className="flex flex-col gap-1">
       <p className="text-lg font-semibold">{route.name}</p>
       <p className="text-sm text-muted-foreground">
         {route.municipality_name} · ~{route.estimated_duration_minutes} min de recorrido
       </p>
-      <p className="text-sm">{scheduleSummary(route.schedules)}</p>
+      {next && <p className="font-medium">Próximo recojo: {next}</p>}
+      <p className="text-sm text-muted-foreground">{scheduleSummary(route.schedules)}</p>
     </div>
+  );
+}
+
+function StopList({ route }: { route: PublicRouteDetail }) {
+  const stops = route.stops.toSorted((a, b) => a.sequence_order - b.sequence_order);
+  if (stops.length === 0) {
+    return null;
+  }
+  return (
+    <details className="rounded-lg border bg-card px-4 py-3">
+      <summary className="cursor-pointer font-medium">Paradas ({stops.length})</summary>
+      <ol className="mt-2 flex flex-col gap-1 text-sm">
+        {stops.map((stop, index) => (
+          <li key={stop.sequence_order} className="flex gap-3">
+            <span className="w-6 text-end text-muted-foreground tabular-nums">{index + 1}</span>
+            <span className="min-w-0 flex-1 truncate" title={stop.street_name ?? undefined}>
+              {stop.street_name ?? 'Punto sin nombre'}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -328,7 +352,7 @@ function RouteDetail({ route, trucks, onBack }: RouteDetailProps) {
         <IconArrowLeft aria-hidden={true} />
         Todas las rutas
       </Button>
-      <RouteHeader route={route} />
+      <RouteHeader route={route} now={now} />
       {trucks.length === 0 ? (
         <p className="text-sm text-muted-foreground">Ningún camión recorre esta ruta ahora.</p>
       ) : (
@@ -343,6 +367,7 @@ function RouteDetail({ route, trucks, onBack }: RouteDetailProps) {
           ))}
         </ul>
       )}
+      {route && <StopList route={route} />}
     </div>
   );
 }
