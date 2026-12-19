@@ -37,6 +37,7 @@ with the `ogr2ogr` command in [Street data](coverage.md#street-data), adding
 ```sh
 cd packages/database
 bun scripts/generate-route-stops.ts lima-streets.geojsonl scripts/route-stops.json
+bunx oxfmt scripts/route-stops.json
 ```
 
 A route lasts 7.5 minutes per collected kilometre.
