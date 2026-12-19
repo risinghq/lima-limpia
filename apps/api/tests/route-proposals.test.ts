@@ -158,6 +158,14 @@ describe('Route proposals', () => {
     expect((await setDepot(crypto.randomUUID(), { depot_lat: -12.1, depot_lng: -77 })).status).toBe(
       HTTP_STATUS.NOT_FOUND,
     );
+
+    await auth.loginAs('driver');
+    const denied = await client.patch(
+      `/admin/routes/${routeId}/depot`,
+      { depot_lat: -12.11, depot_lng: START.lng },
+      auth.getHeaders('driver'),
+    );
+    expect(denied.status).toBe(HTTP_STATUS.FORBIDDEN);
   });
 
   test('proposes nothing for a route already in its fastest order', async () => {

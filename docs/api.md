@@ -160,6 +160,7 @@ permission in the last column. The roles are defined in
 | `GET`    | `/api/admin/routes`               | List active routes.                                              | owner, admin, supervisor |
 | `POST`   | `/api/admin/routes`               | Create a route with coordinates, duration, and waypoints.        | owner, admin, supervisor |
 | `GET`    | `/api/admin/routes/:id/waypoints` | List a route's waypoints.                                        | owner, admin, supervisor |
+| `PATCH`  | `/api/admin/routes/:id/depot`     | Place or clear a route's depot and redraw its path.              | owner, admin, supervisor |
 | `POST`   | `/api/admin/assignments`          | Assign a route, truck, and driver with start and end timestamps. | owner, admin, supervisor |
 | `GET`    | `/api/admin/issues`               | List open citizen and driver issues.                             | owner, admin, supervisor |
 | `POST`   | `/api/admin/issues`               | Create an issue with `type`, coordinates, and a description.     | owner, admin             |
