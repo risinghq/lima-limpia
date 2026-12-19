@@ -6,9 +6,26 @@ export interface District {
   slug: string;
 }
 
+/** What a district's reports and punctuality say. See `MetropolitanRepository.findDistrictStats`. */
+export interface DistrictStats {
+  organization_id: string;
+  /** Citizen and driver reports not yet resolved, as of now. */
+  open_reports: number;
+  /** Median days from creation to resolution of driver reports resolved in the window. Null when none. */
+  median_days_to_resolve: number | null;
+  /** Completed runs in the window with at least one recorded arrival. */
+  timed_runs: number;
+  /** Timed runs whose median arrival was within the on-time margin of the plan. */
+  on_time_runs: number;
+}
+
 export interface DistrictScore extends District, ScorecardTotals {
   /** Routes that had a planned or completed run in the window. */
   routes: number;
+  open_reports: number;
+  median_days_to_resolve: number | null;
+  /** Share of timed runs that arrived on time, 0 to 1. Null when no run was timed. */
+  on_time_share: number | null;
 }
 
 export interface MetropolitanScorecard extends DayWindow {

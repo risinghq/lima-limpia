@@ -6,8 +6,11 @@ import { type ScorecardService, totalsOf } from '../findings/service';
 import type { TruckWithDetails } from '../trucks/models';
 import type { TruckRepository } from '../trucks/repository';
 import { planCoverage } from './coverage';
-import type { CoveragePlan, District, DistrictScore, MetropolitanScorecard } from './models';
+import type { CoveragePlan, District, DistrictScore, DistrictStats, MetropolitanScorecard } from './models';
 import type { MetropolitanRepository } from './repository';
+
+/** A run is on time when its median stop arrival is at most this many minutes after the plan. */
+const ON_TIME_MINUTES = 15;
 
 interface CoverageQuery {
   visits_per_week: number;
@@ -45,11 +48,12 @@ export class MetropolitanService {
   ): Promise<MetropolitanScorecard> {
     const districts = await this.requireDistricts(scope);
     const card = await this.scorecardService.getScorecard(districtsScope(districts.map((d) => d.id)), query, now);
+    const stats = await this.metropolitanRepo.findDistrictStats(scope.organizationId, card, ON_TIME_MINUTES);
     return {
       from: card.from,
       to: card.to,
       totals: card.totals,
-      districts: rankDistricts(districts, card.routes),
+      districts: rankDistricts(districts, card.routes, stats),
       hotspots: card.hotspots,
     };
   }
@@ -89,10 +93,18 @@ export class MetropolitanService {
  * One row per district, worst served first. A district with no run in the window has nothing to
  * rank by and goes last.
  */
-function rankDistricts(districts: District[], routes: RouteScore[]): DistrictScore[] {
+function rankDistricts(districts: District[], routes: RouteScore[], stats: DistrictStats[]): DistrictScore[] {
   const scores = districts.map((district) => {
     const own = routes.filter((route) => route.organization_id === district.id);
-    return { ...district, routes: own.length, ...totalsOf(own) };
+    const found = stats.find((row) => row.organization_id === district.id);
+    return {
+      ...district,
+      routes: own.length,
+      ...totalsOf(own),
+      open_reports: found?.open_reports ?? 0,
+      median_days_to_resolve: found?.median_days_to_resolve ?? null,
+      on_time_share: found && found.timed_runs > 0 ? found.on_time_runs / found.timed_runs : null,
+    };
   });
   return scores.toSorted((a, b) => servedShare(a) - servedShare(b) || a.name.localeCompare(b.name, 'es'));
 }

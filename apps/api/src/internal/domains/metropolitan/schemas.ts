@@ -13,6 +13,14 @@ export const DistrictSchema = z
 export const DistrictScoreSchema = DistrictSchema.extend({
   routes: z.number().int().openapi({ description: 'Routes that had a planned or completed run in the window' }),
   ...Counts,
+  open_reports: z.number().int().openapi({ description: 'Citizen and driver reports not yet resolved, as of now' }),
+  median_days_to_resolve: z.number().nullable().openapi({
+    description: 'Median days to resolve the driver reports resolved in the window; null when none were',
+  }),
+  on_time_share: z.number().min(0).max(1).nullable().openapi({
+    description:
+      'Share of completed runs whose median stop arrival was within 15 minutes of plan; null without arrivals',
+  }),
 }).openapi('DistrictScore');
 
 export const MetropolitanScorecardSchema = z

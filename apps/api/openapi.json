@@ -641,6 +641,20 @@
               "missed_stops": {
                 "type": "integer",
                 "description": "Stops the truck never reached on a completed run"
+              },
+              "open_reports": {
+                "type": "integer",
+                "description": "Citizen and driver reports not yet resolved, as of now"
+              },
+              "median_days_to_resolve": {
+                "type": ["number", "null"],
+                "description": "Median days to resolve the driver reports resolved in the window; null when none were"
+              },
+              "on_time_share": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Share of completed runs whose median stop arrival was within 15 minutes of plan; null without arrivals"
               }
             },
             "required": [
@@ -649,7 +663,10 @@
               "completed_runs",
               "served_runs",
               "mean_coverage",
-              "missed_stops"
+              "missed_stops",
+              "open_reports",
+              "median_days_to_resolve",
+              "on_time_share"
             ]
           }
         ]

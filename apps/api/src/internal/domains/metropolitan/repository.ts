@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import type { DatabaseInterface } from '@/internal/shared/database/database';
 
 import type { DistrictCoverageInput } from './coverage';
-import type { District } from './models';
+import type { District, DistrictStats } from './models';
 
 /**
  * Reads the link between a metropolitan municipality and its districts. The link table belongs to
@@ -79,5 +79,46 @@ export class MetropolitanRepository {
         AND EXISTS (SELECT 1 FROM route_schedule rs WHERE rs.route_id = r.id)
     `.execute(this.db.kysely);
     return rows[0]?.km ?? null;
+  }
+
+  /**
+   * Per district, the reports still open now, the median days that driver reports resolved in the
+   * window took to resolve, and how many runs completed in the window arrived on time. A run is on
+   * time when its median stop arrival is at most `onTimeMinutes` after the planned time. Citizen
+   * reports carry no resolution time, so they count as open but never enter the median.
+   */
+  async findDistrictStats(
+    metropolitanOrganizationId: string,
+    window: { from: string; to: string },
+    onTimeMinutes: number,
+  ): Promise<DistrictStats[]> {
+    const { rows } = await sql<DistrictStats>`
+      WITH timed AS (
+        SELECT a.organization_id,
+          percentile_cont(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM v.arrived_at - v.planned_at) / 60)::float8
+            AS late_minutes
+        FROM route_assignment a
+        JOIN assignment_stop_visit v ON v.route_assignment_id = a.id
+        WHERE a.status = 'completed' AND v.arrived_at IS NOT NULL
+          AND a.assigned_date BETWEEN ${window.from}::date AND ${window.to}::date
+        GROUP BY a.organization_id, a.id
+      )
+      SELECT o.id AS organization_id,
+        (SELECT count(*) FROM citizen_issue_report c WHERE c.organization_id = o.id AND c.status <> 'resolved')::int
+          + (SELECT count(*) FROM driver_issue_report d WHERE d.organization_id = o.id AND d.status <> 'resolved')::int
+          AS open_reports,
+        (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM d.resolved_at - d.created_at) / 86400)::float8
+          FROM driver_issue_report d
+          WHERE d.organization_id = o.id AND d.status = 'resolved' AND d.resolved_at IS NOT NULL
+            AND d.resolved_at >= ${window.from}::date + INTERVAL '5 hours'
+            AND d.resolved_at < ${window.to}::date + INTERVAL '29 hours') AS median_days_to_resolve,
+        (SELECT count(*) FROM timed t WHERE t.organization_id = o.id)::int AS timed_runs,
+        (SELECT count(*) FROM timed t WHERE t.organization_id = o.id AND t.late_minutes <= ${onTimeMinutes}::float8)::int
+          AS on_time_runs
+      FROM metropolitan_district md
+      JOIN organization o ON o.id = md.district_organization_id
+      WHERE md.metropolitan_organization_id = ${metropolitanOrganizationId}
+    `.execute(this.db.kysely);
+    return rows;
   }
 }

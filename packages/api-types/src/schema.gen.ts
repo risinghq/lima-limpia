@@ -3136,6 +3136,12 @@ export interface components {
       mean_coverage: number | null;
       /** @description Stops the truck never reached on a completed run */
       missed_stops: number;
+      /** @description Citizen and driver reports not yet resolved, as of now */
+      open_reports: number;
+      /** @description Median days to resolve the driver reports resolved in the window; null when none were */
+      median_days_to_resolve: number | null;
+      /** @description Share of completed runs whose median stop arrival was within 15 minutes of plan; null without arrivals */
+      on_time_share: number | null;
     };
     CoveragePlan: {
       assumptions: {
