@@ -55,9 +55,9 @@ shared/
 ```
 
 A domain has only the files it needs. `admin`, `auth`, `citizen`, `driver`,
-`findings`, `health`, `metropolitan`, `public`, `route-proposals`, and `support`
-expose handlers, and [`app.ts`](../apps/api/src/app.ts) mounts them under
-`/api`. `trucks`, `routes`, `assignments`, `issues`, `locations`,
+`findings`, `health`, `metropolitan`, `public`, `route-proposals`, `support`,
+and `traffic` expose handlers, and [`app.ts`](../apps/api/src/app.ts) mounts
+them under `/api`. `trucks`, `routes`, `assignments`, `issues`, `locations`,
 `municipalities`, `users`, and `alerts` provide repositories and services that
 those handlers use.
 

@@ -23,6 +23,7 @@
     staff view.
 15. [Request timing](telemetry.md): the `Server-Timing` header.
 16. [Coverage planning](coverage.md): trucks needed per district and city.
+17. [Traffic](traffic.md): hour-of-week factors and the best start for a route.
 
 Each workspace has its own readme for running and building it:
 [`apps/api`](../apps/api/readme.md), [`apps/web`](../apps/web/readme.md),

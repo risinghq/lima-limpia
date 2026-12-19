@@ -32,6 +32,9 @@ import { RouteRepository } from '@/internal/domains/routes/repository';
 import { createSupportHandler } from '@/internal/domains/support/handler';
 import { SupportRepository } from '@/internal/domains/support/repository';
 import { SupportService } from '@/internal/domains/support/service';
+import { createTrafficHandler } from '@/internal/domains/traffic/handler';
+import { TrafficRepository } from '@/internal/domains/traffic/repository';
+import { TrafficService } from '@/internal/domains/traffic/service';
 import { TruckRepository } from '@/internal/domains/trucks/repository';
 import { UserRepository } from '@/internal/domains/users/repository';
 import { loadConfig } from '@/internal/shared/config/config';
@@ -66,6 +69,7 @@ export function createContainer() {
   const publicRepo = new PublicRepository(db);
   const metropolitanRepo = new MetropolitanRepository(db);
   const proposalRepo = new RouteProposalRepository(db);
+  const trafficRepo = new TrafficRepository(db);
   const alertRepo = new AlertRepository(db);
 
   const emailService = new EmailService(config.email);
@@ -102,6 +106,7 @@ export function createContainer() {
   const scorecardService = new ScorecardService({ findingsRepo });
   const metropolitanService = new MetropolitanService({ metropolitanRepo, scorecardService, truckRepo });
   const proposalService = new RouteProposalService({ proposalRepo, osrm });
+  const trafficService = new TrafficService({ trafficRepo });
 
   const corsMiddleware = createCorsMiddleware(config);
   const authMiddleware = createAuthMiddleware(authService, supportRepo);
@@ -125,6 +130,7 @@ export function createContainer() {
   const scorecardHandler = createScorecardHandler(scorecardService, permissionMiddleware);
   const metropolitanHandler = createMetropolitanHandler(metropolitanService, permissionMiddleware);
   const routeProposalHandler = createRouteProposalHandler(proposalService, permissionMiddleware);
+  const trafficHandler = createTrafficHandler(trafficService, permissionMiddleware);
 
   return {
     getHandlers: () => ({
@@ -138,6 +144,7 @@ export function createContainer() {
       routeProposals: routeProposalHandler,
       scorecard: scorecardHandler,
       support: supportHandler,
+      traffic: trafficHandler,
     }),
     getCorsMiddleware: () => corsMiddleware,
   };
