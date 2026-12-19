@@ -13,6 +13,13 @@ bun --filter @lima-garbage/api test
 bun --filter @lima-garbage/database test
 ```
 
+The API runner passes extra arguments to `bun test`, so a file name runs one
+file:
+
+```sh
+bun --filter @lima-garbage/api test support.test.ts
+```
+
 ## Test database
 
 Each run starts an in-memory [PGlite](https://pglite.dev) database, applies

@@ -70,11 +70,14 @@ try {
   });
   await waitForServer(`${env.API_BASE_URL}/health`);
 
-  const tests = Bun.spawn(['bun', 'test', '--sequential', '--timeout', TIMEOUT_MS.toString()], {
-    env,
-    stderr: 'inherit',
-    stdout: 'inherit',
-  });
+  const tests = Bun.spawn(
+    ['bun', 'test', '--sequential', '--timeout', TIMEOUT_MS.toString(), ...process.argv.slice(2)],
+    {
+      env,
+      stderr: 'inherit',
+      stdout: 'inherit',
+    },
+  );
   code = await tests.exited;
 } finally {
   server?.kill();
