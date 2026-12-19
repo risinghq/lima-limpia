@@ -37,7 +37,12 @@ Marketplace. The integration sets two values:
 The API uses `DATABASE_URL`. `db:migrate` uses `DATABASE_URL_UNPOOLED` when it
 is set, since a migration needs a session connection.
 
-Migrate production from a file that holds the production values:
+The hosted deployment migrates itself: the `Migrate` workflow runs `db:migrate`
+when a push to master changes `packages/database/migrations`, with the
+repository secret `DATABASE_URL_UNPOOLED`. Run it by hand from the Actions tab
+when needed.
+
+To migrate another deployment, use a file that holds its production values:
 
 ```sh
 vercel env pull .env.production --environment production
