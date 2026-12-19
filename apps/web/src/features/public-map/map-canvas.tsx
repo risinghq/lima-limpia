@@ -100,10 +100,59 @@ function routeBounds(route: PublicRouteDetail): maplibregl.LngLatBoundsLike | nu
   return bounds;
 }
 
+/** Width at zoom 11 and zoom 18, scaled by a feature expression. */
+function widthByZoom(scale: maplibregl.ExpressionSpecification, near: number, far: number) {
+  return [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    11,
+    ['*', scale, near],
+    18,
+    ['*', scale, far],
+  ] as maplibregl.ExpressionSpecification;
+}
+
+/** A white chevron pointing right, which `symbol-placement: line` turns along the route. */
+function arrowImage(): ImageData {
+  const size = 24;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) {
+    return new ImageData(size, size);
+  }
+  context.strokeStyle = '#ffffff';
+  context.lineWidth = 3.5;
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.beginPath();
+  context.moveTo(9, 6);
+  context.lineTo(16, 12);
+  context.lineTo(9, 18);
+  context.stroke();
+  return context.getImageData(0, 0, size, size);
+}
+
 function addLayers(map: maplibregl.Map): void {
   map.addSource('route', { type: 'geojson', data: EMPTY });
   map.addSource('stops', { type: 'geojson', data: EMPTY });
   map.addSource('trucks', { type: 'geojson', data: EMPTY });
+  map.addImage('route-arrow', arrowImage(), { pixelRatio: 2 });
+  // A white casing separates the line from the basemap, and the core stays translucent so the
+  // street it follows shows through. Widths grow with zoom so the line never swallows a block.
+  map.addLayer({
+    id: 'route-casing',
+    type: 'line',
+    source: 'route',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': '#ffffff',
+      'line-width': widthByZoom(['case', ['get', 'selected'], 1, 0.6], 3, 5),
+      'line-opacity': ['case', ['get', 'muted'], 0.25, 0.9],
+    },
+  });
   map.addLayer({
     id: 'route-line',
     type: 'line',
@@ -111,8 +160,23 @@ function addLayers(map: maplibregl.Map): void {
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
       'line-color': PRIMARY,
-      'line-width': ['case', ['get', 'selected'], 6, 3.5],
-      'line-opacity': ['case', ['get', 'muted'], 0.3, ['get', 'selected'], 0.95, 0.7],
+      'line-width': widthByZoom(['case', ['get', 'selected'], 1, 0.6], 1.5, 3),
+      'line-opacity': ['case', ['get', 'muted'], 0.3, ['get', 'selected'], 0.85, 0.65],
+    },
+  });
+  map.addLayer({
+    id: 'route-direction',
+    type: 'symbol',
+    source: 'route',
+    filter: ['get', 'selected'],
+    minzoom: 13,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 90,
+      'icon-image': 'route-arrow',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.7, 18, 1],
+      'icon-allow-overlap': true,
+      'icon-rotation-alignment': 'map',
     },
   });
   map.addLayer({
