@@ -149,6 +149,34 @@ describe('public positions', () => {
   });
 });
 
+describe('silent trucks', () => {
+  const silentTrucks = async () => {
+    const response =
+      await client.get<SuccessResponse<Array<{ truck_id: string; last_seen_at: string | null }>>>(
+        '/public/silent-trucks',
+      );
+    expect(response.status).toBe(HTTP_STATUS.OK);
+    return new Map(response.data.data.map((truck) => [truck.truck_id, truck]));
+  };
+  const setFixAge = (truckId: string, minutes: number) =>
+    db.query(`UPDATE truck_current_location SET recorded_at = NOW() - make_interval(mins => $2) WHERE truck_id = $1`, [
+      truckId,
+      minutes,
+    ]);
+
+  test('lists a run whose last fix is stale, and drops it once the truck reports again', async () => {
+    expect((await silentTrucks()).size).toBe(0);
+
+    await setFixAge(fx.a.truckId, 20);
+    const stale = await silentTrucks();
+    expect([...stale.keys()]).toEqual([fx.a.truckId]);
+    expect(stale.get(fx.a.truckId)?.last_seen_at).not.toBeNull();
+
+    await setFixAge(fx.a.truckId, 0);
+    expect((await silentTrucks()).size).toBe(0);
+  });
+});
+
 describe('public arrivals', () => {
   test('a live truck before the point arrives in the planned time for the path between them', async () => {
     const arrivals = await arrivalsAt(routeEnd(fx.a.center));

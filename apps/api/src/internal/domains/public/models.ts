@@ -38,6 +38,13 @@ export interface PublicPosition {
   minutes_behind: number;
 }
 
+export interface SilentTruck {
+  route_id: string;
+  truck_id: string;
+  truck_name: string;
+  last_seen_at: Date | null;
+}
+
 export interface RoutePassingPoint {
   route_id: string;
   route_name: string;

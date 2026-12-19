@@ -122,6 +122,14 @@ export function lateText(minutesBehind: number): string {
   return `Va ${Math.round(minutesBehind)} min retrasado`;
 }
 
+/** "Sin señal hace 25 min": how long a run has sent no fix. */
+export function silentText(lastSeenAt: string | null, now = Date.now()): string {
+  if (lastSeenAt === null) {
+    return 'Sin señal desde que salió';
+  }
+  return `Sin señal hace ${Math.max(1, Math.round((now - new Date(lastSeenAt).getTime()) / 60_000))} min`;
+}
+
 export function truckCount(count: number): string {
   if (count === 0) {
     return 'Ningún camión en ruta ahora';

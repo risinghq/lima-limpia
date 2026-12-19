@@ -4,7 +4,14 @@ import { points } from '@/internal/shared/database/points';
 import type { Tenant } from '@/internal/shared/tenancy/tenant';
 
 import { expectedProgress, minutesBehind } from '../delays/plan';
-import type { PublicDistrict, PublicPosition, PublicRoute, PublicRouteDetail, RoutePassingPoint } from './models';
+import type {
+  PublicDistrict,
+  PublicPosition,
+  PublicRoute,
+  PublicRouteDetail,
+  RoutePassingPoint,
+  SilentTruck,
+} from './models';
 
 /** A fix older than this does not count as a truck on the street. */
 const LIVE_FIX = sql.raw(`INTERVAL '10 minutes'`);
@@ -77,6 +84,18 @@ export const PublicQueries = {
     ) plan
     WHERE ra.status = 'active' AND tcl.recorded_at > NOW() - ${LIVE_FIX} AND ${t.filter('tcl')}
     ORDER BY ra.route_id, t.name
+  `,
+  // Active runs that began over ten minutes ago and have no live fix. A truck that stopped sending never
+  // opens a delay, so the map would otherwise show nothing for it.
+  findSilentTrucks: (t: Tenant) => sql<SilentTruck>`
+    SELECT ra.route_id, tr.id AS truck_id, tr.name AS truck_name, tcl.recorded_at AS last_seen_at
+    FROM route_assignment ra
+    JOIN truck tr ON tr.id = ra.truck_id
+    LEFT JOIN truck_current_location tcl ON tcl.truck_id = ra.truck_id AND tcl.route_assignment_id = ra.id
+    WHERE ra.status = 'active' AND ${t.filter('ra')}
+      AND ra.scheduled_start_time < LOCALTIMESTAMP - ${LIVE_FIX}
+      AND (tcl.recorded_at IS NULL OR tcl.recorded_at <= NOW() - ${LIVE_FIX})
+    ORDER BY ra.route_id, tr.name
   `,
   // One row per active route whose path passes within `radiusM` meters of the point, and one more per live
   // truck on it. Fractions are positions along the path from 0 at the start to 1 at the end.

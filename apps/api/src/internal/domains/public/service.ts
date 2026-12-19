@@ -2,7 +2,7 @@ import { allOrganizations } from '@/internal/shared/tenancy/scope';
 import { NotFoundError } from '@/internal/shared/utils/errors';
 
 import { arrivalsAt } from './arrivals';
-import type { Arrival, PublicDistrict, PublicPosition, PublicRoute, PublicRouteDetail } from './models';
+import type { Arrival, PublicDistrict, PublicPosition, PublicRoute, PublicRouteDetail, SilentTruck } from './models';
 import type { PublicRepository } from './repository';
 
 /** A route counts as passing a point when its path comes this close. */
@@ -41,6 +41,10 @@ export class PublicService {
 
   getPositions(): Promise<PublicPosition[]> {
     return this.publicRepo.findLivePositions(allOrganizations);
+  }
+
+  getSilentTrucks(): Promise<SilentTruck[]> {
+    return this.publicRepo.findSilentTrucks(allOrganizations);
   }
 
   async getArrivals(point: { lat: number; lng: number }, now = new Date()): Promise<Arrival[]> {
