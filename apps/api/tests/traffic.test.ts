@@ -105,7 +105,7 @@ describe('GET /admin/traffic/routes/{id}', () => {
     expect(monday).toMatchObject({ day_of_week: MONDAY, scheduled_start: '18:00' });
     expect(monday?.expected_minutes).toBeGreaterThan(free_flow_minutes);
     expect(monday?.saving_minutes).toBeGreaterThan(0);
-    expect(monday?.best_start < '18:00').toBe(true);
+    expect(monday?.best_start).toBeLessThan('18:00');
     expect(monday?.best_minutes).toBe((monday?.expected_minutes ?? 0) - (monday?.saving_minutes ?? 0));
   });
 
