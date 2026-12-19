@@ -5,11 +5,18 @@ Vercel project.
 
 ## API
 
-The Vercel project `waste-api` deploys from its Git integration. `master` goes
-to production at `https://lima-api.vercel.app`. Other branches get no
-deployment.
+The Vercel project `waste-api` deploys from its Git integration. The `deploy`
+branch goes to production at `https://lima-api.vercel.app`. Other branches get
+no deployment.
 
-[`vercel.json`](../apps/api/vercel.json) skips a `master` build when nothing
+Every build counts toward the Hobby plan's 100 a day, including a build that
+`ignoreCommand` skips, so master does not deploy on each merge. The
+[`Deploy` workflow](../.github/workflows/deploy.yml) fast-forwards `deploy` to
+master every three hours, and after each `Migrate` run, when `apps/api`,
+`apps/web`, `packages` or `bun.lock` changed. Run it from the Actions tab to
+deploy at once. Both Vercel projects use `deploy` as their production branch.
+
+[`vercel.json`](../apps/api/vercel.json) skips a `deploy` build when nothing
 under `apps/api`, `packages/database`, `packages/email` or `bun.lock` changed.
 It runs the functions in São Paulo (`gru1`), next to the database.
 
