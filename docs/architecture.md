@@ -17,15 +17,15 @@ flowchart LR
     database[packages/database<br/>schema and migrations] -. applied by tooling .-> postgres
 ```
 
-| Path                | Responsibility                                                                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/api`          | The Hono application: authentication, authorization, validation, business rules, and persistence.                                                                     |
+| Path                | Responsibility                                                                                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`          | The Hono application: authentication, authorization, validation, business rules, and persistence.                                                                 |
 | `apps/web`          | Next.js dashboard and the public map at `/`. Server components and server actions call the API and pass the session cookie through. `src/proxy.ts` guards routes. |
-| `apps/android`      | Kotlin and Compose apps. `core` holds the API client, with models generated from `apps/api/openapi.json`; `driver` and `citizen` are the apps.                        |
-| `apps/ios`          | The SwiftUI citizen app. The `LimaKit` package holds the API client, generated from `apps/api/openapi.json`, and the logic, tested on Linux and macOS.                |
-| `packages/database` | Drizzle schema, migrations, the shared Better Auth setup, and the `setup:*` and `db:seed` scripts.                                                                    |
-| `packages/email`    | React Email templates and the `renderPasswordReset` renderer the API calls.                                                                                           |
-| `datasets`          | Marimo notebooks. They share no code with the rest.                                                                                                                   |
+| `apps/android`      | Kotlin and Compose apps. `core` holds the API client, with models generated from `apps/api/openapi.json`; `driver` and `citizen` are the apps.                    |
+| `apps/ios`          | The SwiftUI citizen app. The `LimaKit` package holds the API client, generated from `apps/api/openapi.json`, and the logic, tested on Linux and macOS.            |
+| `packages/database` | Drizzle schema, migrations, the shared Better Auth setup, and the `setup:*` and `db:seed` scripts.                                                                |
+| `packages/email`    | React Email templates and the `renderPasswordReset` renderer the API calls.                                                                                       |
+| `datasets`          | Marimo notebooks. They share no code with the rest.                                                                                                               |
 
 Only `apps/api` imports `@lima-garbage/database`. The web, citizen and Android
 apps reach data through the API.
