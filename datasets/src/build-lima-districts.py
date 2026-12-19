@@ -5,10 +5,14 @@ Inputs are ogr2ogr extracts of the Geofabrik Peru file (see docs/sample-data.md)
 Data: OpenStreetMap contributors, ODbL 1.0.
 """
 
-import itertools, json, sys
-from shapely.geometry import Point, box, mapping, shape
+import itertools
+import json
+import sys
+
 from shapely import coverage_simplify
+from shapely.geometry import Point, box, mapping, shape
 from shapely.ops import polygonize, unary_union
+
 
 BBOX = box(-77.30, -12.50, -76.40, -11.60)
 INLAND = Point(-77.03, -12.046)
@@ -17,12 +21,13 @@ OVERLAP_DEGREES2 = 1e-9
 
 
 def read(path):
-    return json.load(open(path))["features"]
+    with open(path) as source:
+        return json.load(source)["features"]
 
 
 def land_of(coastline_path):
     lines = [shape(f["geometry"]).intersection(BBOX) for f in read(coastline_path)]
-    pieces = list(polygonize(unary_union(lines + [BBOX.boundary])))
+    pieces = list(polygonize(unary_union([*lines, BBOX.boundary])))
     land = [p for p in pieces if p.contains(INLAND)]
     if len(land) != 1:
         raise SystemExit(f"expected one land polygon, found {len(land)}")
@@ -52,21 +57,22 @@ def main(admin_path, coast_path, out_path):
         if overlap.area > OVERLAP_DEGREES2:
             bigger = a if shapes[a].area >= shapes[b].area else b
             smaller = b if bigger == a else a
-            print(
-                f"overlap {a}/{b}: {overlap.area * 1.2e4:.3f} km2 taken from {bigger}"
+            sys.stderr.write(
+                f"overlap {a}/{b}: {overlap.area * 1.2e4:.3f} km2 taken from {bigger}\n"
             )
             shapes[bigger] = shapes[bigger].difference(shapes[smaller])
     ubigeos = sorted(shapes)
     simplified = coverage_simplify([shapes[u] for u in ubigeos], SIMPLIFY_DEGREES)
     features = [
         {"type": "Feature", "properties": {"IDDIST": u}, "geometry": mapping(g)}
-        for u, g in zip(ubigeos, simplified)
+        for u, g in zip(ubigeos, simplified, strict=True)
     ]
     text = json.dumps(
         {"type": "FeatureCollection", "features": features}, separators=(",", ":")
     )
-    open(out_path, "w").write(text)
-    print(len(features), "districts,", len(text) // 1024, "KB")
+    with open(out_path, "w") as out:
+        out.write(text)
+    sys.stderr.write(f"{len(features)} districts, {len(text) // 1024} KB\n")
 
 
 main(*sys.argv[1:4])
