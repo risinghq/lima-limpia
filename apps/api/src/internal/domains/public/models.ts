@@ -17,6 +17,12 @@ export interface PublicRouteDetail extends PublicRoute {
   stops: { sequence_order: number; lat: number; lng: number; street_name: string | null }[];
 }
 
+export interface PublicDistrict {
+  municipality_id: string;
+  municipality_name: string;
+  area: { type: 'MultiPolygon'; coordinates: unknown[] };
+}
+
 export interface PublicPosition {
   route_id: string;
   truck_id: string;

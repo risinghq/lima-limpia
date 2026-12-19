@@ -1,6 +1,6 @@
 'use client';
 
-import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
+import type { Arrival, LatLng, PublicDistrict, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 import { IconArrowLeft, IconCurrentLocation, IconSearch, IconShare2, IconX } from '@tabler/icons-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -21,15 +21,17 @@ const MapCanvas = dynamic(() => import('./map-canvas').then((m) => m.MapCanvas),
 
 interface PublicMapProps {
   routes: PublicRouteDetail[] | null;
+  districts: PublicDistrict[] | null;
   initialView: MapView;
 }
 
 const NO_POSITIONS: PublicPosition[] = [];
 const NO_ROUTES: PublicRouteDetail[] = [];
+const NO_DISTRICTS: PublicDistrict[] = [];
 // Relative times ("hace 20 s", "Pasa hoy") refresh as often as truck positions do.
 const CLOCK_INTERVAL_MS = 5000;
 
-export function PublicMap({ routes, initialView }: PublicMapProps) {
+export function PublicMap({ routes, districts, initialView }: PublicMapProps) {
   const [view, setView] = useState(initialView);
   const positions = usePositions();
   const route = useMemo(
@@ -55,6 +57,7 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
         <MapCanvas
           positions={trucks}
           routes={routes ?? NO_ROUTES}
+          districts={districts ?? NO_DISTRICTS}
           selected={view.routeId}
           point={view.point}
           onPick={pick}

@@ -2360,6 +2360,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/public/districts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The limit of every district that has loaded one, for drawing on the map */
+    get: operations['listPublicDistricts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/public/routes/{id}': {
     parameters: {
       query?: never;
@@ -2824,6 +2841,16 @@ export interface components {
         lng: number;
         street_name: string | null;
       }[];
+    };
+    PublicDistrict: {
+      municipality_id: string;
+      municipality_name: string;
+      /** @description GeoJSON limit of the district, simplified for drawing */
+      area: {
+        /** @enum {string} */
+        type: 'MultiPolygon';
+        coordinates: unknown[];
+      };
     };
     PublicPosition: {
       route_id: string;
@@ -3329,6 +3356,28 @@ export interface operations {
         content: {
           'application/json': {
             data: components['schemas']['PublicRouteDetail'][];
+          };
+        };
+      };
+    };
+  };
+  listPublicDistricts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The districts */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['PublicDistrict'][];
           };
         };
       };

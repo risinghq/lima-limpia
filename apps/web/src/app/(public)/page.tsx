@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { parseMapView } from '@/features/public-map/params';
 import { PublicMap } from '@/features/public-map/public-map';
-import { getPublicRoutes } from '@/features/public-map/server';
+import { getDistricts, getPublicRoutes } from '@/features/public-map/server';
 import { ENV } from '@/lib/env';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -26,6 +26,10 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 export default async function MapPage({ searchParams }: { searchParams: SearchParams }) {
-  const [view, routes] = await Promise.all([searchParams.then(parseMapView), getPublicRoutes()]);
-  return <PublicMap routes={routes} initialView={view} />;
+  const [view, routes, districts] = await Promise.all([
+    searchParams.then(parseMapView),
+    getPublicRoutes(),
+    getDistricts(),
+  ]);
+  return <PublicMap routes={routes} districts={districts} initialView={view} />;
 }

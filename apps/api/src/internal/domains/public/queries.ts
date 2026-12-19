@@ -4,7 +4,7 @@ import { points } from '@/internal/shared/database/points';
 import type { Tenant } from '@/internal/shared/tenancy/tenant';
 
 import { expectedProgress, minutesBehind } from '../delays/plan';
-import type { PublicPosition, PublicRoute, PublicRouteDetail, RoutePassingPoint } from './models';
+import type { PublicDistrict, PublicPosition, PublicRoute, PublicRouteDetail, RoutePassingPoint } from './models';
 
 /** A fix older than this does not count as a truck on the street. */
 const LIVE_FIX = sql.raw(`INTERVAL '10 minutes'`);
@@ -26,7 +26,18 @@ const STOPS = sql`COALESCE(
          FROM route_waypoint rw WHERE rw.route_id = r.id),
         '[]'::json)`;
 
+/** About 20 m at Lima's latitude: district limits are drawn at city scale. */
+const DISTRICT_TOLERANCE = 0.0002;
+
 export const PublicQueries = {
+  findDistricts: (t: Tenant) => sql<PublicDistrict>`
+    SELECT o.id AS municipality_id, o.name AS municipality_name,
+      ST_AsGeoJSON(ST_Multi(ST_SimplifyPreserveTopology(mb.area, ${DISTRICT_TOLERANCE})), 5)::json AS area
+    FROM municipality_boundary mb
+    JOIN organization o ON o.id = mb.organization_id
+    WHERE ${t.filter('mb')}
+    ORDER BY o.name
+  `,
   findNetwork: (t: Tenant) => sql<PublicRouteDetail>`
     SELECT r.id, r.name, r.estimated_duration_minutes, o.id AS municipality_id, o.name AS municipality_name,
       ${SCHEDULES} AS schedules, ${OVERVIEW_PATH} AS path, ${STOPS} AS stops

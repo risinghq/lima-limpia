@@ -105,6 +105,23 @@ describe('public routes', () => {
     expect(response.data.data.map((route) => route.id)).toContain(fx.b.routeId);
   });
 
+  test('every district carries its limit as a closed polygon, cached', async () => {
+    const response =
+      await client.get<
+        SuccessResponse<Array<{ municipality_id: string; area: { type: string; coordinates: number[][][][] } }>>
+      >('/public/districts');
+
+    expect(response.status).toBe(HTTP_STATUS.OK);
+    expect(response.headers.get('cache-control')).toContain('s-maxage=300');
+    const own = response.data.data.find((district) => district.municipality_id === fx.a.organizationId);
+    expect(own?.area.type).toBe('MultiPolygon');
+    const ring = own?.area.coordinates[0]?.[0] ?? [];
+    expect(ring[0]).toEqual(ring.at(-1));
+    const lngs = ring.map(([lng]) => lng ?? 0);
+    expect(Math.min(...lngs)).toBeCloseTo(fx.a.center.lng - 0.03, 4);
+    expect(response.data.data.map((district) => district.municipality_id)).toContain(fx.b.organizationId);
+  });
+
   test('an unknown route is not found', async () => {
     const response = await client.get(`/public/routes/${crypto.randomUUID()}`);
 
