@@ -25,6 +25,9 @@ import { MunicipalityRepository } from '@/internal/domains/municipalities/reposi
 import { createPublicHandler } from '@/internal/domains/public/handler';
 import { PublicRepository } from '@/internal/domains/public/repository';
 import { PublicService } from '@/internal/domains/public/service';
+import { createRoutePlanningHandler } from '@/internal/domains/route-planning/handler';
+import { RoutePlanningRepository } from '@/internal/domains/route-planning/repository';
+import { RoutePlanningService } from '@/internal/domains/route-planning/service';
 import { createRouteProposalHandler } from '@/internal/domains/route-proposals/handler';
 import { RouteProposalRepository } from '@/internal/domains/route-proposals/repository';
 import { RouteProposalService } from '@/internal/domains/route-proposals/service';
@@ -69,6 +72,7 @@ export function createContainer() {
   const publicRepo = new PublicRepository(db);
   const metropolitanRepo = new MetropolitanRepository(db);
   const proposalRepo = new RouteProposalRepository(db);
+  const planningRepo = new RoutePlanningRepository(db);
   const trafficRepo = new TrafficRepository(db);
   const alertRepo = new AlertRepository(db);
 
@@ -107,6 +111,7 @@ export function createContainer() {
   const metropolitanService = new MetropolitanService({ metropolitanRepo, scorecardService, truckRepo });
   const proposalService = new RouteProposalService({ proposalRepo, osrm });
   const trafficService = new TrafficService({ trafficRepo });
+  const planningService = new RoutePlanningService({ repo: planningRepo, osrm });
 
   const corsMiddleware = createCorsMiddleware(config);
   const authMiddleware = createAuthMiddleware(authService, supportRepo);
@@ -130,6 +135,7 @@ export function createContainer() {
   const scorecardHandler = createScorecardHandler(scorecardService, permissionMiddleware);
   const metropolitanHandler = createMetropolitanHandler(metropolitanService, permissionMiddleware);
   const routeProposalHandler = createRouteProposalHandler(proposalService, permissionMiddleware);
+  const planningHandler = createRoutePlanningHandler(planningService, permissionMiddleware);
   const trafficHandler = createTrafficHandler(trafficService, permissionMiddleware);
 
   return {
@@ -141,6 +147,7 @@ export function createContainer() {
       health: healthHandler,
       metropolitan: metropolitanHandler,
       public: publicHandler,
+      routePlanning: planningHandler,
       routeProposals: routeProposalHandler,
       scorecard: scorecardHandler,
       support: supportHandler,

@@ -1517,6 +1517,160 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/route-plans/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Measure a drawn route on the streets: distance, time, residents reached and drop-off points */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['RoutePlanPreviewRequest'];
+        };
+      };
+      responses: {
+        /** @description The measured route */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['RoutePlanPreview'];
+            };
+          };
+        };
+        /** @description The request does not match its schema */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ValidationError'];
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The routing engine failed */
+        502: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description No routing engine is configured */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/route-plans/uncovered': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The areas with the most residents that no active route passes */
+    get: {
+      parameters: {
+        query?: {
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Areas, most residents first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['UncoveredArea'][];
+            };
+          };
+        };
+        /** @description The request does not match its schema */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ValidationError'];
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/admin/route-proposals': {
     parameters: {
       query?: never;
@@ -3014,6 +3168,33 @@ export interface components {
         /** @description Trucks needed minus trucks held */
         truck_gap: number | null;
       })[];
+    };
+    RoutePlanPreview: {
+      /** @description The street path through the points, in driving order */
+      path: {
+        lat: number;
+        lng: number;
+      }[];
+      distance_m: number;
+      duration_s: number;
+      /** @description Residents who live within reach of the path */
+      residents: number;
+      /** @description Of those, residents no active route already serves */
+      uncovered_residents: number;
+      /** @description Uncovered residents served per kilometre driven */
+      residents_per_km: number;
+      /** @description Drop-off points the route would get */
+      collection_points: number;
+    };
+    RoutePlanPreviewRequest: {
+      start: components['schemas']['Coordinate'];
+      waypoints: components['schemas']['Coordinate'][];
+      depot?: components['schemas']['Coordinate'];
+    };
+    UncoveredArea: {
+      lat: number;
+      lng: number;
+      residents: number;
     };
     RouteProposal: components['schemas']['RouteProposalSummary'] & {
       /** @description The road path of the current order */
