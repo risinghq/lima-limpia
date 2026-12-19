@@ -70,7 +70,7 @@ export default async function RoutePage({ params }: RoutePageProps) {
                   </div>
                 }
               >
-                <ScorecardMapWrapper path={published.path} />
+                <ScorecardMapWrapper path={route.path} />
               </ErrorBoundary>
             )}
           </div>

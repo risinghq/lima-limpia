@@ -1,25 +1,6 @@
 import Testing
 @testable import LimaKit
 
-// An L: 0.01° north, then 0.01° east. Near the equator both legs are about the same length.
-private let path = [LatLng(0, 0), LatLng(0.01, 0), LatLng(0.01, 0.01)]
-
-@Test func aPointBesideThePathMapsToTheNearestSpotAlongIt() {
-  #expect(abs(StreetTimeline.fractionAlong(path, LatLng(0.005, 0.001)) - 0.25) < 0.01)
-  #expect(abs(StreetTimeline.fractionAlong(path, LatLng(0.011, 0.005)) - 0.75) < 0.01)
-  #expect(abs(StreetTimeline.fractionAlong(path, LatLng(0.02, 0.02)) - 1) < 0.0001)
-}
-
-@Test func consecutiveStopsOnOneStreetMergeAndUnnamedStopsGetANumber() {
-  let stops = [("Av. Arequipa", LatLng(0.002, 0)), ("Av. Arequipa", LatLng(0.006, 0)), (nil, LatLng(0.01, 0.002)), ("Jr. Ica", LatLng(0.01, 0.008))]
-    .enumerated().map { Stop(order: $0.offset, point: $0.element.1, streetName: $0.element.0) }
-
-  let steps = StreetTimeline.steps(path: path, stops: stops)
-
-  #expect(steps.map(\.name) == ["Av. Arequipa", "Punto 3", "Jr. Ica"])
-  #expect(steps.map { ($0.fraction * 10).rounded() / 10 } == [0.1, 0.6, 0.9])
-}
-
 private let monday = Day(year: 2026, month: 12, day: 14)
 
 @Test func theFirstRoundStartsAOneDayStreak() {

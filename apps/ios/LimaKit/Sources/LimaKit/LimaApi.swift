@@ -199,8 +199,9 @@ extension RouteDetail {
   init(_ dto: Components.Schemas.PublicRouteDetail) {
     self.init(
       route: Route(dto.value1),
-      path: dto.value2.path.map { LatLng($0.lat, $0.lng) },
-      stops: dto.value2.stops.map { Stop(order: $0.sequenceOrder, point: LatLng($0.lat, $0.lng), streetName: $0.streetName) }
+      stops: dto.value2.stops.map {
+        Stop(order: $0.sequenceOrder, point: LatLng($0.lat, $0.lng), name: $0.name, arrivalOffsetMinutes: $0.arrivalOffsetMinutes, windowMinutes: $0.windowMinutes)
+      }
     )
   }
 }

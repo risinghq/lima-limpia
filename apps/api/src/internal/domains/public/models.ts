@@ -13,8 +13,14 @@ export interface PublicRoute {
 }
 
 export interface PublicRouteDetail extends PublicRoute {
-  path: { lat: number; lng: number }[];
-  stops: { sequence_order: number; lat: number; lng: number; street_name: string | null }[];
+  stops: {
+    sequence_order: number;
+    lat: number;
+    lng: number;
+    name: string;
+    arrival_offset_minutes: number;
+    window_minutes: number;
+  }[];
 }
 
 export interface PublicDistrict {

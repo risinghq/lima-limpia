@@ -1,3 +1,4 @@
+import { RouteQueries } from '@/internal/domains/routes/queries';
 import type { OrganizationScope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
 
@@ -64,6 +65,8 @@ export class RouteProposalRepository extends TenantRepository {
 
       await tx.write((t) => RouteProposalQueries.reorderWaypoints(t, id));
       await tx.write((t) => RouteProposalQueries.applyPath(t, id, userId));
+      await tx.write((t) => RouteQueries.deleteCollectionPoints(t, proposal.route_id));
+      await tx.write((t) => RouteQueries.insertCollectionPoints(t, proposal.route_id));
       await tx.write((t) => RouteProposalQueries.decide(t, id, 'approved', userId));
       await tx.write((t) => RouteProposalQueries.rejectOtherPending(t, proposal.route_id, id, userId));
       return 'approved';

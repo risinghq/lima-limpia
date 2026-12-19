@@ -157,7 +157,7 @@ permission in the last column. The roles are defined in
 | `GET`    | `/api/admin/trucks`               | List active trucks and their current assignment data.            | owner, admin, supervisor |
 | `POST`   | `/api/admin/trucks`               | Create a truck with `name` and `license_plate`.                  | owner, admin             |
 | `DELETE` | `/api/admin/trucks/:id`           | Deactivate a truck.                                              | owner, admin             |
-| `GET`    | `/api/admin/routes`               | List active routes.                                              | owner, admin, supervisor |
+| `GET`    | `/api/admin/routes`               | List active routes, each with its simplified `path`.             | owner, admin, supervisor |
 | `POST`   | `/api/admin/routes`               | Create a route with coordinates, duration, and waypoints.        | owner, admin, supervisor |
 | `GET`    | `/api/admin/routes/:id/waypoints` | List a route's waypoints.                                        | owner, admin, supervisor |
 | `PATCH`  | `/api/admin/routes/:id/depot`     | Place or clear a route's depot and redraw its path.              | owner, admin, supervisor |
@@ -238,7 +238,7 @@ public map.
 | Method | Path                      | Description                                                                  |
 | ------ | ------------------------- | ---------------------------------------------------------------------------- |
 | `GET`  | `/api/public/routes`      | List active routes with their municipality and weekly schedule.              |
-| `GET`  | `/api/public/routes/{id}` | One active route with the points of its path and its stops in order.         |
+| `GET`  | `/api/public/routes/{id}` | One active route with its collection points in order, without its path.      |
 | `GET`  | `/api/public/positions`   | Trucks with a fix in the last 10 minutes, and their progress along the path. |
 | `GET`  | `/api/public/arrivals`    | Arrivals at `lat` and `lng` for each route that passes within 200 m.         |
 | `GET`  | `/api/public/districts`   | The limit of each district as a `MultiPolygon`, simplified to about 20 m.    |
@@ -248,8 +248,11 @@ public map.
 `GET /api/admin/traffic/routes/{id}` are described in [Traffic](traffic.md).
 
 A path runs from the route's start through its waypoints in `sequence_order`.
-`positions` is cached for 5 seconds. Each position carries `expected_lat`,
-`expected_lng` and `minutes_behind`, described in
+Only staff read it. The public map shows collection points: named stops about
+every 300 m along the path, each with `arrival_offset_minutes` from the start
+and a `window_minutes` margin. Creating a route, moving its depot and approving
+a proposal rebuild them. `positions` is cached for 5 seconds. Each position
+carries `expected_lat`, `expected_lng` and `minutes_behind`, described in
 [Route tracking](route-tracking.md).
 
 An arrival has one of four statuses:

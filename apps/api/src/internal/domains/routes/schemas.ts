@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
+import { CoordinateSchema } from '@/internal/shared/utils/openapi';
 import { CommonSchemas } from '@/internal/shared/utils/validation';
 
 export const WaypointSchema = z.object({
@@ -74,4 +75,5 @@ export const RouteSchema = z
 export const RouteWithDetailsSchema = RouteSchema.extend({
   created_by_name: z.string().nullish(),
   waypoint_count: z.number().int(),
+  path: z.array(CoordinateSchema).openapi({ description: "The truck's road path. Only staff see it" }),
 }).openapi('RouteWithDetails');

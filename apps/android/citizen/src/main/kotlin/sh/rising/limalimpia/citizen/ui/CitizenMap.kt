@@ -32,8 +32,6 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
-import org.maplibre.android.style.layers.LineLayer
-import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.circleColor
 import org.maplibre.android.style.layers.PropertyFactory.circleRadius
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
@@ -41,15 +39,10 @@ import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
 import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
 import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
 import org.maplibre.android.style.layers.PropertyFactory.iconImage
-import org.maplibre.android.style.layers.PropertyFactory.lineCap
-import org.maplibre.android.style.layers.PropertyFactory.lineColor
-import org.maplibre.android.style.layers.PropertyFactory.lineJoin
-import org.maplibre.android.style.layers.PropertyFactory.lineWidth
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
-import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import sh.rising.limalimpia.citizen.GeoPoint
 import sh.rising.limalimpia.citizen.R
@@ -61,7 +54,6 @@ import sh.rising.limalimpia.core.model.PublicRouteDetail
 private const val STYLE_URL = "https://tiles.openfreemap.org/styles/positron"
 private val LIMA_CENTER = LatLng(-12.0464, -77.0428)
 
-private const val ROUTE = "route"
 private const val STOPS = "stops"
 private const val TRUCKS = "trucks"
 private const val PICKUP = "pickup"
@@ -142,9 +134,6 @@ fun CitizenMap(
 
   LaunchedEffect(style, route) {
     style ?: return@LaunchedEffect
-    val path = route?.path.orEmpty().map { Point.fromLngLat(it.lng, it.lat) }
-    val line = if (path.size >= 2) listOf(Feature.fromGeometry(LineString.fromLngLats(path))) else emptyList()
-    style.source(ROUTE).setGeoJson(FeatureCollection.fromFeatures(line))
     val stops = route?.stops.orEmpty().map { Feature.fromGeometry(Point.fromLngLat(it.lng, it.lat)) }
     style.source(STOPS).setGeoJson(FeatureCollection.fromFeatures(stops))
   }
@@ -170,10 +159,10 @@ fun CitizenMap(
   // Frame the selected route; with none, the pickup point and the trucks
   // heading to it. Keyed on the truck ids, not their positions, so a poll
   // does not undo the user's panning; a settled sheet reframes.
-  LaunchedEffect(map, route?.path, pickup, approachingTruckIds, bottomPx) {
+  LaunchedEffect(map, route?.stops, pickup, approachingTruckIds, bottomPx) {
     map ?: return@LaunchedEffect
     val frame = when {
-      route != null -> route.path.map { LatLng(it.lat, it.lng) }
+      route != null -> route.stops.map { LatLng(it.lat, it.lng) }
       pickup != null -> listOf(LatLng(pickup.lat, pickup.lng)) +
         positions.filter { it.truckId in approachingTruckIds }.map { LatLng(it.lat, it.lng) }
       else -> emptyList()
@@ -217,31 +206,15 @@ private fun MapViewLifecycle(mapView: MapView) {
 
 private fun addLayers(context: Context, style: Style, routeColor: Color) {
   val empty = FeatureCollection.fromFeatures(emptyList())
-  listOf(ROUTE, STOPS, TRUCKS, PICKUP).forEach { style.addSource(GeoJsonSource(it, empty)) }
+  listOf(STOPS, TRUCKS, PICKUP).forEach { style.addSource(GeoJsonSource(it, empty)) }
   ContextCompat.getDrawable(context, R.drawable.ic_truck)?.let { style.addImage(TRUCK_ICON, it.toBitmap()) }
 
   val brand = routeColor.toArgb()
   style.addLayer(
-    LineLayer("route-casing", ROUTE).withProperties(
-      lineColor(android.graphics.Color.WHITE),
-      lineWidth(9f),
-      lineCap(Property.LINE_CAP_ROUND),
-      lineJoin(Property.LINE_JOIN_ROUND),
-    ),
-  )
-  style.addLayer(
-    LineLayer("route-line", ROUTE).withProperties(
-      lineColor(brand),
-      lineWidth(5f),
-      lineCap(Property.LINE_CAP_ROUND),
-      lineJoin(Property.LINE_JOIN_ROUND),
-    ),
-  )
-  style.addLayer(
     CircleLayer("stops", STOPS).withProperties(
-      circleRadius(3.5f),
-      circleColor(android.graphics.Color.WHITE),
-      circleStrokeColor(brand),
+      circleRadius(6f),
+      circleColor(brand),
+      circleStrokeColor(android.graphics.Color.WHITE),
       circleStrokeWidth(2f),
     ),
   )

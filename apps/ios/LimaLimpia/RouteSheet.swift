@@ -1,7 +1,7 @@
 import LimaKit
 import SwiftUI
 
-/// One route in the map panel: when it reaches the pickup point, its trucks, its streets in
+/// One route in the map panel: when it reaches the pickup point, its trucks, its collection points in
 /// order and its weekly schedule.
 struct RouteSheet: View {
   @Environment(CitizenModel.self) private var citizen
@@ -11,7 +11,7 @@ struct RouteSheet: View {
 
   enum Tab: String, CaseIterable {
     case arrivals = "Llegadas"
-    case streets = "Calles"
+    case points = "Puntos"
     case schedule = "Horarios"
   }
 
@@ -49,7 +49,7 @@ struct RouteSheet: View {
         .padding(.bottom, 4)
         switch tab {
         case .arrivals: ArrivalsTab(routeId: routeId, trucks: trucks, now: now)
-        case .streets: StreetsTab(route: route, trucks: trucks)
+        case .points: PointsTab(route: route)
         case .schedule: ScheduleTab(route: route.route, now: now)
         }
       } else {
@@ -106,36 +106,30 @@ private struct ArrivalsTab: View {
   }
 }
 
-private struct StreetsTab: View {
+private struct PointsTab: View {
   let route: RouteDetail
-  let trucks: [TruckPosition]
 
   var body: some View {
-    let steps = StreetTimeline.steps(path: route.path, stops: route.stops.sorted { $0.order < $1.order })
-    // The furthest truck sets what is done: a street behind it has been collected.
-    let progress = trucks.map(\.progress).max()
-    if steps.isEmpty {
-      Hint("Esta ruta no tiene calles registradas.")
+    let points = route.stops.sorted { $0.order < $1.order }
+    if points.isEmpty {
+      Hint("Esta ruta no tiene puntos de recojo.")
     } else {
-      Text(progress == nil ? "Orden en que pasa el camión" : "Punto lleno: el camión ya pasó por esa calle")
+      Text("Saca tu basura en el punto más cercano, en este orden y horario")
         .font(.caption)
         .foregroundStyle(Palette.onSurfaceVariant)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-      ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
-        let passed = progress.map { step.fraction <= $0 } ?? false
-        HStack(spacing: 16) {
-          Circle()
-            .strokeBorder(Palette.primary, lineWidth: 2)
-            .background(Circle().fill(passed ? Palette.primary : .clear))
-            .frame(width: 12, height: 12)
-          Text(step.name)
-            .foregroundStyle(passed ? Palette.onSurfaceVariant : Palette.onSurface)
+      ForEach(points, id: \.order) { stop in
+        VStack(alignment: .leading, spacing: 2) {
+          Text(stop.name).foregroundStyle(Palette.onSurface)
+          Text("Pasa a los \(stop.arrivalOffsetMinutes) min de la salida, con \(stop.windowMinutes) min de margen")
+            .font(.caption)
+            .foregroundStyle(Palette.onSurfaceVariant)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(passed ? "Ya pasó" : "")
       }
     }
   }

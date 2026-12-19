@@ -99,20 +99,22 @@ function planFeatures(positions: PublicPosition[], routeId: string | null): Feat
   };
 }
 
-function lineFeatures(routes: PublicRouteDetail[], selected: string | null): FeatureCollection {
+/** Collection points of every route. The truck's path is staff-only, so the public map draws points. */
+function stopFeatures(routes: PublicRouteDetail[], selected: string | null): FeatureCollection {
   return {
     type: 'FeatureCollection',
-    features: routes
-      .filter((route) => route.path.length >= 2)
-      .map((route) => ({
-        type: 'Feature',
-        geometry: { type: 'LineString', coordinates: route.path.map(({ lat, lng }) => [lng, lat]) },
+    features: routes.flatMap((route) =>
+      route.stops.map(({ lat, lng, name }) => ({
+        type: 'Feature' as const,
+        geometry: { type: 'Point' as const, coordinates: [lng, lat] },
         properties: {
           routeId: route.id,
+          name,
           selected: route.id === selected,
           muted: selected !== null && route.id !== selected,
         },
       })),
+    ),
   };
 }
 
@@ -120,7 +122,7 @@ function networkBounds(routes: PublicRouteDetail[]): maplibregl.LngLatBoundsLike
   const bounds = new maplibregl.LngLatBounds();
   let any = false;
   for (const route of routes) {
-    for (const { lat, lng } of route.path) {
+    for (const { lat, lng } of route.stops) {
       bounds.extend([lng, lat]);
       any = true;
     }
@@ -129,7 +131,7 @@ function networkBounds(routes: PublicRouteDetail[]): maplibregl.LngLatBoundsLike
 }
 
 function routeBounds(route: PublicRouteDetail): maplibregl.LngLatBoundsLike | null {
-  const points = route.path.length > 0 ? route.path : route.stops;
+  const points = route.stops;
   if (points.length === 0) {
     return null;
   }
@@ -140,48 +142,11 @@ function routeBounds(route: PublicRouteDetail): maplibregl.LngLatBoundsLike | nu
   return bounds;
 }
 
-/** Width at zoom 11 and zoom 18, scaled by a feature expression. */
-function widthByZoom(scale: maplibregl.ExpressionSpecification, near: number, far: number) {
-  return [
-    'interpolate',
-    ['linear'],
-    ['zoom'],
-    11,
-    ['*', scale, near],
-    18,
-    ['*', scale, far],
-  ] as maplibregl.ExpressionSpecification;
-}
-
-/** A white chevron pointing right, which `symbol-placement: line` turns along the route. */
-function arrowImage(): ImageData {
-  const size = 24;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext('2d');
-  if (!context) {
-    return new ImageData(size, size);
-  }
-  context.strokeStyle = '#ffffff';
-  context.lineWidth = 3.5;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.beginPath();
-  context.moveTo(9, 6);
-  context.lineTo(16, 12);
-  context.lineTo(9, 18);
-  context.stroke();
-  return context.getImageData(0, 0, size, size);
-}
-
 function addLayers(map: maplibregl.Map): void {
   map.addSource('districts', { type: 'geojson', data: EMPTY });
-  map.addSource('route', { type: 'geojson', data: EMPTY });
   map.addSource('stops', { type: 'geojson', data: EMPTY });
   map.addSource('trucks', { type: 'geojson', data: EMPTY });
   map.addSource('plan', { type: 'geojson', data: EMPTY });
-  map.addImage('route-arrow', arrowImage(), { pixelRatio: 2 });
   // District limits sit under every route layer. They only frame the network, so they stay faint.
   map.addLayer({
     id: 'district-fill',
@@ -201,54 +166,25 @@ function addLayers(map: maplibregl.Map): void {
       'line-dasharray': [3, 2],
     },
   });
-  // A white casing separates the line from the basemap, and the core stays translucent so the
-  // street it follows shows through. Widths grow with zoom so the line never swallows a block.
-  map.addLayer({
-    id: 'route-casing',
-    type: 'line',
-    source: 'route',
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: {
-      'line-color': '#ffffff',
-      'line-width': widthByZoom(['case', ['get', 'selected'], 1, 0.6], 3, 5),
-      'line-opacity': ['case', ['get', 'muted'], 0.25, 0.9],
-    },
-  });
-  map.addLayer({
-    id: 'route-line',
-    type: 'line',
-    source: 'route',
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: {
-      'line-color': PRIMARY,
-      'line-width': widthByZoom(['case', ['get', 'selected'], 1, 0.6], 1.5, 3),
-      'line-opacity': ['case', ['get', 'muted'], 0.3, ['get', 'selected'], 0.85, 0.65],
-    },
-  });
-  map.addLayer({
-    id: 'route-direction',
-    type: 'symbol',
-    source: 'route',
-    filter: ['get', 'selected'],
-    minzoom: 13,
-    layout: {
-      'symbol-placement': 'line',
-      'symbol-spacing': 90,
-      'icon-image': 'route-arrow',
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.7, 18, 1],
-      'icon-allow-overlap': true,
-      'icon-rotation-alignment': 'map',
-    },
-  });
   map.addLayer({
     id: 'route-stops',
     type: 'circle',
     source: 'stops',
     paint: {
-      'circle-radius': 3,
+      'circle-radius': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        11,
+        ['case', ['get', 'selected'], 3, 2],
+        18,
+        ['case', ['get', 'selected'], 6, 4],
+      ],
       'circle-color': '#ffffff',
       'circle-stroke-color': PRIMARY,
-      'circle-stroke-width': 2,
+      'circle-stroke-width': ['case', ['get', 'selected'], 2, 1.5],
+      'circle-opacity': ['case', ['get', 'muted'], 0.4, 1],
+      'circle-stroke-opacity': ['case', ['get', 'muted'], 0.4, 1],
     },
   });
   // The plan marker is a hollow ring joined to the truck by a dashed line: "it should be here".
@@ -313,12 +249,10 @@ export function MapCanvas({ positions, routes, districts, selected, point, onPic
       showSpanishLabels(map);
       addLayers(map);
       const current = latest.current;
-      const route = current.routes.find((candidate) => candidate.id === current.selected);
       setData(map, 'districts', districtFeatures(current.districts));
       setData(map, 'trucks', truckFeatures(current.positions, current.selected));
       setData(map, 'plan', planFeatures(current.positions, current.selected));
-      setData(map, 'route', lineFeatures(current.routes, current.selected));
-      setData(map, 'stops', pointFeatures(route?.stops ?? []));
+      setData(map, 'stops', stopFeatures(current.routes, current.selected));
     });
     map.on('click', (event: maplibregl.MapMouseEvent) => {
       const truck = map.getLayer('trucks') && map.queryRenderedFeatures(event.point, { layers: ['trucks'] })[0];
@@ -326,22 +260,15 @@ export function MapCanvas({ positions, routes, districts, selected, point, onPic
         latest.current.onSelectRoute(String(truck.properties.routeId));
         return;
       }
-      const line =
-        map.getLayer('route-line') &&
-        map.queryRenderedFeatures(
-          [
-            [event.point.x - 6, event.point.y - 6],
-            [event.point.x + 6, event.point.y + 6],
-          ],
-          { layers: ['route-line'] },
-        )[0];
-      if (line) {
-        latest.current.onSelectRoute(String(line.properties.routeId));
+      const stop =
+        map.getLayer('route-stops') && map.queryRenderedFeatures(event.point, { layers: ['route-stops'] })[0];
+      if (stop) {
+        latest.current.onSelectRoute(String(stop.properties.routeId));
         return;
       }
       latest.current.onPick({ lat: event.lngLat.lat, lng: event.lngLat.lng });
     });
-    for (const layer of ['trucks', 'route-line']) {
+    for (const layer of ['trucks', 'route-stops']) {
       map.on('mouseenter', layer, () => {
         map.getCanvas().style.cursor = 'pointer';
       });
@@ -377,9 +304,7 @@ export function MapCanvas({ positions, routes, districts, selected, point, onPic
     if (!map) {
       return;
     }
-    const route = routes.find((candidate) => candidate.id === selected);
-    setData(map, 'route', lineFeatures(routes, selected));
-    setData(map, 'stops', pointFeatures(route?.stops ?? []));
+    setData(map, 'stops', stopFeatures(routes, selected));
   }, [routes, selected]);
 
   useEffect(() => {

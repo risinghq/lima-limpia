@@ -331,14 +331,15 @@ function StopList({ route }: { route: PublicRouteDetail }) {
   }
   return (
     <details className="rounded-lg border bg-card px-4 py-3">
-      <summary className="cursor-pointer text-sm font-medium">Paradas ({stops.length})</summary>
+      <summary className="cursor-pointer text-sm font-medium">Puntos de recojo ({stops.length})</summary>
       <ol className="mt-2 flex flex-col gap-1 text-sm">
         {stops.map((stop, index) => (
           <li key={stop.sequence_order} className="flex gap-3">
             <span className="w-6 text-end text-muted-foreground tabular-nums">{index + 1}</span>
-            <span className="min-w-0 flex-1 truncate" title={stop.street_name ?? undefined}>
-              {stop.street_name ?? 'Punto sin nombre'}
+            <span className="min-w-0 flex-1 truncate" title={stop.name}>
+              {stop.name}
             </span>
+            <span className="text-muted-foreground tabular-nums">+{stop.arrival_offset_minutes} min</span>
           </li>
         ))}
       </ol>

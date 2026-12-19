@@ -40,23 +40,25 @@ public struct Route: Hashable, Sendable, Identifiable {
 public struct Stop: Hashable, Sendable {
   public var order: Int
   public var point: LatLng
-  public var streetName: String?
+  public var name: String
+  public var arrivalOffsetMinutes: Int
+  public var windowMinutes: Int
 
-  public init(order: Int, point: LatLng, streetName: String?) {
+  public init(order: Int, point: LatLng, name: String, arrivalOffsetMinutes: Int, windowMinutes: Int) {
     self.order = order
     self.point = point
-    self.streetName = streetName
+    self.name = name
+    self.arrivalOffsetMinutes = arrivalOffsetMinutes
+    self.windowMinutes = windowMinutes
   }
 }
 
 public struct RouteDetail: Hashable, Sendable {
   public var route: Route
-  public var path: [LatLng]
   public var stops: [Stop]
 
-  public init(route: Route, path: [LatLng], stops: [Stop]) {
+  public init(route: Route, stops: [Stop]) {
     self.route = route
-    self.path = path
     self.stops = stops
   }
 }

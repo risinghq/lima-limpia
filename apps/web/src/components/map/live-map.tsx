@@ -1,6 +1,6 @@
 'use client';
 
-import type { PublicRouteDetail, TruckWithDetails as Truck } from '@lima-garbage/api-types';
+import type { RouteWithDetails, TruckWithDetails as Truck } from '@lima-garbage/api-types';
 import type { FeatureCollection } from 'geojson';
 import { useEffect, useRef } from 'react';
 
@@ -20,7 +20,7 @@ type LocatedTruck = Truck & { lat: number; lng: number };
 
 interface LiveMapProps {
   trucks: Truck[];
-  routes: PublicRouteDetail[];
+  routes: RouteWithDetails[];
 }
 
 const FIT_PADDING = 48;
@@ -40,7 +40,7 @@ function truckFeatures(trucks: LocatedTruck[]): FeatureCollection {
   };
 }
 
-function routeFeatures(routes: PublicRouteDetail[]): FeatureCollection {
+function routeFeatures(routes: RouteWithDetails[]): FeatureCollection {
   return {
     type: 'FeatureCollection',
     features: routes

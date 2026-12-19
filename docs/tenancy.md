@@ -19,9 +19,9 @@ one municipality.
 ## Tables
 
 These tables carry a required `organization_id`: `truck`, `route`,
-`route_waypoint`, `route_schedule`, `route_assignment`, `driver_issue_report`,
-`system_alert`, `dispatch_message`, `truck_current_location`, and
-`truck_location_history`.
+`route_waypoint`, `route_collection_point`, `route_schedule`,
+`route_assignment`, `driver_issue_report`, `system_alert`, `dispatch_message`,
+`truck_current_location`, and `truck_location_history`.
 
 Where a row references another tenant row, the foreign key includes
 `organization_id`, so the database rejects a row that mixes two municipalities.
