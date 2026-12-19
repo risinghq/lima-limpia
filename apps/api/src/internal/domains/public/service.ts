@@ -2,7 +2,7 @@ import { allOrganizations } from '@/internal/shared/tenancy/scope';
 import { NotFoundError } from '@/internal/shared/utils/errors';
 
 import { arrivalsAt } from './arrivals';
-import type { Arrival, PublicPosition, PublicRoute, PublicRouteDetail } from './models';
+import type { Arrival, PublicDistrict, PublicPosition, PublicRoute, PublicRouteDetail } from './models';
 import type { PublicRepository } from './repository';
 
 /** A route counts as passing a point when its path comes this close. */
@@ -21,6 +21,10 @@ export class PublicService {
 
   getRoutes(): Promise<PublicRoute[]> {
     return this.publicRepo.findActiveRoutes(allOrganizations);
+  }
+
+  getDistricts(): Promise<PublicDistrict[]> {
+    return this.publicRepo.findDistricts(allOrganizations);
   }
 
   getNetwork(): Promise<PublicRouteDetail[]> {

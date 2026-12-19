@@ -1,7 +1,7 @@
 'use client';
 
-import type { LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
-import type { FeatureCollection, GeoJsonProperties } from 'geojson';
+import type { LatLng, PublicDistrict, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
+import type { FeatureCollection, GeoJsonProperties, MultiPolygon } from 'geojson';
 import { useEffect, useRef } from 'react';
 
 import {
@@ -37,6 +37,7 @@ function fitPadding() {
 interface MapCanvasProps {
   positions: PublicPosition[];
   routes: PublicRouteDetail[];
+  districts: PublicDistrict[];
   selected: string | null;
   point: LatLng | null;
   onPick: (point: LatLng) => void;
@@ -52,6 +53,17 @@ function pointFeatures(points: LatLng[], properties: (index: number) => GeoJsonP
       properties: properties(index),
     })),
   } satisfies FeatureCollection;
+}
+
+function districtFeatures(districts: PublicDistrict[]): FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: districts.map((district) => ({
+      type: 'Feature',
+      geometry: district.area as MultiPolygon,
+      properties: { name: district.municipality_name },
+    })),
+  };
 }
 
 function truckFeatures(positions: PublicPosition[], routeId: string | null): FeatureCollection {
@@ -164,11 +176,31 @@ function arrowImage(): ImageData {
 }
 
 function addLayers(map: maplibregl.Map): void {
+  map.addSource('districts', { type: 'geojson', data: EMPTY });
   map.addSource('route', { type: 'geojson', data: EMPTY });
   map.addSource('stops', { type: 'geojson', data: EMPTY });
   map.addSource('trucks', { type: 'geojson', data: EMPTY });
   map.addSource('plan', { type: 'geojson', data: EMPTY });
   map.addImage('route-arrow', arrowImage(), { pixelRatio: 2 });
+  // District limits sit under every route layer. They only frame the network, so they stay faint.
+  map.addLayer({
+    id: 'district-fill',
+    type: 'fill',
+    source: 'districts',
+    paint: { 'fill-color': PRIMARY, 'fill-opacity': 0.04 },
+  });
+  map.addLayer({
+    id: 'district-limit',
+    type: 'line',
+    source: 'districts',
+    layout: { 'line-join': 'round' },
+    paint: {
+      'line-color': PRIMARY,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2],
+      'line-opacity': 0.45,
+      'line-dasharray': [3, 2],
+    },
+  });
   // A white casing separates the line from the basemap, and the core stays translucent so the
   // street it follows shows through. Widths grow with zoom so the line never swallows a block.
   map.addLayer({
@@ -254,14 +286,14 @@ function addLayers(map: maplibregl.Map): void {
   });
 }
 
-export function MapCanvas({ positions, routes, selected, point, onPick, onSelectRoute }: MapCanvasProps) {
+export function MapCanvas({ positions, routes, districts, selected, point, onPick, onSelectRoute }: MapCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
   // The map is created once, so its handlers read the latest props through this ref.
-  const latest = useRef({ positions, routes, selected, point, onPick, onSelectRoute });
+  const latest = useRef({ positions, routes, districts, selected, point, onPick, onSelectRoute });
   useEffect(() => {
-    latest.current = { positions, routes, selected, point, onPick, onSelectRoute };
+    latest.current = { positions, routes, districts, selected, point, onPick, onSelectRoute };
   });
 
   useEffect(() => {
@@ -282,6 +314,7 @@ export function MapCanvas({ positions, routes, selected, point, onPick, onSelect
       addLayers(map);
       const current = latest.current;
       const route = current.routes.find((candidate) => candidate.id === current.selected);
+      setData(map, 'districts', districtFeatures(current.districts));
       setData(map, 'trucks', truckFeatures(current.positions, current.selected));
       setData(map, 'plan', planFeatures(current.positions, current.selected));
       setData(map, 'route', lineFeatures(current.routes, current.selected));
@@ -325,6 +358,12 @@ export function MapCanvas({ positions, routes, selected, point, onPick, onSelect
       marker.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (mapRef.current) {
+      setData(mapRef.current, 'districts', districtFeatures(districts));
+    }
+  }, [districts]);
 
   useEffect(() => {
     if (mapRef.current) {

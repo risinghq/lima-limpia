@@ -984,6 +984,33 @@
           }
         ]
       },
+      "PublicDistrict": {
+        "type": "object",
+        "properties": {
+          "municipality_id": {
+            "type": "string"
+          },
+          "municipality_name": {
+            "type": "string"
+          },
+          "area": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["MultiPolygon"]
+              },
+              "coordinates": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "required": ["type", "coordinates"],
+            "description": "GeoJSON limit of the district, simplified for drawing"
+          }
+        },
+        "required": ["municipality_id", "municipality_name", "area"]
+      },
       "PublicPosition": {
         "type": "object",
         "properties": {
@@ -4371,6 +4398,35 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PublicRouteDetail"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/districts": {
+      "get": {
+        "operationId": "listPublicDistricts",
+        "tags": ["public"],
+        "summary": "The limit of every district that has loaded one, for drawing on the map",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The districts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicDistrict"
                       }
                     }
                   },

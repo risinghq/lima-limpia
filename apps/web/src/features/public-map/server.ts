@@ -1,5 +1,5 @@
 import 'server-only';
-import type { PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
+import type { PublicDistrict, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 
 import { ENV } from '@/lib/env';
 
@@ -16,6 +16,22 @@ export async function getPublicRoutes(): Promise<PublicRouteDetail[] | null> {
       return null;
     }
     const body: { data: PublicRouteDetail[] } = await response.json();
+    return body.data;
+  } catch {
+    return null;
+  }
+}
+
+/** Every district limit, or null when the API cannot answer. The map draws without them. */
+export async function getDistricts(): Promise<PublicDistrict[] | null> {
+  try {
+    const response = await fetch(`${ENV.API_BASE_URL}/api/public/districts`, {
+      next: { revalidate: ROUTES_REVALIDATE_SECONDS },
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const body: { data: PublicDistrict[] } = await response.json();
     return body.data;
   } catch {
     return null;

@@ -28,6 +28,7 @@ export type PublicSchedule = PublicRoute['schedules'][number];
 export type PublicRouteDetail = Schemas['PublicRouteDetail'];
 export type LatLng = PublicRouteDetail['path'][number];
 export type PublicStop = PublicRouteDetail['stops'][number];
+export type PublicDistrict = Schemas['PublicDistrict'];
 export type PublicPosition = Schemas['PublicPosition'];
 export type Arrival = Schemas['Arrival'];
 

@@ -30,6 +30,16 @@ export const PublicRouteDetailSchema = PublicRouteSchema.extend({
   ),
 }).openapi('PublicRouteDetail');
 
+export const PublicDistrictSchema = z
+  .object({
+    municipality_id: z.string(),
+    municipality_name: z.string(),
+    area: z
+      .object({ type: z.literal('MultiPolygon'), coordinates: z.array(z.unknown()) })
+      .openapi({ description: 'GeoJSON limit of the district, simplified for drawing' }),
+  })
+  .openapi('PublicDistrict');
+
 export const PublicPositionSchema = z
   .object({
     route_id: z.string(),

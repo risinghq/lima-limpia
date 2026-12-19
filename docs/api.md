@@ -241,6 +241,7 @@ public map.
 | `GET`  | `/api/public/routes/{id}` | One active route with the points of its path and its stops in order.         |
 | `GET`  | `/api/public/positions`   | Trucks with a fix in the last 10 minutes, and their progress along the path. |
 | `GET`  | `/api/public/arrivals`    | Arrivals at `lat` and `lng` for each route that passes within 200 m.         |
+| `GET`  | `/api/public/districts`   | The limit of each district as a `MultiPolygon`, simplified to about 20 m.    |
 
 A path runs from the route's start through its waypoints in `sequence_order`.
 `positions` is cached for 5 seconds. Each position carries `expected_lat`,

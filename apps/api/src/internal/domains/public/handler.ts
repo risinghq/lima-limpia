@@ -6,6 +6,7 @@ import type { CitizenService } from '../citizen/service';
 import {
   ArrivalSchema,
   ArrivalsQuerySchema,
+  PublicDistrictSchema,
   PublicPositionSchema,
   PublicRouteDetailSchema,
   PublicRouteSchema,
@@ -35,6 +36,16 @@ const network = createRoute({
   summary: 'Every active route with its path, stops and schedule, for drawing the whole map at once',
   security: [],
   responses: { 200: jsonData(z.array(PublicRouteDetailSchema), 'The routes') },
+});
+
+const districts = createRoute({
+  method: 'get',
+  path: '/districts',
+  operationId: 'listPublicDistricts',
+  tags: ['public'],
+  summary: 'The limit of every district that has loaded one, for drawing on the map',
+  security: [],
+  responses: { 200: jsonData(z.array(PublicDistrictSchema), 'The districts') },
 });
 
 const route = createRoute({
@@ -115,6 +126,12 @@ export function createPublicHandler(
   router.openapi(network, async (c) => {
     c.header('Cache-Control', NETWORK_CACHE);
     return c.json({ data: await publicService.getNetwork() }, 200);
+  });
+
+  // Limits change only when a boundary is reloaded.
+  router.openapi(districts, async (c) => {
+    c.header('Cache-Control', NETWORK_CACHE);
+    return c.json({ data: await publicService.getDistricts() }, 200);
   });
 
   router.openapi(route, async (c) => c.json({ data: await publicService.getRoute(c.req.valid('param').id) }, 200));
