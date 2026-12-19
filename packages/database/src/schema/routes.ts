@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   date,
   doublePrecision,
@@ -52,6 +53,8 @@ export const route = pgTable(
   (table) => [
     index('route_status_idx').on(table.status),
     index('route_organization_idx').on(table.organizationId),
+    // Reach queries measure metres with ST_DWithin on the geography cast; the cast needs its own index.
+    index('route_path_geography_idx').using('gist', sql`(${table.path}::geography)`),
     unique('route_id_organization_uidx').on(table.id, table.organizationId),
   ],
 );

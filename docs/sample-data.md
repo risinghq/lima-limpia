@@ -42,6 +42,24 @@ bunx oxfmt scripts/route-stops.json
 
 A route lasts 7.5 minutes per collected kilometre.
 
+## Seed the whole city
+
+`seed-scale.ts` sweeps the streets of every district like a collection truck and
+writes the routes it finds, with trucks, drivers, schedules and run history. It
+also adds 150,000 residents and 25,000 reports. Use it to measure the API at
+city size. A full run makes about 2,000 routes and 1,000 trucks.
+
+It refuses any database that is not on a loopback address, and it needs
+`ALLOW_SCALE_SEED=1`. Run `db:migrate` and `db:seed` first, then pass the street
+file from [Rebuild the route stops](#rebuild-the-route-stops):
+
+```sh
+cd packages/database
+ALLOW_SCALE_SEED=1 bun scripts/seed-scale.ts lima-streets.geojsonl
+```
+
+Routes follow streets when `OSRM_URL` is set.
+
 ## Rebuild the district limits
 
 `datasets/src/public/geojson/lima-districts.geojson` holds the 43 districts of

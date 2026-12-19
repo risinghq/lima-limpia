@@ -141,6 +141,13 @@
       "when": 1797680911948,
       "tag": "0019_route_collection_point",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797686777488,
+      "tag": "0020_fluffy_weapon_omega",
+      "breakpoints": true
     }
   ]
 }
