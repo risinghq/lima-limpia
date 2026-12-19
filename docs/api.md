@@ -243,6 +243,15 @@ public map.
 | `GET`  | `/api/public/arrivals`    | Arrivals at `lat` and `lng` for each route that passes within 200 m.         |
 | `GET`  | `/api/public/districts`   | The limit of each district as a `MultiPolygon`, simplified to about 20 m.    |
 
+`GET /api/admin/metropolitan/scorecard` ranks the districts of a metropolitan
+municipality for a `from` to `to` window. Each district carries three more
+figures. `open_reports` counts citizen and driver reports not yet resolved.
+`median_days_to_resolve` is the median time from creation to resolution of
+driver reports resolved in the window, because citizen reports record no
+resolution time. `on_time_share` is the share of completed runs whose median
+stop arrival was within 15 minutes of plan. It is `null` when no run recorded an
+arrival.
+
 `GET /api/admin/metropolitan/coverage` is described in
 [Coverage planning](coverage.md). `GET /api/admin/traffic` and
 `GET /api/admin/traffic/routes/{id}` are described in [Traffic](traffic.md).

@@ -11,6 +11,9 @@ interface DistrictScore {
   name: string;
   routes: number;
   planned_runs: number;
+  open_reports: number;
+  median_days_to_resolve: number | null;
+  on_time_share: number | null;
 }
 
 interface MetropolitanScorecard {
@@ -92,6 +95,31 @@ describe('GET /admin/metropolitan/scorecard', () => {
       { id: fx.b.organizationId, routes: 1, planned_runs: 1 },
       { id: anconId, routes: 0, planned_runs: 0 },
     ]);
+  });
+
+  test('counts open reports and the median days to resolve them per district', async () => {
+    const a = fx.a;
+    const insert = (id: string, status: string, daysToResolve: number | null) =>
+      db.query(
+        `INSERT INTO driver_issue_report (id, driver_id, route_assignment_id, organization_id, type, status, lat, lng, created_at, resolved_at)
+         VALUES ($1, $2, $3, $4, 'blocked', $5::issue_status, 0, 0,
+           now() - INTERVAL '1 day' - make_interval(days => COALESCE($6::int, 0)),
+           CASE WHEN $6::int IS NULL THEN NULL ELSE now() - INTERVAL '1 day' END)`,
+        [id, a.driver.id, a.assignmentId, a.organizationId, status, daysToResolve],
+      );
+    await insert('metro-driver-open', 'open', null);
+    await insert('metro-driver-fast', 'resolved', 2);
+    await insert('metro-driver-slow', 'resolved', 6);
+    const response = await get<MetropolitanScorecard>(
+      `/admin/metropolitan/scorecard?from=${new Date(Date.now() - 2 * DAY_MS).toISOString().slice(0, 10)}&to=${new Date(Date.now() + DAY_MS).toISOString().slice(0, 10)}`,
+      metro,
+    );
+    const district = response.data.data.districts.find(({ id }) => id === a.organizationId);
+    expect(district?.open_reports).toBeGreaterThanOrEqual(1);
+    expect(district?.median_days_to_resolve).toBeCloseTo(4, 1);
+    expect(district?.on_time_share).toBeNull();
+    const quiet = response.data.data.districts.find(({ id }) => id === anconId);
+    expect(quiet).toMatchObject({ open_reports: 0, median_days_to_resolve: null, on_time_share: null });
   });
 
   test('is not found for a municipality that oversees none', async () => {
