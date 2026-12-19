@@ -30,6 +30,7 @@ export type LatLng = PublicRouteDetail['path'][number];
 export type PublicStop = PublicRouteDetail['stops'][number];
 export type PublicDistrict = Schemas['PublicDistrict'];
 export type PublicPosition = Schemas['PublicPosition'];
+export type SilentTruck = Schemas['SilentTruck'];
 export type Arrival = Schemas['Arrival'];
 
 export type Scorecard = Schemas['Scorecard'];

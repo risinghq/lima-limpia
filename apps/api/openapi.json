@@ -1268,6 +1268,26 @@
           "minutes_behind"
         ]
       },
+      "SilentTruck": {
+        "type": "object",
+        "properties": {
+          "route_id": {
+            "type": "string"
+          },
+          "truck_id": {
+            "type": "string"
+          },
+          "truck_name": {
+            "type": "string"
+          },
+          "last_seen_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Last fix of this run; null when it sent none"
+          }
+        },
+        "required": ["route_id", "truck_id", "truck_name", "last_seen_at"]
+      },
       "Arrival": {
         "oneOf": [
           {
@@ -4932,6 +4952,35 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PublicPosition"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/silent-trucks": {
+      "get": {
+        "operationId": "listSilentTrucks",
+        "tags": ["public"],
+        "summary": "Active runs that began over ten minutes ago and sent no fix in the last ten",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The silent trucks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SilentTruck"
                       }
                     }
                   },

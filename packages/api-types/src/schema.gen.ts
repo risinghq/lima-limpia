@@ -2624,6 +2624,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/public/silent-trucks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Active runs that began over ten minutes ago and sent no fix in the last ten */
+    get: operations['listSilentTrucks'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/public/arrivals': {
     parameters: {
       query?: never;
@@ -3148,6 +3165,16 @@ export interface components {
       expected_lng: number;
       /** @description Minutes the truck trails the plan; negative when it is ahead */
       minutes_behind: number;
+    };
+    SilentTruck: {
+      route_id: string;
+      truck_id: string;
+      truck_name: string;
+      /**
+       * Format: date-time
+       * @description Last fix of this run; null when it sent none
+       */
+      last_seen_at: string | null;
     };
     Arrival:
       | {
@@ -3711,6 +3738,28 @@ export interface operations {
         content: {
           'application/json': {
             data: components['schemas']['PublicPosition'][];
+          };
+        };
+      };
+    };
+  };
+  listSilentTrucks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The silent trucks */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['SilentTruck'][];
           };
         };
       };

@@ -7,10 +7,15 @@ import { RecentIssues } from '@/components/dashboard/recent-issues';
 import { MapWrapper } from '@/components/map/map-wrapper';
 import { getDashboardData } from '@/features/dashboard/actions';
 import { isLate } from '@/features/public-map/format';
-import { getLivePositions, getPublicRoutes } from '@/features/public-map/server';
+import { getLivePositions, getPublicRoutes, getSilentTrucks } from '@/features/public-map/server';
 
 async function DashboardContent() {
-  const [data, routes, positions] = await Promise.all([getDashboardData(), getPublicRoutes(), getLivePositions()]);
+  const [data, routes, positions, silent] = await Promise.all([
+    getDashboardData(),
+    getPublicRoutes(),
+    getLivePositions(),
+    getSilentTrucks(),
+  ]);
   const lateTrucks = (positions ?? []).filter(isLate);
   const routeNames = new Map((routes ?? []).map((route) => [route.id, route.name]));
 
@@ -34,7 +39,7 @@ async function DashboardContent() {
           />
         </div>
         <div className="pointer-events-auto empty:hidden">
-          <LateTrucks trucks={lateTrucks} routeNames={routeNames} />
+          <LateTrucks trucks={lateTrucks} silent={silent ?? []} routeNames={routeNames} />
         </div>
         <div className="pointer-events-auto mt-auto flex max-h-[34dvh] min-h-0 flex-col lg:mt-0 lg:max-h-none">
           <RecentIssues issues={data.recentIssues} />

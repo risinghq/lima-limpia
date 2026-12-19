@@ -1,7 +1,14 @@
 import type { Scope } from '@/internal/shared/tenancy/scope';
 import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
 
-import type { PublicDistrict, PublicPosition, PublicRoute, PublicRouteDetail, RoutePassingPoint } from './models';
+import type {
+  PublicDistrict,
+  PublicPosition,
+  PublicRoute,
+  PublicRouteDetail,
+  RoutePassingPoint,
+  SilentTruck,
+} from './models';
 import { PublicQueries } from './queries';
 
 export class PublicRepository extends TenantRepository {
@@ -26,6 +33,11 @@ export class PublicRepository extends TenantRepository {
 
   async findLivePositions(scope: Scope): Promise<PublicPosition[]> {
     const { rows } = await this.read(scope, PublicQueries.findLivePositions);
+    return rows;
+  }
+
+  async findSilentTrucks(scope: Scope): Promise<SilentTruck[]> {
+    const { rows } = await this.read(scope, PublicQueries.findSilentTrucks);
     return rows;
   }
 

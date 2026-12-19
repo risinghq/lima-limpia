@@ -57,6 +57,15 @@ export const PublicPositionSchema = z
   })
   .openapi('PublicPosition');
 
+export const SilentTruckSchema = z
+  .object({
+    route_id: z.string(),
+    truck_id: z.string(),
+    truck_name: z.string(),
+    last_seen_at: z.iso.datetime().nullable().openapi({ description: 'Last fix of this run; null when it sent none' }),
+  })
+  .openapi('SilentTruck');
+
 const ArrivalBase = {
   route_id: z.string(),
   route_name: z.string(),

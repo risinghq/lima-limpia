@@ -1,5 +1,5 @@
 import 'server-only';
-import type { PublicDistrict, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
+import type { PublicDistrict, PublicPosition, PublicRouteDetail, SilentTruck } from '@lima-garbage/api-types';
 
 import { ENV } from '@/lib/env';
 
@@ -46,6 +46,20 @@ export async function getLivePositions(): Promise<PublicPosition[] | null> {
       return null;
     }
     const body: { data: PublicPosition[] } = await response.json();
+    return body.data;
+  } catch {
+    return null;
+  }
+}
+
+/** Runs that stopped sending fixes, or null when the API cannot answer. */
+export async function getSilentTrucks(): Promise<SilentTruck[] | null> {
+  try {
+    const response = await fetch(`${ENV.API_BASE_URL}/api/public/silent-trucks`, { cache: 'no-store' });
+    if (!response.ok) {
+      return null;
+    }
+    const body: { data: SilentTruck[] } = await response.json();
     return body.data;
   } catch {
     return null;

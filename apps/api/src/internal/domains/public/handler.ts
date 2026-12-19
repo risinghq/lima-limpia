@@ -8,6 +8,7 @@ import {
   ArrivalsQuerySchema,
   PublicDistrictSchema,
   PublicPositionSchema,
+  SilentTruckSchema,
   PublicRouteDetailSchema,
   PublicRouteSchema,
 } from './schemas';
@@ -70,6 +71,16 @@ const positions = createRoute({
   summary: 'Trucks on an active route with a fix from the last ten minutes',
   security: [],
   responses: { 200: jsonData(z.array(PublicPositionSchema), 'The positions') },
+});
+
+const silentTrucks = createRoute({
+  method: 'get',
+  path: '/silent-trucks',
+  operationId: 'listSilentTrucks',
+  tags: ['public'],
+  summary: 'Active runs that began over ten minutes ago and sent no fix in the last ten',
+  security: [],
+  responses: { 200: jsonData(z.array(SilentTruckSchema), 'The silent trucks') },
 });
 
 const arrivals = createRoute({
@@ -138,6 +149,15 @@ export function createPublicHandler(
 
   router.openapi(positions, async (c) => {
     const data = (await publicService.getPositions()).map((p) => ({ ...p, recorded_at: p.recorded_at.toISOString() }));
+    c.header('Cache-Control', POSITIONS_CACHE);
+    return c.json({ data }, 200);
+  });
+
+  router.openapi(silentTrucks, async (c) => {
+    const data = (await publicService.getSilentTrucks()).map((s) => ({
+      ...s,
+      last_seen_at: s.last_seen_at?.toISOString() ?? null,
+    }));
     c.header('Cache-Control', POSITIONS_CACHE);
     return c.json({ data }, 200);
   });
