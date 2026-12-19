@@ -57,7 +57,7 @@ curl -sSL -o peru.osm.pbf https://download.geofabrik.de/south-america/peru-lates
 ogr2ogr -f GeoJSONSeq lima-streets.geojsonl peru.osm.pbf lines \
   -spat -77.20 -12.30 -76.70 -11.75 \
   -where "highway IN ('motorway','trunk','primary','secondary','tertiary','unclassified','residential','living_street','motorway_link','trunk_link','primary_link','secondary_link','tertiary_link')" \
-  -select highway,name
+  -select highway,name,other_tags
 bun --filter @lima-garbage/database setup:streets lima-streets.geojsonl
 ```
 

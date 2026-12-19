@@ -21,6 +21,26 @@ The seed fills the oldest municipality:
 Routes follow streets when `OSRM_URL` is set. Without it, they are straight
 lines between waypoints.
 
+## Rebuild the route stops
+
+Each district route starts as an anchor in
+[`route-anchors.ts`](../packages/database/scripts/route-anchors.ts). The stops
+come from [`route-stops.json`](../packages/database/scripts/route-stops.json),
+which
+[`generate-route-stops.ts`](../packages/database/scripts/generate-route-stops.ts)
+writes. It walks the street network around each anchor like a collection truck:
+it keeps going straight, takes no one-way street the wrong way, never drives an
+edge twice, and puts a stop every 200 m along about 10 km. Extract the streets
+with the `ogr2ogr` command in [Street data](coverage.md#street-data), adding
+`other_tags` to `-select` so one-way streets are known, then run:
+
+```sh
+cd packages/database
+bun scripts/generate-route-stops.ts lima-streets.geojsonl scripts/route-stops.json
+```
+
+A route lasts 7.5 minutes per collected kilometre.
+
 ## Rebuild the district limits
 
 `datasets/src/public/geojson/lima-districts.geojson` holds the 43 districts of
