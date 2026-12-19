@@ -41,21 +41,36 @@ export const ScorecardQueries = {
         ON report.route_assignment_id = a.id AND report.organization_id = a.organization_id
       WHERE ${t.filter('a')} AND a.status = 'completed' AND a.assigned_date BETWEEN ${window.from}::date AND ${window.to}::date
     ),
-    visits AS (
-      SELECT runs.route_id, v.planned_at, v.arrived_at
+    run_stats AS (
+      SELECT route_id, count(*)::int AS completed_runs,
+        (count(*) FILTER (WHERE coverage >= ${servedCoverage}::float8))::int AS served_runs,
+        avg(coverage)::float8 AS mean_coverage
+      FROM runs GROUP BY route_id
+    ),
+    visit_stats AS (
+      SELECT runs.route_id,
+        percentile_cont(0.5) WITHIN GROUP (ORDER BY (EXTRACT(EPOCH FROM v.arrived_at - v.planned_at) / 60)::float8)
+          FILTER (WHERE v.arrived_at IS NOT NULL) AS median_minutes_late,
+        (count(*) FILTER (WHERE v.arrived_at IS NULL))::int AS missed_stops
       FROM runs
       JOIN assignment_stop_visit v ON v.route_assignment_id = runs.id
+      GROUP BY runs.route_id
+    ),
+    planned_stats AS (
+      SELECT route_id, count(*)::int AS planned_runs FROM planned GROUP BY route_id
     ),
     scores AS (
       SELECT r.id AS route_id, r.organization_id, r.name,
-        (SELECT count(*) FROM planned p WHERE p.route_id = r.id)::int AS planned_runs,
-        (SELECT count(*) FROM runs WHERE runs.route_id = r.id)::int AS completed_runs,
-        (SELECT count(*) FROM runs WHERE runs.route_id = r.id AND runs.coverage >= ${servedCoverage}::float8)::int AS served_runs,
-        (SELECT avg(runs.coverage) FROM runs WHERE runs.route_id = r.id)::float8 AS mean_coverage,
-        (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (EXTRACT(EPOCH FROM v.arrived_at - v.planned_at) / 60)::float8)
-         FROM visits v WHERE v.route_id = r.id AND v.arrived_at IS NOT NULL) AS median_minutes_late,
-        (SELECT count(*) FROM visits v WHERE v.route_id = r.id AND v.arrived_at IS NULL)::int AS missed_stops
+        COALESCE(ps.planned_runs, 0) AS planned_runs,
+        COALESCE(rs.completed_runs, 0) AS completed_runs,
+        COALESCE(rs.served_runs, 0) AS served_runs,
+        rs.mean_coverage,
+        vs.median_minutes_late,
+        COALESCE(vs.missed_stops, 0) AS missed_stops
       FROM route r
+      LEFT JOIN planned_stats ps ON ps.route_id = r.id
+      LEFT JOIN run_stats rs ON rs.route_id = r.id
+      LEFT JOIN visit_stats vs ON vs.route_id = r.id
       WHERE ${t.filter('r')} AND r.status <> 'draft'
     )
     SELECT * FROM scores

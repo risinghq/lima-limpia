@@ -71,4 +71,16 @@ describe('sweeping streets', () => {
     const seen = new Set(stops.map(([lat, lng]) => `${lat.toFixed(5)},${lng.toFixed(5)}`));
     expect(seen.size).toBe(stops.length);
   });
+
+  test('sweeps that share a taken set collect no segment twice', () => {
+    const streets = [eastStreet('Av. Uno', 0, 10)];
+    const taken = new Set<string>();
+    const first = sweepStreets(streets, ANCHOR, { ...options, targetMeters: 500, taken });
+    const second = sweepStreets(streets, ANCHOR, { ...options, targetMeters: 100_000, taken });
+    const whole = sweepStreets(streets, ANCHOR, options);
+
+    expect(first.collectedMeters).toBeGreaterThan(0);
+    expect(first.collectedMeters + second.collectedMeters).toBeCloseTo(whole.collectedMeters, -1);
+    expect(sweepStreets(streets, ANCHOR, { ...options, taken }).collectedMeters).toBe(0);
+  });
 });

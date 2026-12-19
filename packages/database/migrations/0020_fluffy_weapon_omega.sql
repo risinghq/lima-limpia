@@ -1,0 +1,1 @@
+CREATE INDEX "route_path_geography_idx" ON "route" USING gist (("path"::geography));

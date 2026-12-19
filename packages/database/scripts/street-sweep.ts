@@ -15,7 +15,7 @@ export type Sweep = {
 };
 
 type Node = { key: string; lat: number; lng: number };
-type Edge = { from: Node; to: Node; name: string; meters: number; oneWay: boolean; used: boolean };
+type Edge = { from: Node; to: Node; name: string; meters: number; oneWay: boolean; used: boolean; key: string };
 
 const EARTH_RADIUS_M = 6_371_000;
 const TURN_LIMIT_DEGREES = 120;
@@ -46,7 +46,7 @@ export function turn(from: number, to: number): number {
   return d > 180 ? 360 - d : d;
 }
 
-function buildGraph(streets: readonly Street[], anchor: Node, radiusM: number) {
+function buildGraph(streets: readonly Street[], anchor: Node, radiusM: number, taken?: ReadonlySet<string>) {
   const nodes = new Map<string, Node>();
   const around = new Map<string, Edge[]>();
   const node = (lng: number, lat: number): Node => {
@@ -68,13 +68,15 @@ function buildGraph(streets: readonly Street[], anchor: Node, radiusM: number) {
       const from = node(lng0, lat0);
       const to = node(lng1, lat1);
       if (from === to || meters(anchor, from) > radiusM || meters(anchor, to) > radiusM) continue;
+      const key = from.key < to.key ? `${from.key}|${to.key}` : `${to.key}|${from.key}`;
       const edge: Edge = {
+        key,
         from,
         to,
         name: street.name,
         meters: meters(from, to),
         oneWay: street.oneWay === true,
-        used: false,
+        used: taken?.has(key) ?? false,
       };
       for (const end of [from, to]) {
         const list = around.get(end.key);
@@ -95,10 +97,16 @@ function buildGraph(streets: readonly Street[], anchor: Node, radiusM: number) {
 export function sweepStreets(
   streets: readonly Street[],
   anchor: { lat: number; lng: number },
-  options: { radiusM: number; targetMeters: number; spacingM: number },
+  options: {
+    radiusM: number;
+    targetMeters: number;
+    spacingM: number;
+    /** Segments earlier sweeps collected. The sweep skips them and adds its own. */
+    taken?: Set<string>;
+  },
 ): Sweep {
   const origin: Node = { key: 'anchor', ...anchor };
-  const { nodes, around } = buildGraph(streets, origin, options.radiusM);
+  const { nodes, around } = buildGraph(streets, origin, options.radiusM, options.taken);
   const unused = (node: Node) => (around.get(node.key) ?? []).filter((edge) => !edge.used && canLeave(edge, node));
 
   let start: Node | undefined;
@@ -155,6 +163,7 @@ export function sweepStreets(
     const pick = pool[0];
     if (!pick) break;
     pick.edge.used = true;
+    options.taken?.add(pick.edge.key);
     emit(pick.edge, pick.next, here);
     collected += pick.edge.meters;
     heading = bearing(here, pick.next);

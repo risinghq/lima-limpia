@@ -1,29 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import process from 'node:process';
 
+import { readStreets } from './read-streets.ts';
 import { routeAnchors } from './route-anchors.ts';
-import { type Street, sweepStreets } from './street-sweep.js';
+import { sweepStreets } from './street-sweep.js';
 
 const RADIUS_M = 1500;
 const TARGET_M = 10_000;
 const SPACING_M = 200;
-
-/** One GeoJSON feature per line, as `ogr2ogr -f GeoJSONSeq` writes them. */
-function readStreets(text: string): Street[] {
-  const streets: Street[] = [];
-  for (const line of text.split('\n')) {
-    if (line.trim() === '') continue;
-    const feature = JSON.parse(line) as {
-      properties: { name?: string; highway?: string; other_tags?: string | null };
-      geometry: { type: string; coordinates: [number, number][] };
-    };
-    if (feature.geometry.type !== 'LineString') continue;
-    const oneway = /"oneway"=>"(-1|yes)"/.exec(feature.properties.other_tags ?? '')?.[1];
-    const coordinates = oneway === '-1' ? feature.geometry.coordinates.toReversed() : feature.geometry.coordinates;
-    streets.push({ name: feature.properties.name ?? 'Calle sin nombre', oneWay: oneway !== undefined, coordinates });
-  }
-  return streets;
-}
 
 async function main() {
   const [streetsFile, outFile] = process.argv.slice(2);
