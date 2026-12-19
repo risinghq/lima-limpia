@@ -1,6 +1,6 @@
 'use server';
 
-import type { RouteProposal, RouteWithDetails } from '@lima-garbage/api-types';
+import type { RouteProposal, RouteTraffic, RouteWithDetails } from '@lima-garbage/api-types';
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 
@@ -8,6 +8,7 @@ import { requireProtectedRole } from '@/features/auth/lib';
 import { ApiError, api } from '@/lib/api';
 
 const HTTP_BAD_REQUEST = 400;
+const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 const HTTP_BAD_GATEWAY = 502;
 const HTTP_SERVICE_UNAVAILABLE = 503;
@@ -33,6 +34,19 @@ export async function getRouteProposalPage(routeId: string): Promise<RoutePropos
   const newest = proposals[0];
   const proposal = newest === undefined ? null : await api.admin.getRouteProposal(newest.id);
   return { route, proposal };
+}
+
+/** The route's day plan in traffic, or null when the route has no schedule. */
+export async function getRouteTraffic(routeId: string): Promise<RouteTraffic | null> {
+  await requireProtectedRole();
+  try {
+    return await api.admin.getRouteTraffic(routeId);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === HTTP_NOT_FOUND) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 function proposeError(error: unknown): string {

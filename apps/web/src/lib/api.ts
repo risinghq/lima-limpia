@@ -10,6 +10,7 @@ import type {
   RouteProposal,
   RouteProposalSummary,
   RouteRuns,
+  RouteTraffic,
   RouteWithDetails,
   Scorecard,
   Session,
@@ -154,6 +155,8 @@ const admin = {
     request<MetropolitanScorecard>(`/api/admin/metropolitan/scorecard?${windowQuery(window)}`),
   getCoveragePlan: (visitsPerWeek: number) =>
     request<CoveragePlan>(`/api/admin/metropolitan/coverage?visits_per_week=${visitsPerWeek}`),
+  getRouteTraffic: (routeId: string) =>
+    request<RouteTraffic>(`/api/admin/traffic/routes/${encodeURIComponent(routeId)}`),
   getRouteProposals: (routeId: string) =>
     request<RouteProposalSummary[]>(
       `/api/admin/route-proposals?${new URLSearchParams({ route_id: routeId }).toString()}`,
