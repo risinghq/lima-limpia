@@ -23,7 +23,8 @@ A metropolitan owner sees the same figures for each linked district.
 
 ![Districts page for the metropolitan owner](docs/screenshots/metropolitan.webp)
 
-The public map at `/mapa` lets a resident find the route for their street.
+The home page is the public map. It lets a resident find the route for their
+street. `/mapa` redirects to it.
 
 ![Public map page](docs/screenshots/mapa.webp)
 

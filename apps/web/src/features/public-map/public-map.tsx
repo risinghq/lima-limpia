@@ -3,8 +3,10 @@
 import type { Arrival, LatLng, PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 import { IconArrowLeft, IconCurrentLocation, IconSearch, IconShare2, IconX } from '@tabler/icons-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
 
+import { Logo } from '@/components/common/logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -48,8 +50,8 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
   const selectRoute = useCallback((routeId: string | null) => show({ ...view, routeId }), [show, view]);
 
   return (
-    <div className="fixed inset-x-0 top-16 bottom-0 flex flex-col md:flex-row">
-      <div className="relative min-h-0 flex-1 md:order-last">
+    <div className="fixed inset-0">
+      <div className="absolute inset-0">
         <MapCanvas
           positions={trucks}
           routes={routes ?? NO_ROUTES}
@@ -59,7 +61,8 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
           onSelectRoute={selectRoute}
         />
       </div>
-      <aside className="flex h-[48dvh] flex-col gap-6 overflow-y-auto border-t bg-background px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:h-auto md:w-[380px] md:border-t-0 md:border-r md:px-6">
+      <aside className="absolute inset-x-0 bottom-0 flex h-[52dvh] flex-col gap-6 overflow-y-auto rounded-t-2xl border-t bg-background/95 px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:inset-x-auto md:top-4 md:bottom-4 md:left-4 md:h-auto md:w-[380px] md:rounded-2xl md:border md:px-5">
+        <Brand />
         <PickupSection view={view} arrivals={arrivals} onPick={pick} onClear={() => show({ ...view, point: null })} />
         <section className="flex flex-col gap-3" aria-labelledby="routes-heading">
           <div className="flex items-baseline justify-between gap-3">
@@ -80,6 +83,25 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
         </section>
       </aside>
     </div>
+  );
+}
+
+function Brand() {
+  return (
+    <header className="flex items-center justify-between gap-3">
+      <Link href="/" className="flex items-center gap-2 font-semibold">
+        <Logo className="size-6" />
+        Lima Limpia
+      </Link>
+      <nav className="flex items-center gap-1 text-sm">
+        <Link href="/blog" className="rounded-md px-2 py-1.5 text-muted-foreground hover:text-foreground">
+          Blog
+        </Link>
+        <Link href="/signin" className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground">
+          Ingresar
+        </Link>
+      </nav>
+    </header>
   );
 }
 
