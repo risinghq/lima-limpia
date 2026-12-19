@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { basename } from 'node:path';
-
 import { intro, log, outro, spinner } from '@clack/prompts';
 import { createId } from '@paralleldrive/cuid2';
 import { Pool, type PoolClient } from 'pg';
@@ -8,7 +5,7 @@ import color from 'picocolors';
 
 import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.ts';
 import { mustEnv, optionalEnv } from './env.js';
-import { districtGapsFile, ineiDistrictsFile, limitsOf, readDistrict } from './inei-districts.ts';
+import { districtOf, limitsSource, readDistrict, readLimits } from './lima-district-limits.ts';
 import { limaDistricts, slugOf } from './lima-districts.ts';
 import { clearRunHistory, ensureRunHistory, type HistoryTeam } from './seed-history.ts';
 import { extraRoutes, routeDistricts, type SeedRoute } from './seed-routes.ts';
@@ -218,18 +215,18 @@ export async function ensureBoundary(dbClient: PoolClient, organizationId: strin
     [
       organizationId,
       features.map((feature) => JSON.stringify(feature.geometry)),
-      `${basename(ineiDistrictsFile)}#${seedData.districtUbigeo}`,
+      limitsSource(seedData.districtUbigeo),
     ],
   );
 }
 
 /**
- * Creates the other district municipalities of Lima province, each with its INEI boundary, and
+ * Creates the other district municipalities of Lima province, each with its boundary, and
  * links them under the seeded municipality. A district that already exists by slug keeps its
  * boundary and its link.
  */
 export async function ensureLimaDistricts(dbClient: PoolClient, metropolitanOrganizationId: string) {
-  const document: unknown = JSON.parse(await readFile(ineiDistrictsFile, 'utf8'));
+  const document = await readLimits();
   const slugs = limaDistricts.map((district) => slugOf(district.name));
 
   await dbClient.query(
@@ -239,12 +236,10 @@ export async function ensureLimaDistricts(dbClient: PoolClient, metropolitanOrga
     [limaDistricts.map(() => createId()), limaDistricts.map((district) => `Municipalidad de ${district.name}`), slugs],
   );
 
-  const gaps: unknown = JSON.parse(await readFile(districtGapsFile, 'utf8'));
   const features = limaDistricts.flatMap((district, index) => {
-    const limits = limitsOf(document, gaps, district.ubigeo);
-    return limits.features.map((feature) => ({
+    return districtOf(document, district.ubigeo).features.map((feature) => ({
       slug: slugs[index],
-      source: limits.source,
+      source: limitsSource(district.ubigeo),
       geometry: JSON.stringify(feature.geometry),
     }));
   });
@@ -262,16 +257,6 @@ export async function ensureLimaDistricts(dbClient: PoolClient, metropolitanOrga
       features.map((feature) => feature.geometry),
       metropolitanOrganizationId,
     ],
-  );
-
-  // INEI draws the neighbours of Santa Anita over its land. A report must match one district, so
-  // the gap file's shape is cut out of every INEI shape it overlaps. Cutting twice changes nothing.
-  await dbClient.query(
-    `UPDATE municipality_boundary inei
-     SET area = ST_Multi(ST_CollectionExtract(ST_Difference(inei.area, gap.area), 3))
-     FROM municipality_boundary gap
-     WHERE gap.source LIKE $1 AND inei.source LIKE $2 AND ST_Overlaps(inei.area, gap.area)`,
-    [`${basename(districtGapsFile)}#%`, `${basename(ineiDistrictsFile)}#%`],
   );
 
   await dbClient.query(

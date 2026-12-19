@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
+import { limitsSource } from './lima-district-limits.ts';
 import { ensureRunHistory } from './seed-history.ts';
 import { routeDistricts } from './seed-routes.ts';
 import {
@@ -43,7 +44,7 @@ describe('seeding the district', () => {
     return rows[0]?.covers;
   };
 
-  test('loads Cercado de Lima from the INEI limits', async () => {
+  test('loads Cercado de Lima from the district limits', async () => {
     const client = await db.connect();
     try {
       await ensureBoundary(client, organizationId);
@@ -56,7 +57,7 @@ describe('seeding the district', () => {
     const { rows } = await db.query('SELECT source FROM municipality_boundary WHERE organization_id = $1', [
       organizationId,
     ]);
-    expect(rows).toEqual([{ source: 'distrital.geojson#150101' }]);
+    expect(rows).toEqual([{ source: limitsSource('150101') }]);
   });
 
   test('keeps a district the municipality already loaded', async () => {
@@ -101,10 +102,10 @@ describe('seeding the Lima districts', () => {
       `SELECT o.name, b.source FROM municipality_boundary b JOIN organization o ON o.id = b.organization_id
        WHERE ST_Covers(b.area, ST_SetSRID(ST_MakePoint(-77.0302, -12.1219), 4326))`,
     );
-    expect(rows).toEqual([{ name: 'Municipalidad de Miraflores', source: 'distrital.geojson#150122' }]);
+    expect(rows).toEqual([{ name: 'Municipalidad de Miraflores', source: limitsSource('150122') }]);
   });
 
-  test('draws Santa Anita from the gap file and cuts it out of the INEI shapes that cover it', async () => {
+  test('gives Santa Anita its own limits and leaves no district overlapping another', async () => {
     await seedDistricts();
     await seedDistricts();
 
@@ -112,7 +113,7 @@ describe('seeding the Lima districts', () => {
       `SELECT o.name, b.source FROM municipality_boundary b JOIN organization o ON o.id = b.organization_id
        WHERE ST_Covers(b.area, ST_SetSRID(ST_MakePoint(-76.9715, -12.0435), 4326))`,
     );
-    expect(rows).toEqual([{ name: 'Municipalidad de Santa Anita', source: 'santa-anita.geojson#150137' }]);
+    expect(rows).toEqual([{ name: 'Municipalidad de Santa Anita', source: limitsSource('150137') }]);
 
     const { rows: overlaps } = await db.query<{ square_metres: number }>(
       `SELECT ST_Area(ST_Intersection(a.area, b.area)::geography) AS square_metres

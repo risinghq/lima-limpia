@@ -8,7 +8,7 @@ import { Pool } from 'pg';
 import color from 'picocolors';
 
 import { mustEnv } from './env.js';
-import { districtOf, ineiDistrictsFile } from './inei-districts.ts';
+import { districtOf, districtLimitsFile } from './lima-district-limits.ts';
 
 const DATABASE_URL = mustEnv('DATABASE_URL');
 
@@ -58,14 +58,14 @@ export async function loadBoundary(slug: string, document: unknown, source: stri
   );
 }
 
-/** `<slug> <file>` loads every polygon in the file; `--district <ubigeo>` loads one INEI district from it. */
+/** `<slug> <file>` loads every polygon in the file; `--district <ubigeo>` loads one district from it. */
 function parseCommand(argv: string[]) {
   const { values, positionals } = parseArgs({
     args: argv,
     options: { district: { type: 'string' } },
     allowPositionals: true,
   });
-  const [slug, file = values.district ? ineiDistrictsFile : undefined] = positionals;
+  const [slug, file = values.district ? districtLimitsFile : undefined] = positionals;
   if (!(slug && file)) {
     return null;
   }
