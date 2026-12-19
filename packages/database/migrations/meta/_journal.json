@@ -134,6 +134,13 @@
       "when": 1797651695713,
       "tag": "0018_district_street_length",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797680911948,
+      "tag": "0019_route_collection_point",
+      "breakpoints": true
     }
   ]
 }

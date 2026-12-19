@@ -1,11 +1,11 @@
 'use client';
 
-import type { PublicRouteDetail, TruckWithDetails } from '@lima-garbage/api-types';
+import type { RouteWithDetails, TruckWithDetails } from '@lima-garbage/api-types';
 import dynamic from 'next/dynamic';
 
 interface MapWrapperProps {
   trucks: TruckWithDetails[];
-  routes: PublicRouteDetail[];
+  routes: RouteWithDetails[];
 }
 
 const LiveMap = dynamic(() => import('@/components/map/live-map').then((m) => m.LiveMap), {

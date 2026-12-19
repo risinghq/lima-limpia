@@ -1,6 +1,6 @@
 import type { DrivenRoute } from '@/internal/shared/services/osrm';
 import type { OrganizationScope, Scope } from '@/internal/shared/tenancy/scope';
-import { TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
+import { type TenantTransaction, TenantRepository } from '@/internal/shared/tenancy/tenant-repository';
 
 import type { CreateRouteRequest, Route, RouteWaypoint, RouteWithDetails } from './models';
 import { RouteQueries } from './queries';
@@ -41,8 +41,15 @@ export class RouteRepository extends TenantRepository {
         await tx.write((t) => RouteQueries.createSchedules(t, route.id, schedules));
       }
 
+      await this.rebuildCollectionPoints(tx, route.id);
+
       return route;
     });
+  }
+
+  private async rebuildCollectionPoints(tx: TenantTransaction, routeId: string): Promise<void> {
+    await tx.write((t) => RouteQueries.deleteCollectionPoints(t, routeId));
+    await tx.write((t) => RouteQueries.insertCollectionPoints(t, routeId));
   }
 
   async findStart(scope: Scope, id: string): Promise<{ start_lat: number; start_lng: number } | null> {
@@ -58,7 +65,11 @@ export class RouteRepository extends TenantRepository {
   ): Promise<Route | null> {
     return this.transaction(scope, async (tx) => {
       const { rows } = await tx.write((t) => RouteQueries.setDepot(t, id, depot, path && JSON.stringify(path)));
-      return rows[0] ?? null;
+      const route = rows[0] ?? null;
+      if (route) {
+        await this.rebuildCollectionPoints(tx, id);
+      }
+      return route;
     });
   }
 

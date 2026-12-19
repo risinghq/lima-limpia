@@ -1,8 +1,5 @@
 package sh.rising.limalimpia.citizen.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,14 +29,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import kotlin.math.roundToInt
-import sh.rising.limalimpia.citizen.GeoPoint
 import sh.rising.limalimpia.citizen.R
 import sh.rising.limalimpia.core.model.PublicPosition
 import sh.rising.limalimpia.core.model.PublicRouteDetail
 
-private val TABS = listOf("Llegadas", "Calles", "Horarios")
+private val TABS = listOf("Llegadas", "Puntos", "Horarios")
 
-/** One route: when it reaches the pickup point, the streets it covers in order, and its week. */
+/** One route: when it reaches the pickup point, its collection points in order, and its week. */
 @Composable
 fun RouteSheet(state: CitizenState, routeId: String, now: Instant, onBack: () -> Unit) {
   val route = state.route
@@ -84,7 +79,7 @@ fun RouteSheet(state: CitizenState, routeId: String, now: Instant, onBack: () ->
     }
     when (tab) {
       0 -> arrivalsTab(state, routeId, trucks, now)
-      1 -> streetsTab(route, trucks)
+      1 -> pointsTab(route)
       else -> scheduleTab(route, now)
     }
   }
@@ -122,44 +117,25 @@ private fun LazyListScope.arrivalsTab(state: CitizenState, routeId: String, truc
   }
 }
 
-private fun LazyListScope.streetsTab(route: PublicRouteDetail, trucks: List<PublicPosition>) {
-  val steps = streetTimeline(
-    path = route.path.map { GeoPoint(it.lat, it.lng) },
-    stops = route.stops.sortedBy { it.sequenceOrder }.map { it.streetName to GeoPoint(it.lat, it.lng) },
-  )
-  if (steps.isEmpty()) {
-    item { SheetMessage("Esta ruta no tiene calles registradas.") }
+private fun LazyListScope.pointsTab(route: PublicRouteDetail) {
+  val stops = route.stops.sortedBy { it.sequenceOrder }
+  if (stops.isEmpty()) {
+    item { SheetMessage("Esta ruta no tiene puntos de recojo.") }
     return
   }
-  // The furthest truck sets what is done: a street behind it has been collected.
-  val progress = trucks.maxOfOrNull { it.progress }
   item {
     Text(
-      if (progress == null) "Orden en que pasa el camión" else "Punto lleno: el camión ya pasó por esa calle",
+      "Saca tu basura en el punto más cercano, en este orden y horario",
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
     )
   }
-  items(steps.size) { index ->
-    StreetRow(steps[index], passed = progress != null && steps[index].fraction <= progress)
-  }
-}
-
-@Composable
-private fun StreetRow(step: StreetStep, passed: Boolean) {
-  val primary = MaterialTheme.colorScheme.primary
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
-  ) {
-    val dot = Modifier.size(12.dp)
-    Box(modifier = if (passed) dot.background(primary, CircleShape) else dot.border(2.dp, primary, CircleShape))
-    Text(
-      step.name,
-      style = MaterialTheme.typography.bodyLarge,
-      color = if (passed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+  items(stops.size) { index ->
+    val stop = stops[index]
+    ListItem(
+      headlineContent = { Text(stop.name) },
+      supportingContent = { Text("Pasa a los ${stop.arrivalOffsetMinutes} min de la salida, con ${stop.windowMinutes} min de margen") },
     )
   }
 }

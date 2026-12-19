@@ -1,8 +1,8 @@
 name: Migrate
 
 # Applies pending migrations to the production database when master changes
-# them. The API deploys from the same push, so a schema change and the code
-# that reads it reach production together.
+# them. The Deploy workflow runs after this one succeeds, so the code that
+# reads a schema change reaches production only once the schema is in place.
 
 on:
   push:

@@ -78,6 +78,35 @@ export const routeWaypoint = pgTable(
   ],
 );
 
+/**
+ * A place where residents put their trash out and the minutes after the route's start time when the
+ * truck is there. The public map shows these points. The route's path is the truck's way between them and
+ * is not a place to leave trash.
+ */
+export const routeCollectionPoint = pgTable(
+  'route_collection_point',
+  {
+    id: text('id').primaryKey(),
+    routeId: text('route_id').notNull(),
+    organizationId: text('organization_id').notNull(),
+    sequenceOrder: integer('sequence_order').notNull(),
+    name: text('name').notNull(),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    arrivalOffsetMinutes: integer('arrival_offset_minutes').notNull(),
+    // Residents put trash out from this many minutes before the offset until the truck has passed.
+    windowMinutes: integer('window_minutes').default(15).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'route_collection_point_route_organization_fk',
+      columns: [table.routeId, table.organizationId],
+      foreignColumns: [route.id, route.organizationId],
+    }).onDelete('cascade'),
+    uniqueIndex('route_collection_point_sequence_uidx').on(table.routeId, table.sequenceOrder),
+  ],
+);
+
 export const routeSchedule = pgTable(
   'route_schedule',
   {

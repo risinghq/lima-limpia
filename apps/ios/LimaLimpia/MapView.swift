@@ -2,7 +2,7 @@ import LimaKit
 import MapLibre
 import SwiftUI
 
-/// The map under the panel: the selected route's line and stops, every truck on a route, and the
+/// The map under the panel: the selected route's collection points, every truck on a route, and the
 /// citizen's pickup point. A tap picks the pickup point while `picking`, and otherwise opens the
 /// route of the truck tapped.
 struct MapView: UIViewRepresentable {
@@ -51,7 +51,6 @@ final class MapCoordinator: NSObject {
   private var framed: Frame?
 
   private struct Sources {
-    let route: MLNShapeSource
     let stops: MLNShapeSource
     let trucks: MLNShapeSource
     let pickup: MLNShapeSource
@@ -60,7 +59,7 @@ final class MapCoordinator: NSObject {
   /// What the camera last framed. Truck ids, not positions, so a poll does not undo the
   /// user's panning.
   private struct Frame: Equatable {
-    let path: [LatLng]?
+    let stops: [LatLng]?
     let pickup: LatLng?
     let trucks: Set<String>
     let inset: CGFloat
@@ -73,7 +72,6 @@ final class MapCoordinator: NSObject {
   func render(_ map: MLNMapView) {
     guard let sources else { return }
     let route = parent.route
-    sources.route.shape = Self.line(route?.path ?? [])
     sources.stops.shape = MLNShapeCollectionFeature(shapes: (route?.stops ?? []).map { Self.point($0.point) })
     sources.pickup.shape = MLNShapeCollectionFeature(shapes: parent.pickup.map { [Self.point($0)] } ?? [])
     sources.trucks.shape = MLNShapeCollectionFeature(shapes: parent.positions.map { position in
@@ -90,15 +88,15 @@ final class MapCoordinator: NSObject {
   /// Frames the selected route; with none, the pickup point and the trucks heading to it.
   private func reframe(_ map: MLNMapView) {
     let frame = Frame(
-      path: parent.route?.path,
+      stops: parent.route?.stops.map(\.point),
       pickup: parent.pickup,
       trucks: parent.approachingTruckIds,
       inset: parent.bottomInset
     )
     guard frame != framed else { return }
     framed = frame
-    let points: [LatLng] = if let path = frame.path {
-      path
+    let points: [LatLng] = if let stops = frame.stops {
+      stops
     } else if let pickup = frame.pickup {
       [pickup] + parent.positions.filter { frame.trucks.contains($0.truckId) }.map(\.point)
     } else {
@@ -135,30 +133,18 @@ final class MapCoordinator: NSObject {
   }
 
   private func addLayers(to style: MLNStyle) {
-    let route = MLNShapeSource(identifier: "route", shape: nil, options: nil)
     let stops = MLNShapeSource(identifier: "stops", shape: nil, options: nil)
     let trucks = MLNShapeSource(identifier: "trucks", shape: nil, options: nil)
     let pickup = MLNShapeSource(identifier: "pickup", shape: nil, options: nil)
-    [route, stops, trucks, pickup].forEach(style.addSource)
+    [stops, trucks, pickup].forEach(style.addSource)
 
     let white = NSExpression(forConstantValue: UIColor.white)
     let brand = NSExpression(forConstantValue: Palette.brand)
 
-    let casing = MLNLineStyleLayer(identifier: "route-casing", source: route)
-    casing.lineColor = white
-    casing.lineWidth = NSExpression(forConstantValue: 9)
-    let line = MLNLineStyleLayer(identifier: "route-line", source: route)
-    line.lineColor = brand
-    line.lineWidth = NSExpression(forConstantValue: 5)
-    for layer in [casing, line] {
-      layer.lineCap = NSExpression(forConstantValue: "round")
-      layer.lineJoin = NSExpression(forConstantValue: "round")
-    }
-
     let stop = MLNCircleStyleLayer(identifier: "stops", source: stops)
-    stop.circleRadius = NSExpression(forConstantValue: 3.5)
-    stop.circleColor = white
-    stop.circleStrokeColor = brand
+    stop.circleRadius = NSExpression(forConstantValue: 6)
+    stop.circleColor = brand
+    stop.circleStrokeColor = white
     stop.circleStrokeWidth = NSExpression(forConstantValue: 2)
 
     let point = MLNCircleStyleLayer(identifier: "pickup", source: pickup)
@@ -181,8 +167,8 @@ final class MapCoordinator: NSObject {
       icon.iconIgnoresPlacement = NSExpression(forConstantValue: true)
     }
 
-    [casing, line, stop, point, disc, icon].forEach(style.addLayer)
-    sources = Sources(route: route, stops: stops, trucks: trucks, pickup: pickup)
+    [stop, point, disc, icon].forEach(style.addLayer)
+    sources = Sources(stops: stops, trucks: trucks, pickup: pickup)
   }
 
   private static func truckImage() -> UIImage? {
@@ -199,12 +185,6 @@ final class MapCoordinator: NSObject {
     let feature = MLNPointFeature()
     feature.coordinate = coordinate(at)
     return feature
-  }
-
-  private static func line(_ path: [LatLng]) -> MLNShape {
-    guard path.count >= 2 else { return MLNShapeCollectionFeature(shapes: []) }
-    var coordinates = path.map(coordinate)
-    return MLNPolylineFeature(coordinates: &coordinates, count: UInt(coordinates.count))
   }
 }
 

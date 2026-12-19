@@ -24,6 +24,7 @@ export interface RouteWaypoint {
 export interface RouteWithDetails extends Route {
   created_by_name?: string;
   waypoint_count: number;
+  path: { lat: number; lng: number }[];
 }
 
 export interface Waypoint {

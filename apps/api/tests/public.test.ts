@@ -57,6 +57,15 @@ async function arrivalsAt(point: { lat: number; lng: number }) {
   return response.data.data;
 }
 
+interface CollectionPoint {
+  sequence_order: number;
+  lat: number;
+  lng: number;
+  name: string;
+  arrival_offset_minutes: number;
+  window_minutes: number;
+}
+
 beforeAll(async () => {
   await db.clean();
   fx = await tenancy.createFixture();
@@ -78,30 +87,35 @@ describe('public routes', () => {
     expect(byId.get(scheduledRouteId)?.schedules).toEqual(EVERY_DAY_AT_SIX);
   });
 
-  test('a route shows the path the truck drives and its stops in order', async () => {
-    const response = await client.get<SuccessResponse<{ path: unknown[]; stops: unknown[] }>>(
+  test('a route shows its collection points in order and not the line the truck drives', async () => {
+    const response = await client.get<SuccessResponse<Record<string, unknown> & { stops: CollectionPoint[] }>>(
       `/public/routes/${fx.a.routeId}`,
     );
 
     expect(response.status).toBe(HTTP_STATUS.OK);
+    expect(response.data.data).not.toHaveProperty('path');
+    const { stops } = response.data.data;
     const { center } = fx.a;
-    expect(response.data.data.path).toEqual([center, center, routeEnd(center)]);
-    expect(response.data.data.stops).toMatchObject([
-      { sequence_order: 1, ...center },
-      { sequence_order: 2, lat: center.lat - 0.005, lng: center.lng + 0.005 },
-    ]);
+    const end = routeEnd(center);
+    expect(stops.length).toBeGreaterThanOrEqual(2);
+    expect(stops.map((stop) => stop.sequence_order)).toEqual(stops.map((_, index) => index + 1));
+    expect(stops[0]).toMatchObject({ ...center, name: 'Punto 1', arrival_offset_minutes: 0, window_minutes: 15 });
+    expect(stops.at(-1)).toMatchObject({ name: `Punto ${stops.length}` });
+    expect(stops.at(-1)?.lat).toBeCloseTo(end.lat, 6);
+    expect(stops.at(-1)?.lng).toBeCloseTo(end.lng, 6);
+    const offsets = stops.map((stop) => stop.arrival_offset_minutes);
+    expect(offsets).toEqual(offsets.toSorted((x, y) => x - y));
   });
 
-  test('the network carries every route with its path and stops, cached', async () => {
+  test('the network carries every route with its collection points and no path, cached', async () => {
     const response =
-      await client.get<SuccessResponse<Array<{ id: string; path: unknown[]; stops: unknown[] }>>>('/public/network');
+      await client.get<SuccessResponse<Array<{ id: string; stops: CollectionPoint[] }>>>('/public/network');
 
     expect(response.status).toBe(HTTP_STATUS.OK);
     expect(response.headers.get('cache-control')).toContain('s-maxage=300');
     const own = response.data.data.find((route) => route.id === fx.a.routeId);
-    // The overview path drops the repeated start point.
-    expect(own?.path).toEqual([fx.a.center, routeEnd(fx.a.center)]);
-    expect(own?.stops).toHaveLength(2);
+    expect(own).not.toHaveProperty('path');
+    expect(own?.stops.length).toBeGreaterThanOrEqual(2);
     expect(response.data.data.map((route) => route.id)).toContain(fx.b.routeId);
   });
 

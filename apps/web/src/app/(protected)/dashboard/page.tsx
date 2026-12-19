@@ -7,17 +7,18 @@ import { RecentIssues } from '@/components/dashboard/recent-issues';
 import { MapWrapper } from '@/components/map/map-wrapper';
 import { getDashboardData } from '@/features/dashboard/actions';
 import { isLate } from '@/features/public-map/format';
-import { getLivePositions, getPublicRoutes, getSilentTrucks } from '@/features/public-map/server';
+import { getLivePositions, getSilentTrucks } from '@/features/public-map/server';
+import { getRoutes } from '@/features/routes/actions';
 
 async function DashboardContent() {
   const [data, routes, positions, silent] = await Promise.all([
     getDashboardData(),
-    getPublicRoutes(),
+    getRoutes(),
     getLivePositions(),
     getSilentTrucks(),
   ]);
   const lateTrucks = (positions ?? []).filter(isLate);
-  const routeNames = new Map((routes ?? []).map((route) => [route.id, route.name]));
+  const routeNames = new Map(routes.map((route) => [route.id, route.name]));
 
   return (
     <>
@@ -28,7 +29,7 @@ async function DashboardContent() {
           </div>
         }
       >
-        <MapWrapper trucks={data.trucks} routes={routes ?? []} />
+        <MapWrapper trucks={data.trucks} routes={routes} />
       </ErrorBoundary>
       <div className="pointer-events-none absolute inset-3 flex flex-col gap-3 lg:w-[22rem]">
         <div className="pointer-events-auto">

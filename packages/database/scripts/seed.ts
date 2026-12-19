@@ -4,11 +4,13 @@ import { Pool, type PoolClient } from 'pg';
 import color from 'picocolors';
 
 import { type AppRole, createAppAuth, ensureStaffUser } from '../src/auth/index.ts';
+import { collectionPointsAlong } from './collection-points.ts';
 import { mustEnv, optionalEnv } from './env.js';
 import { districtOf, limitsSource, readDistrict, readLimits } from './lima-district-limits.ts';
 import { limaDistricts, slugOf } from './lima-districts.ts';
 import { clearRunHistory, ensureRunHistory, type HistoryTeam } from './seed-history.ts';
 import { extraRoutes, routeDistricts, type SeedRoute } from './seed-routes.ts';
+import type { StreetPath } from './street-path.ts';
 import { snapToStreets, straightPath } from './street-path.ts';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -155,6 +157,7 @@ export async function ensureRoute(
         rows[0].id,
         JSON.stringify(snapped),
       ]);
+      await replaceCollectionPoints(dbClient, organizationId, rows[0].id, route, snapped);
     }
     return rows[0].id;
   }
@@ -201,7 +204,35 @@ export async function ensureRoute(
     ],
   );
 
+  await replaceCollectionPoints(dbClient, organizationId, routeId, route, path);
+
   return routeId;
+}
+
+/** Residents put trash out at these points. The path between them is only the truck's way. */
+async function replaceCollectionPoints(
+  dbClient: PoolClient,
+  organizationId: string,
+  routeId: string,
+  route: SeedRoute,
+  path: StreetPath,
+) {
+  const points = collectionPointsAlong(path, route.stops, route.durationMinutes);
+  await dbClient.query('DELETE FROM route_collection_point WHERE route_id=$1', [routeId]);
+  await dbClient.query(
+    `INSERT INTO route_collection_point (id,organization_id,route_id,sequence_order,name,lat,lng,arrival_offset_minutes)
+     SELECT * FROM UNNEST($1::text[],$2::text[],$3::text[],$4::int[],$5::text[],$6::float8[],$7::float8[],$8::int[])`,
+    [
+      points.map(() => createId()),
+      points.map(() => organizationId),
+      points.map(() => routeId),
+      points.map((_, index) => index + 1),
+      points.map((p) => p.name),
+      points.map((p) => p.lat),
+      points.map((p) => p.lng),
+      points.map((p) => p.arrivalOffsetMinutes),
+    ],
+  );
 }
 
 /** A loaded district wins: the seed only fills one in when the municipality has none. */

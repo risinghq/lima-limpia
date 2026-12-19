@@ -2563,7 +2563,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Every active route with its path, stops and schedule, for drawing the whole map at once */
+    /** Every active route with its collection points and schedule, for drawing the whole map at once */
     get: operations['getPublicNetwork'];
     put?: never;
     post?: never;
@@ -2597,7 +2597,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** One active route with its path and stops */
+    /** One active route with its collection points and schedule */
     get: operations['getPublicRoute'];
     put?: never;
     post?: never;
@@ -2816,6 +2816,12 @@ export interface components {
     RouteWithDetails: components['schemas']['Route'] & {
       created_by_name?: string | null;
       waypoint_count: number;
+      /** @description The truck's road path. Only staff see it */
+      path: components['schemas']['Coordinate'][];
+    };
+    Coordinate: {
+      lat: number;
+      lng: number;
     };
     Route: {
       id: string;
@@ -2935,10 +2941,6 @@ export interface components {
         /** @description Sections of the route the truck did not drive */
         missed_path: components['schemas']['Coordinate'][][];
       }[];
-    };
-    Coordinate: {
-      lat: number;
-      lng: number;
     };
     District: {
       id: string;
@@ -3128,13 +3130,16 @@ export interface components {
       }[];
     };
     PublicRouteDetail: components['schemas']['PublicRoute'] & {
-      /** @description The line the truck drives, in order */
-      path: components['schemas']['Coordinate'][];
+      /** @description Collection points in the order the truck reaches them */
       stops: {
         sequence_order: number;
         lat: number;
         lng: number;
-        street_name: string | null;
+        name: string;
+        /** @description Minutes after the route starts */
+        arrival_offset_minutes: number;
+        /** @description Minutes before the arrival when residents can put trash out */
+        window_minutes: number;
       }[];
     };
     PublicDistrict: {

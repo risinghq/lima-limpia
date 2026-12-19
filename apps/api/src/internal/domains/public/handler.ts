@@ -34,7 +34,7 @@ const network = createRoute({
   path: '/network',
   operationId: 'getPublicNetwork',
   tags: ['public'],
-  summary: 'Every active route with its path, stops and schedule, for drawing the whole map at once',
+  summary: 'Every active route with its collection points and schedule, for drawing the whole map at once',
   security: [],
   responses: { 200: jsonData(z.array(PublicRouteDetailSchema), 'The routes') },
 });
@@ -54,7 +54,7 @@ const route = createRoute({
   path: '/routes/{id}',
   operationId: 'getPublicRoute',
   tags: ['public'],
-  summary: 'One active route with its path and stops',
+  summary: 'One active route with its collection points and schedule',
   security: [],
   request: { params: z.object({ id: z.string() }) },
   responses: {

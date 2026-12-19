@@ -153,7 +153,7 @@ class LimaApi(
   suspend fun publicRoutes(): List<PublicRoute> =
     ensureSuccess(client.get("api/public/routes")).body<ListPublicRoutes200Response>().`data`
 
-  /** One route with its path and stops, or null when it is unknown or inactive. */
+  /** One route with its collection points, or null when it is unknown or inactive. */
   suspend fun publicRoute(id: String): PublicRouteDetail? {
     val response = client.get("api/public/routes/$id")
     if (response.status == HttpStatusCode.NotFound) return null
