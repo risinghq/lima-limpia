@@ -19,8 +19,18 @@ import {
   STREET_ZOOM,
 } from '@/lib/maplibre';
 
-// The bottom clears the attribution, which MapLibre shows open until the first drag.
-const FIT_PADDING = { top: 48, right: 48, bottom: 80, left: 48 };
+// The panel floats over the map: a 380px card on the left from the md breakpoint, a sheet over the
+// lower 52% of the screen below it. Fitting keeps the route clear of it. The bottom edge also clears
+// the attribution, which MapLibre shows open until the first drag.
+const DESKTOP_QUERY = '(min-width: 768px)';
+const PANEL_WIDTH = 380 + 16;
+
+function fitPadding() {
+  if (window.matchMedia(DESKTOP_QUERY).matches) {
+    return { top: 48, right: 64, bottom: 80, left: PANEL_WIDTH + 48 };
+  }
+  return { top: 64, right: 32, bottom: window.innerHeight * 0.52 + 32, left: 32 };
+}
 
 interface MapCanvasProps {
   positions: PublicPosition[];
@@ -224,7 +234,7 @@ export function MapCanvas({ positions, routes, selected, point, onPick, onSelect
     const route = latest.current.routes.find((candidate) => candidate.id === selected);
     const bounds = route ? routeBounds(route) : networkBounds(latest.current.routes);
     if (bounds) {
-      map.fitBounds(bounds, { padding: FIT_PADDING, maxZoom: STREET_ZOOM, duration: 600 });
+      map.fitBounds(bounds, { padding: fitPadding(), maxZoom: STREET_ZOOM, duration: 600 });
     }
   }, [selected]);
 
@@ -241,7 +251,11 @@ export function MapCanvas({ positions, routes, selected, point, onPick, onSelect
     marker.current ??= new maplibregl.Marker({ color: PICKUP });
     marker.current.setLngLat([point.lng, point.lat]).addTo(map);
     if (!map.getBounds().contains([point.lng, point.lat])) {
-      map.easeTo({ center: [point.lng, point.lat], zoom: Math.max(map.getZoom(), STREET_ZOOM) });
+      map.easeTo({
+        center: [point.lng, point.lat],
+        zoom: Math.max(map.getZoom(), STREET_ZOOM),
+        padding: fitPadding(),
+      });
     }
   }, [point]);
 

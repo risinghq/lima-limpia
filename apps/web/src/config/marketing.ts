@@ -1,8 +1,7 @@
 export const marketingTheme = {
   navLinks: [
-    { href: '/mapa', label: 'Mapa en vivo' },
+    { href: '/', label: 'Mapa en vivo' },
     { href: '/blog', label: 'Blog' },
-    { href: '/#funciones', label: 'Funciones' },
   ],
   layout: {
     headerMaxWidth: '1024px',
