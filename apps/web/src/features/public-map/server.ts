@@ -1,5 +1,5 @@
 import 'server-only';
-import type { PublicRouteDetail } from '@lima-garbage/api-types';
+import type { PublicPosition, PublicRouteDetail } from '@lima-garbage/api-types';
 
 import { ENV } from '@/lib/env';
 
@@ -16,6 +16,20 @@ export async function getPublicRoutes(): Promise<PublicRouteDetail[] | null> {
       return null;
     }
     const body: { data: PublicRouteDetail[] } = await response.json();
+    return body.data;
+  } catch {
+    return null;
+  }
+}
+
+/** Live truck positions, or null when the API cannot answer. Never cached: a delay is read while it happens. */
+export async function getLivePositions(): Promise<PublicPosition[] | null> {
+  try {
+    const response = await fetch(`${ENV.API_BASE_URL}/api/public/positions`, { cache: 'no-store' });
+    if (!response.ok) {
+      return null;
+    }
+    const body: { data: PublicPosition[] } = await response.json();
     return body.data;
   } catch {
     return null;

@@ -1015,6 +1015,18 @@
           "progress": {
             "type": "number",
             "description": "Position along the route path, from 0 at the start to 1 at the end"
+          },
+          "expected_lat": {
+            "type": "number",
+            "description": "Latitude where the plan puts the truck now"
+          },
+          "expected_lng": {
+            "type": "number",
+            "description": "Longitude where the plan puts the truck now"
+          },
+          "minutes_behind": {
+            "type": "number",
+            "description": "Minutes the truck trails the plan; negative when it is ahead"
           }
         },
         "required": [
@@ -1026,7 +1038,10 @@
           "heading",
           "speed",
           "recorded_at",
-          "progress"
+          "progress",
+          "expected_lat",
+          "expected_lng",
+          "minutes_behind"
         ]
       },
       "Arrival": {

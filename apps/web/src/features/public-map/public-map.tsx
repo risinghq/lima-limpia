@@ -10,7 +10,7 @@ import { Logo } from '@/components/common/logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-import { age, arrivalText, nextPickup, scheduleSummary, searchRoutes, truckCount } from './format';
+import { age, arrivalText, isLate, lateText, nextPickup, scheduleSummary, searchRoutes, truckCount } from './format';
 import { type Load, useArrivals, useNow, usePositions } from './hooks';
 import { type MapView, mapViewQuery } from './params';
 
@@ -363,6 +363,9 @@ function RouteDetail({ route, trucks, onBack }: RouteDetailProps) {
               <p className="text-sm text-muted-foreground">
                 {Math.round(truck.progress * 100)} % del recorrido · {age(truck.recorded_at, now)}
               </p>
+              {isLate(truck) && (
+                <p className="text-sm font-medium text-warning tabular-nums">{lateText(truck.minutes_behind)}</p>
+              )}
             </li>
           ))}
         </ul>

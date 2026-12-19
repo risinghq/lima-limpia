@@ -27,6 +27,9 @@ export interface PublicPosition {
   speed: number | null;
   recorded_at: Date;
   progress: number;
+  expected_lat: number;
+  expected_lng: number;
+  minutes_behind: number;
 }
 
 export interface RoutePassingPoint {

@@ -8,6 +8,8 @@ import { AuthService } from '@/internal/domains/auth/service';
 import { createCitizenHandler } from '@/internal/domains/citizen/handler';
 import { CitizenProfileRepository } from '@/internal/domains/citizen/repository';
 import { CitizenService } from '@/internal/domains/citizen/service';
+import { DelayRepository } from '@/internal/domains/delays/repository';
+import { DelayTracker } from '@/internal/domains/delays/service';
 import { createDriverHandler } from '@/internal/domains/driver/handler';
 import { DriverService } from '@/internal/domains/driver/service';
 import { createScorecardHandler } from '@/internal/domains/findings/handler';
@@ -80,6 +82,7 @@ export function createContainer() {
     osrm,
   });
   const arrivalAlerts = new ArrivalAlertService({ alertRepo, profileRepo, push: new PushClient(config.push) });
+  const delayTracker = new DelayTracker(new DelayRepository(db));
   const driverService = new DriverService({
     assignmentRepo,
     routeRepo,
@@ -87,6 +90,7 @@ export function createContainer() {
     locationRepo,
     findingsRepo,
     arrivalAlerts,
+    delayTracker,
   });
   const citizenService = new CitizenService({
     issueRepo,

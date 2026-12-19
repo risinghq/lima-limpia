@@ -2,13 +2,17 @@ import { Suspense } from 'react';
 
 import { ErrorBoundary } from '@/components/common/error-boundary';
 import { DashboardStats } from '@/components/dashboard/dashboard-stats';
+import { LateTrucks } from '@/components/dashboard/late-trucks';
 import { RecentIssues } from '@/components/dashboard/recent-issues';
 import { MapWrapper } from '@/components/map/map-wrapper';
 import { getDashboardData } from '@/features/dashboard/actions';
-import { getPublicRoutes } from '@/features/public-map/server';
+import { isLate } from '@/features/public-map/format';
+import { getLivePositions, getPublicRoutes } from '@/features/public-map/server';
 
 async function DashboardContent() {
-  const [data, routes] = await Promise.all([getDashboardData(), getPublicRoutes()]);
+  const [data, routes, positions] = await Promise.all([getDashboardData(), getPublicRoutes(), getLivePositions()]);
+  const lateTrucks = (positions ?? []).filter(isLate);
+  const routeNames = new Map((routes ?? []).map((route) => [route.id, route.name]));
 
   return (
     <>
@@ -28,6 +32,9 @@ async function DashboardContent() {
             activeRoutes={data.activeRoutesCount}
             openIssues={data.openIssuesCount}
           />
+        </div>
+        <div className="pointer-events-auto empty:hidden">
+          <LateTrucks trucks={lateTrucks} routeNames={routeNames} />
         </div>
         <div className="pointer-events-auto mt-auto flex max-h-[34dvh] min-h-0 flex-col lg:mt-0 lg:max-h-none">
           <RecentIssues issues={data.recentIssues} />

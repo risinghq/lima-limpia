@@ -2837,6 +2837,12 @@ export interface components {
       recorded_at: string;
       /** @description Position along the route path, from 0 at the start to 1 at the end */
       progress: number;
+      /** @description Latitude where the plan puts the truck now */
+      expected_lat: number;
+      /** @description Longitude where the plan puts the truck now */
+      expected_lng: number;
+      /** @description Minutes the truck trails the plan; negative when it is ahead */
+      minutes_behind: number;
     };
     Arrival:
       | {

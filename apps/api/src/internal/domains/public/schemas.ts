@@ -41,6 +41,9 @@ export const PublicPositionSchema = z
     speed: z.number().nullable(),
     recorded_at: z.iso.datetime(),
     progress: z.number().openapi({ description: 'Position along the route path, from 0 at the start to 1 at the end' }),
+    expected_lat: z.number().openapi({ description: 'Latitude where the plan puts the truck now' }),
+    expected_lng: z.number().openapi({ description: 'Longitude where the plan puts the truck now' }),
+    minutes_behind: z.number().openapi({ description: 'Minutes the truck trails the plan; negative when it is ahead' }),
   })
   .openapi('PublicPosition');
 
