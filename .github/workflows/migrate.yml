@@ -1,0 +1,40 @@
+name: Migrate
+
+# Applies pending migrations to the production database when master changes
+# them. The API deploys from the same push, so a schema change and the code
+# that reads it reach production together.
+
+on:
+  push:
+    branches:
+      - "master"
+    paths:
+      - "packages/database/migrations/**"
+  workflow_dispatch:
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: bun
+
+      - run: bun install --frozen-lockfile
+
+      - run: bunx drizzle-kit migrate --config ./drizzle.config.ts
+        working-directory: packages/database
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
