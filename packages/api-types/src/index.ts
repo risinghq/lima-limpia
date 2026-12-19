@@ -44,6 +44,9 @@ export type MetropolitanScorecard = Schemas['MetropolitanScorecard'];
 export type CoveragePlan = Schemas['CoveragePlan'];
 export type CoverageDistrict = CoveragePlan['districts'][number];
 
+export type RouteTraffic = Schemas['RouteTraffic'];
+export type TrafficDayPlan = Schemas['TrafficDayPlan'];
+
 export type RouteProposal = Schemas['RouteProposal'];
 export type RouteProposalSummary = Schemas['RouteProposalSummary'];
 export type RouteProposalStop = Schemas['RouteProposalStop'];

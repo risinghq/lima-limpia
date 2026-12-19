@@ -15,6 +15,13 @@ export function formatDistance(metres: number): string {
   return `${kilometres.format(metres / 1000)} km`;
 }
 
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+/** Weekday name for a day_of_week where 0 is Sunday. */
+export function formatWeekday(dayOfWeek: number): string {
+  return WEEKDAYS[dayOfWeek] ?? '';
+}
+
 export function formatDuration(seconds: number): string {
   return `${Math.round(seconds / 60)} min`;
 }

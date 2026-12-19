@@ -5,12 +5,13 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorBoundary } from '@/components/common/error-boundary';
 import { DepotForm } from '@/components/routes/depot-form';
 import { DecideProposalButtons, ProposeRouteButton } from '@/components/routes/route-proposal-actions';
+import { TrafficPlan } from '@/components/routes/traffic-plan';
 import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrapper';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getPublicRoute } from '@/features/public-map/server';
-import { getRouteProposalPage } from '@/features/route-proposals/actions';
+import { getRouteProposalPage, getRouteTraffic } from '@/features/route-proposals/actions';
 import { formatDecision, formatDistance, formatDuration, formatSavings } from '@/features/route-proposals/format';
 
 interface RoutePageProps {
@@ -19,7 +20,11 @@ interface RoutePageProps {
 
 export default async function RoutePage({ params }: RoutePageProps) {
   const { id } = await params;
-  const [{ route, proposal }, published] = await Promise.all([getRouteProposalPage(id), getPublicRoute(id)]);
+  const [{ route, proposal }, published, traffic] = await Promise.all([
+    getRouteProposalPage(id),
+    getPublicRoute(id),
+    getRouteTraffic(id),
+  ]);
   const pending = proposal?.status === 'pending' ? proposal : null;
   const decision = proposal === null ? null : formatDecision(proposal);
 
@@ -123,6 +128,8 @@ export default async function RoutePage({ params }: RoutePageProps) {
           </div>
         </div>
       )}
+
+      {traffic !== null && <TrafficPlan traffic={traffic} />}
 
       {pending === null && (
         <Card>
