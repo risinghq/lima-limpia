@@ -7,7 +7,7 @@ import { createOpenApiRouter, jsonData, jsonError, validationFailed } from '@/in
 import type { StaffEnv } from '../auth/types';
 import { ScorecardQuerySchema } from '../findings/schemas';
 import { TruckWithDetailsSchema } from '../trucks/schemas';
-import { DistrictSchema, MetropolitanScorecardSchema } from './schemas';
+import { CoveragePlanSchema, CoverageQuerySchema, DistrictSchema, MetropolitanScorecardSchema } from './schemas';
 import type { MetropolitanService } from './service';
 
 const denied = {
@@ -54,6 +54,20 @@ const trucks = createRoute({
   },
 });
 
+const coverage = createRoute({
+  method: 'get',
+  path: '/coverage',
+  tags: ['admin'],
+  summary: 'How many trucks each overseen district needs for every street to be passed on a schedule',
+  request: { query: CoverageQuerySchema },
+  responses: {
+    200: jsonData(CoveragePlanSchema, 'The coverage plan by district and for the city'),
+    ...denied,
+    400: validationFailed,
+    404: noDistricts,
+  },
+});
+
 export function createMetropolitanHandler(
   metropolitanService: MetropolitanService,
   requirePermission: (permission: PermissionRequest) => MiddlewareHandler<StaffEnv>,
@@ -73,6 +87,11 @@ export function createMetropolitanHandler(
 
   router.openapi({ ...trucks, middleware: canRead }, async (c) => {
     const data = await metropolitanService.getTrucks(c.get('scope'));
+    return c.json({ data }, 200);
+  });
+
+  router.openapi({ ...coverage, middleware: canRead }, async (c) => {
+    const data = await metropolitanService.getCoverage(c.get('scope'), c.req.valid('query'));
     return c.json({ data }, 200);
   });
 

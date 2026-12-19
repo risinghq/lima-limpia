@@ -647,6 +647,120 @@
           }
         ]
       },
+      "CoveragePlan": {
+        "type": "object",
+        "properties": {
+          "assumptions": {
+            "type": "object",
+            "properties": {
+              "visits_per_week": {
+                "type": "integer"
+              },
+              "shifts_per_truck_per_week": {
+                "type": "integer"
+              },
+              "km_per_shift": {
+                "type": ["number", "null"],
+                "description": "Null when no active route exists to measure"
+              }
+            },
+            "required": [
+              "visits_per_week",
+              "shifts_per_truck_per_week",
+              "km_per_shift"
+            ]
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "street_km": {
+                "type": "number"
+              },
+              "weekly_route_km": {
+                "type": "number"
+              },
+              "trucks": {
+                "type": "integer"
+              },
+              "trucks_needed": {
+                "type": ["integer", "null"]
+              },
+              "districts_without_streets": {
+                "type": "integer",
+                "description": "Districts left out of the street total"
+              }
+            },
+            "required": [
+              "street_km",
+              "weekly_route_km",
+              "trucks",
+              "trucks_needed",
+              "districts_without_streets"
+            ]
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "visits_per_week": {
+                  "type": "integer"
+                },
+                "trucks_needed": {
+                  "type": ["integer", "null"]
+                }
+              },
+              "required": ["visits_per_week", "trucks_needed"]
+            },
+            "description": "Trucks the city needs at other visit counts, other assumptions unchanged"
+          },
+          "districts": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/District"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "street_km": {
+                      "type": ["number", "null"]
+                    },
+                    "weekly_route_km": {
+                      "type": "number"
+                    },
+                    "covered_share": {
+                      "type": ["number", "null"],
+                      "description": "Share of the weekly street demand, 0 to 1"
+                    },
+                    "trucks": {
+                      "type": "integer"
+                    },
+                    "trucks_needed": {
+                      "type": ["integer", "null"]
+                    },
+                    "truck_gap": {
+                      "type": ["integer", "null"],
+                      "description": "Trucks needed minus trucks held"
+                    }
+                  },
+                  "required": [
+                    "street_km",
+                    "weekly_route_km",
+                    "covered_share",
+                    "trucks",
+                    "trucks_needed",
+                    "truck_gap"
+                  ]
+                }
+              ]
+            },
+            "description": "Largest truck gap first"
+          }
+        },
+        "required": ["assumptions", "totals", "scenarios", "districts"]
+      },
       "RouteProposal": {
         "allOf": [
           {
@@ -2918,6 +3032,109 @@
                     }
                   },
                   "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "This municipality oversees no districts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/metropolitan/coverage": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "How many trucks each overseen district needs for every street to be passed on a schedule",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7,
+              "default": 3,
+              "description": "How many times a week every street is passed"
+            },
+            "required": false,
+            "description": "How many times a week every street is passed",
+            "name": "visits_per_week",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7,
+              "default": 6,
+              "description": "How many routes one truck drives in a week"
+            },
+            "required": false,
+            "description": "How many routes one truck drives in a week",
+            "name": "shifts_per_truck_per_week",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Kilometres one shift covers. Defaults to the mean length of the active routes"
+            },
+            "required": false,
+            "description": "Kilometres one shift covers. Defaults to the mean length of the active routes",
+            "name": "km_per_shift",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The coverage plan by district and for the city",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CoveragePlan"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
                 }
               }
             }

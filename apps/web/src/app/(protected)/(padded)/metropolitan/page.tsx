@@ -1,5 +1,6 @@
 import type { DistrictScore, Hotspot, TruckWithDetails } from '@lima-garbage/api-types';
 import { IconClipboardCheck } from '@tabler/icons-react';
+import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorBoundary } from '@/components/common/error-boundary';
@@ -7,6 +8,7 @@ import { ScorecardMapWrapper } from '@/components/scorecard/scorecard-map-wrappe
 import { SpanLinks } from '@/components/scorecard/span-links';
 import { Totals } from '@/components/scorecard/totals';
 import { PageHeader } from '@/components/shared/page-header';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getMetropolitanScorecard, getMetropolitanTrucks } from '@/features/metropolitan/actions';
@@ -24,7 +26,14 @@ export default async function MetropolitanPage({ searchParams }: { searchParams:
       <PageHeader
         title="Distritos"
         description={`Cumplimiento de los distritos ${formatWindow(scorecard.from, scorecard.to)}`}
-        actions={<SpanLinks href="/metropolitan" current={span} />}
+        actions={
+          <>
+            <Link href="/metropolitan/cobertura" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+              Cobertura de calles
+            </Link>
+            <SpanLinks href="/metropolitan" current={span} />
+          </>
+        }
       />
 
       {scorecard.totals.planned_runs === 0 ? (
