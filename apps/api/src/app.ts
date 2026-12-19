@@ -26,6 +26,7 @@ app.route('/api/admin', handlers.admin);
 app.route('/api/admin/scorecard', handlers.scorecard);
 app.route('/api/admin/metropolitan', handlers.metropolitan);
 app.route('/api/admin/route-proposals', handlers.routeProposals);
+app.route('/api/admin/traffic', handlers.traffic);
 app.route('/api/driver', handlers.driver);
 app.route('/api/citizen', handlers.citizen);
 app.route('/api/support', handlers.support);

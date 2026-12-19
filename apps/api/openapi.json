@@ -910,6 +910,89 @@
         },
         "required": ["route_id"]
       },
+      "TrafficHourFactor": {
+        "type": "object",
+        "properties": {
+          "day_of_week": {
+            "type": "integer",
+            "description": "Sunday is 0"
+          },
+          "hour": {
+            "type": "integer",
+            "description": "Lima local hour, 0 to 23"
+          },
+          "factor": {
+            "type": "number",
+            "description": "Real driving time over free-flow driving time"
+          },
+          "runs": {
+            "type": "integer",
+            "description": "Completed runs of the last 90 days that started in this hour"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["default", "blended"],
+            "description": "Blended when completed runs in this hour corrected the Lima default"
+          }
+        },
+        "required": ["day_of_week", "hour", "factor", "runs", "source"]
+      },
+      "RouteTraffic": {
+        "type": "object",
+        "properties": {
+          "route_id": {
+            "type": "string"
+          },
+          "route_name": {
+            "type": "string"
+          },
+          "free_flow_minutes": {
+            "type": "integer",
+            "description": "The route's estimated duration, without traffic"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrafficDayPlan"
+            }
+          }
+        },
+        "required": ["route_id", "route_name", "free_flow_minutes", "days"]
+      },
+      "TrafficDayPlan": {
+        "type": "object",
+        "properties": {
+          "day_of_week": {
+            "type": "integer"
+          },
+          "scheduled_start": {
+            "type": "string",
+            "description": "Lima local time, HH:MM"
+          },
+          "expected_minutes": {
+            "type": "integer",
+            "description": "Run time when it starts as scheduled"
+          },
+          "best_start": {
+            "type": "string",
+            "description": "The scheduled start, or an earlier or later one that saves a minute or more"
+          },
+          "best_minutes": {
+            "type": "integer"
+          },
+          "saving_minutes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day_of_week",
+          "scheduled_start",
+          "expected_minutes",
+          "best_start",
+          "best_minutes",
+          "saving_minutes"
+        ]
+      },
       "AssignmentWithDetails": {
         "allOf": [
           {
@@ -3616,6 +3699,136 @@
           },
           "409": {
             "description": "The proposal was already decided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/traffic": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "How much slower than free flow trucks drive in each hour of the week",
+        "responses": {
+          "200": {
+            "description": "168 hours, Sunday 00:00 first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TrafficHourFactor"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/traffic/routes/{id}": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "A route's run time in traffic on each scheduled day, and the best start",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9]{20,40}$"
+                }
+              ]
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One entry for each day the route is scheduled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RouteTraffic"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No route has this id, or it has no schedule",
             "content": {
               "application/json": {
                 "schema": {

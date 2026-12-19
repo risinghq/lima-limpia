@@ -1920,6 +1920,138 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/traffic': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** How much slower than free flow trucks drive in each hour of the week */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description 168 hours, Sunday 00:00 first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['TrafficHourFactor'][];
+            };
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/traffic/routes/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A route's run time in traffic on each scheduled day, and the best start */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One entry for each day the route is scheduled */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['RouteTraffic'];
+            };
+          };
+        };
+        /** @description The request does not match its schema */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ValidationError'];
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description No route has this id, or it has no schedule */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/driver/route/current': {
     parameters: {
       query?: never;
@@ -2902,6 +3034,39 @@ export interface components {
     CreateRouteProposal: {
       /** @description The route whose stops to reorder */
       route_id: string;
+    };
+    TrafficHourFactor: {
+      /** @description Sunday is 0 */
+      day_of_week: number;
+      /** @description Lima local hour, 0 to 23 */
+      hour: number;
+      /** @description Real driving time over free-flow driving time */
+      factor: number;
+      /** @description Completed runs of the last 90 days that started in this hour */
+      runs: number;
+      /**
+       * @description Blended when completed runs in this hour corrected the Lima default
+       * @enum {string}
+       */
+      source: 'default' | 'blended';
+    };
+    RouteTraffic: {
+      route_id: string;
+      route_name: string;
+      /** @description The route's estimated duration, without traffic */
+      free_flow_minutes: number;
+      days: components['schemas']['TrafficDayPlan'][];
+    };
+    TrafficDayPlan: {
+      day_of_week: number;
+      /** @description Lima local time, HH:MM */
+      scheduled_start: string;
+      /** @description Run time when it starts as scheduled */
+      expected_minutes: number;
+      /** @description The scheduled start, or an earlier or later one that saves a minute or more */
+      best_start: string;
+      best_minutes: number;
+      saving_minutes: number;
     };
     AssignmentWithDetails: components['schemas']['RouteAssignment'] & {
       route_name: string;
