@@ -5,8 +5,15 @@ import type { DayWindow, RouteScore } from '../findings/models';
 import { type ScorecardService, totalsOf } from '../findings/service';
 import type { TruckWithDetails } from '../trucks/models';
 import type { TruckRepository } from '../trucks/repository';
-import type { District, DistrictScore, MetropolitanScorecard } from './models';
+import { planCoverage } from './coverage';
+import type { CoveragePlan, District, DistrictScore, MetropolitanScorecard } from './models';
 import type { MetropolitanRepository } from './repository';
+
+interface CoverageQuery {
+  visits_per_week: number;
+  shifts_per_truck_per_week: number;
+  km_per_shift?: number | undefined;
+}
 
 interface Dependencies {
   metropolitanRepo: MetropolitanRepository;
@@ -50,6 +57,23 @@ export class MetropolitanService {
   async getTrucks(scope: OrganizationScope): Promise<TruckWithDetails[]> {
     const districts = await this.requireDistricts(scope);
     return this.truckRepo.findAllActive(districtsScope(districts.map((d) => d.id)));
+  }
+
+  /**
+   * How many trucks the overseen districts need for every street to be passed `visitsPerWeek`
+   * times. A shift is as long as the mean active route unless the caller gives a length.
+   */
+  async getCoverage(scope: OrganizationScope, query: CoverageQuery): Promise<CoveragePlan> {
+    await this.requireDistricts(scope);
+    const [inputs, meanRouteKm] = await Promise.all([
+      this.metropolitanRepo.findCoverageInputs(scope.organizationId),
+      query.km_per_shift === undefined ? this.metropolitanRepo.findMeanRouteKm(scope.organizationId) : null,
+    ]);
+    return planCoverage(inputs, {
+      visitsPerWeek: query.visits_per_week,
+      shiftsPerTruckPerWeek: query.shifts_per_truck_per_week,
+      kmPerShift: query.km_per_shift ?? meanRouteKm,
+    });
   }
 
   private async requireDistricts(scope: OrganizationScope): Promise<District[]> {

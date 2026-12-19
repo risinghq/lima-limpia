@@ -243,6 +243,9 @@ public map.
 | `GET`  | `/api/public/arrivals`    | Arrivals at `lat` and `lng` for each route that passes within 200 m.         |
 | `GET`  | `/api/public/districts`   | The limit of each district as a `MultiPolygon`, simplified to about 20 m.    |
 
+`GET /api/admin/metropolitan/coverage` is described in
+[Coverage planning](coverage.md).
+
 A path runs from the route's start through its waypoints in `sequence_order`.
 `positions` is cached for 5 seconds. Each position carries `expected_lat`,
 `expected_lng` and `minutes_behind`, described in

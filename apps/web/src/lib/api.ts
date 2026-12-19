@@ -1,6 +1,7 @@
 import 'server-only';
 import type {
   AuthUser,
+  CoveragePlan,
   District,
   IssueReportSummary,
   MemberRole,
@@ -151,6 +152,8 @@ const admin = {
   getDistricts: () => request<District[]>('/api/admin/metropolitan'),
   getMetropolitanScorecard: (window: DayWindow) =>
     request<MetropolitanScorecard>(`/api/admin/metropolitan/scorecard?${windowQuery(window)}`),
+  getCoveragePlan: (visitsPerWeek: number) =>
+    request<CoveragePlan>(`/api/admin/metropolitan/coverage?visits_per_week=${visitsPerWeek}`),
   getRouteProposals: (routeId: string) =>
     request<RouteProposalSummary[]>(
       `/api/admin/route-proposals?${new URLSearchParams({ route_id: routeId }).toString()}`,

@@ -45,6 +45,15 @@ bun --filter @lima-garbage/database setup:boundary miraflores ./miraflores.geojs
 `--district` also accepts a file after the slug. Loading again replaces the
 district. The file name, with the ubigeo when given, is recorded as its source.
 
+## Load street lengths
+
+`setup:streets` fills `district_street_length` from an OpenStreetMap extract.
+[Coverage planning](coverage.md#street-data) shows how to make the file.
+
+```sh
+bun --filter @lima-garbage/database setup:streets lima-streets.geojsonl
+```
+
 ## Link districts to a metropolitan municipality
 
 A metropolitan municipality reads the scorecards and service findings of the

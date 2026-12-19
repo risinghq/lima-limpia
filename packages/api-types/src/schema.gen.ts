@@ -1436,6 +1436,87 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/metropolitan/coverage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** How many trucks each overseen district needs for every street to be passed on a schedule */
+    get: {
+      parameters: {
+        query?: {
+          /** @description How many times a week every street is passed */
+          visits_per_week?: number;
+          /** @description How many routes one truck drives in a week */
+          shifts_per_truck_per_week?: number;
+          /** @description Kilometres one shift covers. Defaults to the mean length of the active routes */
+          km_per_shift?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The coverage plan by district and for the city */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              data: components['schemas']['CoveragePlan'];
+            };
+          };
+        };
+        /** @description The request does not match its schema */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ValidationError'];
+          };
+        };
+        /** @description No session */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description The caller lacks this permission */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+        /** @description This municipality oversees no districts */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/admin/route-proposals': {
     parameters: {
       query?: never;
@@ -2750,6 +2831,38 @@ export interface components {
       mean_coverage: number | null;
       /** @description Stops the truck never reached on a completed run */
       missed_stops: number;
+    };
+    CoveragePlan: {
+      assumptions: {
+        visits_per_week: number;
+        shifts_per_truck_per_week: number;
+        /** @description Null when no active route exists to measure */
+        km_per_shift: number | null;
+      };
+      totals: {
+        street_km: number;
+        weekly_route_km: number;
+        trucks: number;
+        trucks_needed: number | null;
+        /** @description Districts left out of the street total */
+        districts_without_streets: number;
+      };
+      /** @description Trucks the city needs at other visit counts, other assumptions unchanged */
+      scenarios: {
+        visits_per_week: number;
+        trucks_needed: number | null;
+      }[];
+      /** @description Largest truck gap first */
+      districts: (components['schemas']['District'] & {
+        street_km: number | null;
+        weekly_route_km: number;
+        /** @description Share of the weekly street demand, 0 to 1 */
+        covered_share: number | null;
+        trucks: number;
+        trucks_needed: number | null;
+        /** @description Trucks needed minus trucks held */
+        truck_gap: number | null;
+      })[];
     };
     RouteProposal: components['schemas']['RouteProposalSummary'] & {
       /** @description The road path of the current order */

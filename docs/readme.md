@@ -22,6 +22,7 @@
 14. [Route tracking](route-tracking.md): the planned position, delays and the
     staff view.
 15. [Request timing](telemetry.md): the `Server-Timing` header.
+16. [Coverage planning](coverage.md): trucks needed per district and city.
 
 Each workspace has its own readme for running and building it:
 [`apps/api`](../apps/api/readme.md), [`apps/web`](../apps/web/readme.md),

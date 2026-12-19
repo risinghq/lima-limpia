@@ -26,3 +26,59 @@ export const MetropolitanScorecardSchema = z
     hotspots: z.array(HotspotSchema).openapi({ description: 'Clusters of citizen reports across every district' }),
   })
   .openapi('MetropolitanScorecard');
+
+export const CoverageQuerySchema = z.object({
+  visits_per_week: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(7)
+    .default(3)
+    .openapi({ description: 'How many times a week every street is passed' }),
+  shifts_per_truck_per_week: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(7)
+    .default(6)
+    .openapi({ description: 'How many routes one truck drives in a week' }),
+  km_per_shift: z.coerce
+    .number()
+    .positive()
+    .optional()
+    .openapi({ description: 'Kilometres one shift covers. Defaults to the mean length of the active routes' }),
+});
+
+const nullableCount = z.number().int().nullable();
+
+export const CoveragePlanSchema = z
+  .object({
+    assumptions: z.object({
+      visits_per_week: z.number().int(),
+      shifts_per_truck_per_week: z.number().int(),
+      km_per_shift: z.number().nullable().openapi({ description: 'Null when no active route exists to measure' }),
+    }),
+    totals: z.object({
+      street_km: z.number(),
+      weekly_route_km: z.number(),
+      trucks: z.number().int(),
+      trucks_needed: nullableCount,
+      districts_without_streets: z.number().int().openapi({ description: 'Districts left out of the street total' }),
+    }),
+    scenarios: z
+      .array(z.object({ visits_per_week: z.number().int(), trucks_needed: nullableCount }))
+      .openapi({ description: 'Trucks the city needs at other visit counts, other assumptions unchanged' }),
+    districts: z
+      .array(
+        DistrictSchema.extend({
+          street_km: z.number().nullable(),
+          weekly_route_km: z.number(),
+          covered_share: z.number().nullable().openapi({ description: 'Share of the weekly street demand, 0 to 1' }),
+          trucks: z.number().int(),
+          trucks_needed: nullableCount,
+          truck_gap: nullableCount.openapi({ description: 'Trucks needed minus trucks held' }),
+        }),
+      )
+      .openapi({ description: 'Largest truck gap first' }),
+  })
+  .openapi('CoveragePlan');

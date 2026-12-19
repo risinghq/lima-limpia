@@ -107,3 +107,66 @@ describe('GET /admin/metropolitan/trucks', () => {
     expect(ids(response.data.data).toSorted()).toEqual([fx.a.truckId, fx.b.truckId].toSorted());
   });
 });
+
+interface CoverageDistrict {
+  id: string;
+  street_km: number | null;
+  weekly_route_km: number;
+  covered_share: number | null;
+  trucks: number;
+  trucks_needed: number | null;
+  truck_gap: number | null;
+}
+
+interface CoveragePlan {
+  assumptions: { visits_per_week: number; km_per_shift: number | null };
+  totals: { trucks: number; trucks_needed: number | null; districts_without_streets: number };
+  districts: CoverageDistrict[];
+}
+
+describe('GET /admin/metropolitan/coverage', () => {
+  const STREET_KM = 100;
+
+  beforeAll(async () => {
+    await db.query("INSERT INTO district_street_length (organization_id, km, source) VALUES ($1, $2, 'test')", [
+      fx.a.organizationId,
+      STREET_KM,
+    ]);
+    await db.query(
+      "INSERT INTO route_schedule (route_id, organization_id, day_of_week, start_time) SELECT $1, $2, d, '08:00' FROM generate_series(1, 3) AS d",
+      [fx.a.routeId, fx.a.organizationId],
+    );
+  });
+
+  test('sizes each district from its street length, its scheduled routes and its trucks', async () => {
+    const response = await get<CoveragePlan>('/admin/metropolitan/coverage?km_per_shift=10', metro);
+    expect(response.status).toBe(HTTP_STATUS.OK);
+    const { totals, districts } = response.data.data;
+    const byId = new Map(districts.map((district) => [district.id, district]));
+
+    const a = byId.get(fx.a.organizationId);
+    // 100 km of streets, 3 visits a week, a truck covers 10 km x 6 shifts: 300 / 60 = 5 trucks.
+    expect(a).toMatchObject({ street_km: STREET_KM, trucks: 1, trucks_needed: 5, truck_gap: 4 });
+    expect(a?.weekly_route_km).toBeGreaterThan(0);
+    expect(a?.covered_share).toBeCloseTo((a?.weekly_route_km ?? 0) / (STREET_KM * 3), 6);
+
+    expect(byId.get(fx.b.organizationId)).toMatchObject({ street_km: null, trucks_needed: null });
+    expect(totals).toMatchObject({ trucks: 2, trucks_needed: 5, districts_without_streets: 2 });
+    expect(districts[0]?.id).toBe(fx.a.organizationId);
+  });
+
+  test('takes the shift length from the scheduled routes when none is given', async () => {
+    const response = await get<CoveragePlan>('/admin/metropolitan/coverage?visits_per_week=1', metro);
+    expect(response.status).toBe(HTTP_STATUS.OK);
+    expect(response.data.data.assumptions.visits_per_week).toBe(1);
+    expect(response.data.data.assumptions.km_per_shift).toBeGreaterThan(0);
+  });
+
+  test.each([
+    { case: 'a municipality that oversees none', person: () => fx.a.owner, status: HTTP_STATUS.NOT_FOUND },
+    { case: 'a driver', person: () => fx.a.driver, status: HTTP_STATUS.FORBIDDEN },
+  ])('refuses $case', async ({ person, status }) => {
+    const response = await get<unknown>('/admin/metropolitan/coverage', person());
+    expect(response.status).toBe(status);
+  });
+});

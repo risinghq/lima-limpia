@@ -1,6 +1,6 @@
 'use server';
 
-import type { District, MetropolitanScorecard, TruckWithDetails } from '@lima-garbage/api-types';
+import type { CoveragePlan, District, MetropolitanScorecard, TruckWithDetails } from '@lima-garbage/api-types';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
@@ -36,6 +36,11 @@ async function orNotFound<T>(call: () => Promise<T>): Promise<T> {
 export async function getMetropolitanScorecard(window: DayWindow): Promise<MetropolitanScorecard> {
   await requireProtectedRole();
   return await orNotFound(() => api.admin.getMetropolitanScorecard(window));
+}
+
+export async function getCoveragePlan(visitsPerWeek: number): Promise<CoveragePlan> {
+  await requireProtectedRole();
+  return await orNotFound(() => api.admin.getCoveragePlan(visitsPerWeek));
 }
 
 export async function getMetropolitanTrucks(): Promise<TruckWithDetails[]> {

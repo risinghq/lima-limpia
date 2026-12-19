@@ -41,6 +41,8 @@ export type RouteRun = RouteRuns['runs'][number];
 export type District = Schemas['District'];
 export type DistrictScore = Schemas['DistrictScore'];
 export type MetropolitanScorecard = Schemas['MetropolitanScorecard'];
+export type CoveragePlan = Schemas['CoveragePlan'];
+export type CoverageDistrict = CoveragePlan['districts'][number];
 
 export type RouteProposal = Schemas['RouteProposal'];
 export type RouteProposalSummary = Schemas['RouteProposalSummary'];
