@@ -1,14 +1,10 @@
 export const marketingTheme = {
-  navLinks: [
-    { href: '/', label: 'Mapa en vivo' },
-    { href: '/blog', label: 'Blog' },
-  ],
   layout: {
     headerMaxWidth: '1024px',
     contentMaxWidth: '624px',
   },
   spacing: {
-    pageTop: 'pt-36',
+    pageTop: 'pt-24',
     pageBottom: 'pb-32',
     pageSide: 'px-6',
     breadcrumbBottom: 'mb-3',

@@ -89,7 +89,7 @@ export function PublicMap({ routes, initialView }: PublicMapProps) {
 function Brand() {
   return (
     <header className="flex items-center justify-between gap-3">
-      <Link href="/" className="flex items-center gap-2 font-semibold">
+      <Link href="/" className="flex items-center gap-2 text-sm font-semibold">
         <Logo className="size-6" />
         Lima Limpia
       </Link>
@@ -151,7 +151,7 @@ function PickupSection({ view, arrivals, onPick, onClear }: PickupSectionProps) 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="pickup-heading">
       <div className="flex items-center justify-between gap-3">
-        <h1 id="pickup-heading" className="text-xl font-semibold text-balance">
+        <h1 id="pickup-heading" className="text-base font-semibold text-balance">
           ¿Cuándo pasa el camión?
         </h1>
         <ShareButton view={view} />
@@ -280,7 +280,7 @@ function RouteList({ routes, trucks, onSelect }: RouteListProps) {
                 onClick={() => onSelect(route.id)}
                 className="flex w-full flex-col gap-0.5 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <span className="flex items-center gap-2 font-medium">
+                <span className="flex items-center gap-2 text-sm font-medium">
                   {route.name}
                   {live.has(route.id) && (
                     <span className="rounded-full bg-primary/10 px-2 text-xs text-primary">en ruta</span>
@@ -311,11 +311,11 @@ function RouteHeader({ route, now }: { route: PublicRouteDetail | null; now: Dat
   const next = nextPickup(route.schedules, now);
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-lg font-semibold">{route.name}</p>
+      <p className="text-base font-semibold">{route.name}</p>
       <p className="text-sm text-muted-foreground">
         {route.municipality_name} · ~{route.estimated_duration_minutes} min de recorrido
       </p>
-      {next && <p className="font-medium">Próximo recojo: {next}</p>}
+      {next && <p className="text-sm font-medium">Próximo recojo: {next}</p>}
       <p className="text-sm text-muted-foreground">{scheduleSummary(route.schedules)}</p>
     </div>
   );
@@ -328,7 +328,7 @@ function StopList({ route }: { route: PublicRouteDetail }) {
   }
   return (
     <details className="rounded-lg border bg-card px-4 py-3">
-      <summary className="cursor-pointer font-medium">Paradas ({stops.length})</summary>
+      <summary className="cursor-pointer text-sm font-medium">Paradas ({stops.length})</summary>
       <ol className="mt-2 flex flex-col gap-1 text-sm">
         {stops.map((stop, index) => (
           <li key={stop.sequence_order} className="flex gap-3">
@@ -359,7 +359,7 @@ function RouteDetail({ route, trucks, onBack }: RouteDetailProps) {
         <ul className="flex flex-col gap-2">
           {trucks.map((truck) => (
             <li key={truck.truck_id} className="rounded-lg border bg-card px-4 py-3">
-              <p className="font-medium">{truck.truck_name}</p>
+              <p className="text-sm font-medium">{truck.truck_name}</p>
               <p className="text-sm text-muted-foreground">
                 {Math.round(truck.progress * 100)} % del recorrido · {age(truck.recorded_at, now)}
               </p>
