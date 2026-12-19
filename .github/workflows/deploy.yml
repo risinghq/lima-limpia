@@ -1,0 +1,44 @@
+name: Deploy
+
+# Vercel builds only the `deploy` branch, because every build counts toward the
+# Hobby plan's 100 a day, including builds that `ignoreCommand` skips. This
+# workflow moves `deploy` to master when the API or web code changed. A
+# migration run moves it right after the migration, so schema and code ship
+# together.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_run:
+    workflows: ["Migrate"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Fast-forward deploy to master
+        run: |
+          git fetch origin deploy || true
+          if git rev-parse --verify -q origin/deploy >/dev/null; then
+            if git diff --quiet origin/deploy HEAD -- apps/api apps/web packages bun.lock; then
+              echo "No API or web change since the last deploy."
+              exit 0
+            fi
+          fi
+          git push origin HEAD:refs/heads/deploy
