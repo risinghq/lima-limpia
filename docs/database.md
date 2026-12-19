@@ -28,8 +28,8 @@ email and password. The owner can sign in to the dashboard at once.
 ## Load a district
 
 A citizen report goes to the municipality whose district contains it. Without a
-district, the municipality receives no reports. The repository holds INEI's
-district limits in `datasets/src/public/geojson/distrital.geojson`.
+district, the municipality receives no reports. The repository holds the
+district limits in `datasets/src/public/geojson/lima-districts.geojson`.
 
 ```sh
 bun --filter @lima-garbage/database setup:boundary miraflores --district 150122

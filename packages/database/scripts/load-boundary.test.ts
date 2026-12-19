@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, test } from 'bun:test';
 
-import { readDistrict } from './inei-districts.ts';
+import { limitsSource, readDistrict } from './lima-district-limits.ts';
 import { db, loadBoundary } from './load-boundary.ts';
 
 const square = (west: number, south: number, size: number) => ({
@@ -74,8 +74,8 @@ test('rejects a document without polygons and an unknown municipality', async ()
   await expect(loadBoundary('lince', square(-77.05, -12.13, 0.01), 'x')).rejects.toThrow('"lince"');
 });
 
-test('loads one INEI district by its ubigeo', async () => {
-  await loadBoundary('miraflores', await readDistrict('150101'), 'distrital.geojson#150101');
+test('loads one district by its ubigeo', async () => {
+  await loadBoundary('miraflores', await readDistrict('150101'), limitsSource('150101'));
 
   // Plaza de Armas is in Cercado de Lima; Parque Kennedy is in Miraflores.
   expect(await covers(-77.0428, -12.0464)).toBe(true);

@@ -1,7 +1,7 @@
 /**
  * The district municipalities of Lima province besides Cercado de Lima (150101), which the
- * Municipalidad Metropolitana de Lima governs itself. INEI's file names districts in upper case
- * without accents and calls Pueblo Libre by its legal name, Magdalena Vieja, so the names live here.
+ * Municipalidad Metropolitana de Lima governs itself. The limits file carries only the ubigeo,
+ * so the municipality names live here.
  */
 export const limaDistricts: ReadonlyArray<{ ubigeo: string; name: string }> = [
   { ubigeo: '150102', name: 'Ancón' },
