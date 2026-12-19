@@ -3,10 +3,10 @@ import { IconMapPin } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import { EmptyState } from '@/components/common/empty-state';
-import { AddRouteDialog } from '@/components/routes/add-route-dialog';
 import { EmptyPanel, ListPanel, ListRowContent } from '@/components/shared/list-panel';
 import { PageHeader } from '@/components/shared/page-header';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { getRoutes } from '@/features/routes/actions';
 
 const routeStatusLabels: Record<RouteWithDetails['status'], string> = {
@@ -23,7 +23,11 @@ export default async function RoutesPage() {
       <PageHeader
         title="Rutas"
         description="Administra las rutas de recolección y sus puntos de recorrido"
-        actions={<AddRouteDialog />}
+        actions={
+          <Button asChild>
+            <Link href="/routes/plan">Planificar ruta</Link>
+          </Button>
+        }
       />
 
       {routes.length === 0 ? (
@@ -31,7 +35,7 @@ export default async function RoutesPage() {
           <EmptyState
             icon={IconMapPin}
             title="Aún no hay rutas"
-            description="Crea una ruta con «Añadir ruta» con sus puntos de recorrido."
+            description="Dibuja la primera en el mapa con «Planificar ruta»."
           />
         </EmptyPanel>
       ) : (

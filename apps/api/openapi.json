@@ -768,6 +768,93 @@
         },
         "required": ["assumptions", "totals", "scenarios", "districts"]
       },
+      "RoutePlanPreview": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                }
+              },
+              "required": ["lat", "lng"]
+            },
+            "description": "The street path through the points, in driving order"
+          },
+          "distance_m": {
+            "type": "number"
+          },
+          "duration_s": {
+            "type": "number"
+          },
+          "residents": {
+            "type": "integer",
+            "description": "Residents who live within reach of the path"
+          },
+          "uncovered_residents": {
+            "type": "integer",
+            "description": "Of those, residents no active route already serves"
+          },
+          "residents_per_km": {
+            "type": "number",
+            "description": "Uncovered residents served per kilometre driven"
+          },
+          "collection_points": {
+            "type": "integer",
+            "description": "Drop-off points the route would get"
+          }
+        },
+        "required": [
+          "path",
+          "distance_m",
+          "duration_s",
+          "residents",
+          "uncovered_residents",
+          "residents_per_km",
+          "collection_points"
+        ]
+      },
+      "RoutePlanPreviewRequest": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Coordinate"
+          },
+          "waypoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coordinate"
+            },
+            "minItems": 1,
+            "maxItems": 48
+          },
+          "depot": {
+            "$ref": "#/components/schemas/Coordinate"
+          }
+        },
+        "required": ["start", "waypoints"]
+      },
+      "UncoveredArea": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "residents": {
+            "type": "integer"
+          }
+        },
+        "required": ["lat", "lng", "residents"]
+      },
       "RouteProposal": {
         "allOf": [
           {
@@ -3280,6 +3367,160 @@
           },
           "404": {
             "description": "This municipality oversees no districts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/route-plans/preview": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Measure a drawn route on the streets: distance, time, residents reached and drop-off points",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutePlanPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The measured route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RoutePlanPreview"
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The routing engine failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No routing engine is configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/route-plans/uncovered": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "The areas with the most residents that no active route passes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Areas, most residents first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UncoveredArea"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not match its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks this permission",
             "content": {
               "application/json": {
                 "schema": {

@@ -33,6 +33,10 @@ export type PublicPosition = Schemas['PublicPosition'];
 export type SilentTruck = Schemas['SilentTruck'];
 export type Arrival = Schemas['Arrival'];
 
+export type RoutePlanPreview = Schemas['RoutePlanPreview'];
+export type RoutePlanPreviewRequest = Schemas['RoutePlanPreviewRequest'];
+export type UncoveredArea = Schemas['UncoveredArea'];
+
 export type Scorecard = Schemas['Scorecard'];
 export type RouteScore = Schemas['RouteScore'];
 export type Hotspot = Schemas['Hotspot'];

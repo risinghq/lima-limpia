@@ -8,6 +8,8 @@ import type {
   MetropolitanScorecard,
   Route,
   RouteProposal,
+  RoutePlanPreview,
+  RoutePlanPreviewRequest,
   RouteProposalSummary,
   RouteRuns,
   RouteTraffic,
@@ -15,6 +17,7 @@ import type {
   Scorecard,
   Session,
   TruckWithDetails,
+  UncoveredArea,
   UserWithRole,
 } from '@lima-garbage/api-types';
 import { cookies } from 'next/headers';
@@ -143,6 +146,11 @@ const admin = {
     patch<Route>(
       `/api/admin/routes/${encodeURIComponent(routeId)}/depot`,
       depot ?? { depot_lat: null, depot_lng: null },
+    ),
+  previewRoutePlan: (data: RoutePlanPreviewRequest) => post<RoutePlanPreview>('/api/admin/route-plans/preview', data),
+  getUncoveredAreas: (limit: number) =>
+    request<UncoveredArea[]>(
+      `/api/admin/route-plans/uncovered?${new URLSearchParams({ limit: String(limit) }).toString()}`,
     ),
   createIssue: (data: CreateIssueSchema) => post<{ message: string }>('/api/admin/issues', data),
 
