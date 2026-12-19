@@ -1,4 +1,4 @@
-import { foreignKey, index, pgEnum, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { doublePrecision, foreignKey, index, pgEnum, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 import { member, organization, user } from './auth.ts';
 import { routeAssignment } from './routes.ts';
@@ -64,3 +64,14 @@ export const arrivalAlert = pgTable(
   },
   (table) => [primaryKey({ columns: [table.routeAssignmentId, table.userId] })],
 );
+
+// One row per late run. The primary key opens a delay once however many fixes arrive while the
+// truck stays behind plan; `resolvedAt` is set when it catches up.
+export const routeDelay = pgTable('route_delay', {
+  routeAssignmentId: text('route_assignment_id')
+    .primaryKey()
+    .references(() => routeAssignment.id, { onDelete: 'cascade' }),
+  openedAt: timestamp('opened_at').defaultNow().notNull(),
+  resolvedAt: timestamp('resolved_at'),
+  peakMinutesBehind: doublePrecision('peak_minutes_behind').notNull(),
+});

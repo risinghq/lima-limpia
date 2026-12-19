@@ -110,6 +110,18 @@ export function age(recordedAt: string, now: Date): string {
   return seconds < SECONDS_PER_MINUTE ? `hace ${seconds} s` : `hace ${Math.floor(seconds / SECONDS_PER_MINUTE)} min`;
 }
 
+/** Minutes behind plan at which the API opens a delay. Keep equal to `DELAY_OPEN_MINUTES` in the API. */
+export const LATE_MINUTES = 15;
+
+export function isLate(position: { minutes_behind: number }): boolean {
+  return position.minutes_behind >= LATE_MINUTES;
+}
+
+/** "Va 20 min retrasado": how far a truck is from where the plan puts it. */
+export function lateText(minutesBehind: number): string {
+  return `Va ${Math.round(minutesBehind)} min retrasado`;
+}
+
 export function truckCount(count: number): string {
   if (count === 0) {
     return 'Ningún camión en ruta ahora';

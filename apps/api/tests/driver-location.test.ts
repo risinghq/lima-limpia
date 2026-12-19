@@ -67,6 +67,7 @@ function completeAfterActiveRead(database: Database, complete: () => Promise<unk
 const db = new Database(loadConfig().database);
 const testDb = new TestDatabase();
 const noAlerts = { notify: async () => {} };
+const noDelays = { check: async () => {} };
 const driverService = new DriverService({
   assignmentRepo: new AssignmentRepository(db),
   routeRepo: new RouteRepository(db),
@@ -74,6 +75,7 @@ const driverService = new DriverService({
   locationRepo: new LocationRepository(db),
   findingsRepo: new FindingsRepository(db),
   arrivalAlerts: noAlerts,
+  delayTracker: noDelays,
 });
 
 const racingDb = new Database(loadConfig().database);
@@ -87,6 +89,7 @@ const racingService = new DriverService({
   locationRepo: new LocationRepository(racingDb),
   findingsRepo: new FindingsRepository(racingDb),
   arrivalAlerts: noAlerts,
+  delayTracker: noDelays,
 });
 
 const ORGANIZATION_ID = 'driver-location-organization';

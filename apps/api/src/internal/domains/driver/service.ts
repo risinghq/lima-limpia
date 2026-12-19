@@ -5,6 +5,7 @@ import { NotFoundError, ValidationError } from '@/internal/shared/utils/errors';
 import type { ArrivalAlertService } from '../alerts/service';
 import type { AssignmentWithDetails } from '../assignments/models';
 import type { AssignmentRepository } from '../assignments/repository';
+import type { DelayTracker } from '../delays/service';
 import type { FindingsRepository } from '../findings/repository';
 import type { CreateDriverIssueRequest } from '../issues/models';
 import type { IssueRepository } from '../issues/repository';
@@ -19,6 +20,7 @@ interface DriverServiceDependencies {
   locationRepo: LocationRepository;
   findingsRepo: FindingsRepository;
   arrivalAlerts: Pick<ArrivalAlertService, 'notify'>;
+  delayTracker: Pick<DelayTracker, 'check'>;
 }
 
 /** Every method acts for a driver inside the municipality of their active organization. */
@@ -29,6 +31,7 @@ export class DriverService extends BaseService {
   private readonly locationRepo: LocationRepository;
   private readonly findingsRepo: FindingsRepository;
   private readonly arrivalAlerts: Pick<ArrivalAlertService, 'notify'>;
+  private readonly delayTracker: Pick<DelayTracker, 'check'>;
 
   constructor({
     assignmentRepo,
@@ -37,6 +40,7 @@ export class DriverService extends BaseService {
     locationRepo,
     findingsRepo,
     arrivalAlerts,
+    delayTracker,
   }: DriverServiceDependencies) {
     super();
     this.assignmentRepo = assignmentRepo;
@@ -45,6 +49,7 @@ export class DriverService extends BaseService {
     this.locationRepo = locationRepo;
     this.findingsRepo = findingsRepo;
     this.arrivalAlerts = arrivalAlerts;
+    this.delayTracker = delayTracker;
   }
 
   async getCurrentRoute(scope: OrganizationScope, driverId: string): Promise<AssignmentWithDetails> {
@@ -87,6 +92,11 @@ export class DriverService extends BaseService {
       await this.arrivalAlerts.notify(scope, assignmentId);
     } catch (error) {
       console.error(`Could not send arrival alerts for assignment ${assignmentId}`, error);
+    }
+    try {
+      await this.delayTracker.check(scope, assignmentId);
+    } catch (error) {
+      console.error(`Could not check the delay of assignment ${assignmentId}`, error);
     }
   }
 

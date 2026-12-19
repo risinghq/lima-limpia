@@ -120,6 +120,11 @@ describe('public positions', () => {
     expect(response.headers.get('cache-control')).toBe('public, max-age=5, s-maxage=5');
     const byTruck = new Map(response.data.data.map((position) => [position.truck_id, position]));
     expect(byTruck.get(fx.a.truckId)).toMatchObject({ route_id: fx.a.routeId, ...fx.a.center, progress: 0 });
+    // The window is two hours and an hour in, so the plan has the truck half way along the route.
+    const planned = byTruck.get(fx.a.truckId);
+    expect(planned?.expected_lat as number).toBeCloseTo(fx.a.center.lat - 0.0025, 3);
+    expect(planned?.expected_lng as number).toBeCloseTo(fx.a.center.lng + 0.0025, 3);
+    expect(planned?.minutes_behind as number).toBeGreaterThan(50);
     expect(byTruck.get(fx.b.truckId)).toMatchObject({ route_id: fx.b.routeId, ...fx.b.center, progress: 0 });
     for (const position of response.data.data) {
       expect(Object.keys(position).filter((key) => key.includes('driver'))).toEqual([]);

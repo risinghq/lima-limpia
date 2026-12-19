@@ -19,7 +19,9 @@
 12. [Assignments and locations](assignments.md): the assignment lifecycle and
     when a truck location counts as live.
 13. [Push alerts](push-alerts.md): enable arrival alerts for citizens.
-14. [Request timing](telemetry.md): the `Server-Timing` header.
+14. [Route tracking](route-tracking.md): the planned position, delays and the
+    staff view.
+15. [Request timing](telemetry.md): the `Server-Timing` header.
 
 Each workspace has its own readme for running and building it:
 [`apps/api`](../apps/api/readme.md), [`apps/web`](../apps/web/readme.md),

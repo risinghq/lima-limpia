@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { points } from '@/internal/shared/database/points';
 import type { Tenant } from '@/internal/shared/tenancy/tenant';
 
+import { expectedProgress, minutesBehind } from '../delays/plan';
 import type { PublicPosition, PublicRoute, PublicRouteDetail, RoutePassingPoint } from './models';
 
 /** A fix older than this does not count as a truck on the street. */
@@ -51,12 +52,18 @@ export const PublicQueries = {
   `,
   findLivePositions: (t: Tenant) => sql<PublicPosition>`
     SELECT ra.route_id, t.id AS truck_id, t.name AS truck_name, tcl.lat, tcl.lng, tcl.heading, tcl.speed,
-      tcl.recorded_at,
-      ST_LineLocatePoint(r.path, ST_SetSRID(ST_MakePoint(tcl.lng, tcl.lat), 4326)) AS progress
+      tcl.recorded_at, progress.fraction AS progress,
+      ST_Y(plan.geom) AS expected_lat, ST_X(plan.geom) AS expected_lng, ${minutesBehind} AS minutes_behind
     FROM truck_current_location tcl
     JOIN truck t ON t.id = tcl.truck_id
     JOIN route_assignment ra ON ra.id = tcl.route_assignment_id
     JOIN route r ON r.id = ra.route_id
+    CROSS JOIN LATERAL (
+      SELECT ST_LineLocatePoint(r.path, ST_SetSRID(ST_MakePoint(tcl.lng, tcl.lat), 4326)) AS fraction
+    ) progress
+    CROSS JOIN LATERAL (
+      SELECT ST_LineInterpolatePoint(r.path, ${expectedProgress}) AS geom
+    ) plan
     WHERE ra.status = 'active' AND tcl.recorded_at > NOW() - ${LIVE_FIX} AND ${t.filter('tcl')}
     ORDER BY ra.route_id, t.name
   `,
