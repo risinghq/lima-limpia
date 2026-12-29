@@ -10,7 +10,7 @@ click-plugins==1.1.1.2
 cligj==0.7.2
 contourpy==1.4.0
 cycler==0.12.1
-docutils==0.23.1
+docutils==0.23.2
 fiona==1.10.1
 fonttools==4.69.1
 geopandas==1.2.1
@@ -34,7 +34,7 @@ packaging==26.4
 pandas==3.1.2
 parso==0.8.8
 pillow==13.0.0
-playwright==1.66.0
+playwright==1.66.1
 plotly==7.2.0
 polars==2.2.0
 polars-runtime-32==2.2.0
@@ -44,21 +44,21 @@ pycparser==3.12 ; implementation_name == 'pypy' and sys_platform != 'emscripten'
 pygments==2.21.0
 pymdown-extensions==11.0.2
 pyogrio==0.13.0
-pyparsing==3.3.3
+pyparsing==3.3.4
 pyproj==3.8.0
 python-dateutil==4.0.0
-python-multipart==0.0.34
-pyyaml==6.0.4
+python-multipart==0.0.37
+pyyaml==6.0.5
 pyzmq==27.3.0 ; sys_platform != 'emscripten'
 referencing==0.37.0
 requests==2.34.2
 rpds-py==2026.9.1
 shapely==2.2.0
-soupsieve==4.1.5
-starlette==1.10.0 ; sys_platform != 'emscripten'
+soupsieve==4.1.6
+starlette==1.11.2 ; sys_platform != 'emscripten'
 tomlkit==0.15.3
 typing-extensions==4.16.0
 tzdata==2026.6
-urllib3==2.8.0
-uvicorn==0.56.0 ; sys_platform != 'emscripten'
+urllib3==2.8.1
+uvicorn==0.58.0 ; sys_platform != 'emscripten'
 websockets==17.4 ; sys_platform != 'emscripten'
